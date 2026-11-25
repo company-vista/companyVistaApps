@@ -17,6 +17,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { pick, types } from '@react-native-documents/picker';
 import { useAppSelector } from '../../../../store/hooks';
+import { useThemeColors, useResolvedThemeMode } from '../../../../theme/colors';
 import {
   invalidateCompaniesCache,
   searchCompanies,
@@ -28,11 +29,7 @@ import ScreenShell from '../components/ScreenShell';
 import TopNav from '../components/TopNav';
 import SectionCard from '../components/editCompany/SectionCard';
 import FormSelect from '../components/editCompany/FormSelect';
-import {
-  editColors,
-  screenStyles,
-  sharedStyles,
-} from '../components/editCompany/editCompanyStyles';
+import { makeEditCompanyStyles } from '../components/editCompany/editCompanyStyles';
 import { getCompanyName } from '../utils/companyDetails';
 
 const DOCUMENT_TYPE_LABELS = {
@@ -135,6 +132,10 @@ const UploadCompanyDocumentScreen = () => {
   const navigation = useNavigation();
   const route = useRoute();
   const insets = useSafeAreaInsets();
+  const colors = useThemeColors();
+  const isDark = useResolvedThemeMode() === 'dark';
+  const styles = useMemo(() => makeStyles(colors), [colors]);
+  const editStyles = useMemo(() => makeEditCompanyStyles(colors), [colors]);
   const token = useAppSelector(state => state.auth.token);
 
   const routeCompany = route?.params?.company || null;
@@ -409,16 +410,16 @@ const UploadCompanyDocumentScreen = () => {
   return (
     <ScreenShell>
       <StatusBar
-        barStyle="dark-content"
-        backgroundColor="#FFFFFF"
+        barStyle={isDark ? 'light-content' : 'dark-content'}
+        backgroundColor={colors.surface}
         translucent
       />
       <TopNav navigation={navigation} title="Upload Document" />
       <View style={styles.container}>
         <ScrollView
-          style={screenStyles.flex}
+          style={editStyles.screenStyles.flex}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={screenStyles.scrollContent}
+          contentContainerStyle={editStyles.screenStyles.scrollContent}
         >
           <SectionCard
             title="Select Company"
@@ -453,21 +454,21 @@ const UploadCompanyDocumentScreen = () => {
                   <Ionicons
                     name="search"
                     size={18}
-                    color={editColors.textMuted}
+                    color={colors.muted}
                   />
                   <TextInput
                     style={styles.searchInput}
                     value={companySearch}
                     onChangeText={setCompanySearch}
                     placeholder="Search companies by name"
-                    placeholderTextColor={editColors.textSoft}
+                    placeholderTextColor={colors.inputPlaceholder}
                     autoCapitalize="words"
-                    selectionColor={editColors.primary}
+                    selectionColor={colors.accent}
                   />
                   {searchingCompany ? (
                     <ActivityIndicator
                       size="small"
-                      color={editColors.primary}
+                      color={colors.accent}
                     />
                   ) : companySearch ? (
                     <TouchableOpacity
@@ -478,7 +479,7 @@ const UploadCompanyDocumentScreen = () => {
                       <Ionicons
                         name="close-circle"
                         size={18}
-                        color={editColors.textSoft}
+                        color={colors.inputPlaceholder}
                       />
                     </TouchableOpacity>
                   ) : null}
@@ -541,19 +542,19 @@ const UploadCompanyDocumentScreen = () => {
               placeholder="Select country"
             />
 
-            <View style={sharedStyles.field}>
-              <Text style={sharedStyles.label}>Tags (Optional)</Text>
+            <View style={editStyles.sharedStyles.field}>
+              <Text style={editStyles.sharedStyles.label}>Tags (Optional)</Text>
               <View style={styles.tagRow}>
                 <TextInput
-                  style={[sharedStyles.input, styles.tagInput]}
+                  style={[editStyles.sharedStyles.input, styles.tagInput]}
                   value={tagInput}
                   onChangeText={setTagInput}
                   placeholder="Type a tag"
-                  placeholderTextColor={editColors.textSoft}
+                  placeholderTextColor={colors.inputPlaceholder}
                   autoCapitalize="none"
                   returnKeyType="done"
                   onSubmitEditing={handleAddTag}
-                  selectionColor={editColors.primary}
+                  selectionColor={colors.accent}
                 />
                 <TouchableOpacity
                   style={[
@@ -565,7 +566,7 @@ const UploadCompanyDocumentScreen = () => {
                   accessibilityRole="button"
                   accessibilityLabel="Add tag"
                 >
-                  <Ionicons name="add" size={22} color="#FFFFFF" />
+                  <Ionicons name="add" size={22} color={colors.buttonText} />
                 </TouchableOpacity>
               </View>
               {tags.length ? (
@@ -581,7 +582,7 @@ const UploadCompanyDocumentScreen = () => {
                         <Ionicons
                           name="close"
                           size={13}
-                          color={editColors.primary}
+                          color={colors.accent}
                         />
                       </TouchableOpacity>
                     </View>
@@ -601,7 +602,7 @@ const UploadCompanyDocumentScreen = () => {
                 <Ionicons
                   name="people-outline"
                   size={18}
-                  color={editColors.primary}
+                  color={colors.accent}
                 />
               </View>
               <View style={styles.optionTextWrap}>
@@ -614,8 +615,8 @@ const UploadCompanyDocumentScreen = () => {
                 value={sendNotification}
                 onValueChange={setSendNotification}
                 disabled={uploading}
-                trackColor={{ false: '#e5e7eb', true: editColors.primary }}
-                thumbColor="#FFFFFF"
+                trackColor={{ false: colors.border, true: colors.accent }}
+                thumbColor={colors.palette.hex_ffffff}
               />
             </View>
 
@@ -624,7 +625,7 @@ const UploadCompanyDocumentScreen = () => {
                 <Ionicons
                   name="eye-off-outline"
                   size={18}
-                  color={editColors.warning}
+                  color={colors.palette.hex_f59e0b}
                 />
               </View>
               <View style={styles.optionTextWrap}>
@@ -637,8 +638,11 @@ const UploadCompanyDocumentScreen = () => {
                 value={isDraft}
                 onValueChange={setIsDraft}
                 disabled={uploading}
-                trackColor={{ false: '#e5e7eb', true: editColors.warning }}
-                thumbColor="#FFFFFF"
+                trackColor={{
+                  false: colors.border,
+                  true: colors.palette.hex_f59e0b,
+                }}
+                thumbColor={colors.palette.hex_ffffff}
               />
             </View>
           </SectionCard>
@@ -716,7 +720,7 @@ const UploadCompanyDocumentScreen = () => {
                 <Ionicons
                   name="cloud-upload-outline"
                   size={26}
-                  color={editColors.primary}
+                  color={colors.accent}
                 />
               </View>
               <Text style={styles.pickerTitle}>
@@ -735,7 +739,7 @@ const UploadCompanyDocumentScreen = () => {
                     <Ionicons
                       name={getFileIcon(file.name)}
                       size={18}
-                      color={editColors.primary}
+                      color={colors.accent}
                     />
                   </View>
                   <View style={styles.fileTextWrap}>
@@ -756,7 +760,7 @@ const UploadCompanyDocumentScreen = () => {
                     <Ionicons
                       name="close"
                       size={16}
-                      color={editColors.danger}
+                      color={colors.danger}
                     />
                   </TouchableOpacity>
                 </View>
@@ -801,16 +805,16 @@ const UploadCompanyDocumentScreen = () => {
 
         <View
           style={[
-            screenStyles.bottomBar,
+            editStyles.screenStyles.bottomBar,
             { paddingBottom: 12 + insets.bottom },
           ]}
         >
           {error ? <Text style={styles.errorText}>{error}</Text> : null}
           <TouchableOpacity
             style={[
-              screenStyles.primaryButton,
+              editStyles.screenStyles.primaryButton,
               (uploading || !totalFiles || !companyId) &&
-                screenStyles.primaryButtonDisabled,
+                editStyles.screenStyles.primaryButtonDisabled,
             ]}
             onPress={handleUpload}
             disabled={uploading || !totalFiles || !companyId}
@@ -818,21 +822,21 @@ const UploadCompanyDocumentScreen = () => {
             accessibilityRole="button"
           >
             {uploading ? (
-              <ActivityIndicator size="small" color="#ffffff" />
+              <ActivityIndicator size="small" color={colors.buttonText} />
             ) : (
               <>
-                <Text style={screenStyles.primaryButtonText}>
+                <Text style={editStyles.screenStyles.primaryButtonText}>
                   {uploadLabel}
                 </Text>
                 <Ionicons
                   name={isDraft ? 'save-outline' : 'cloud-upload-outline'}
                   size={18}
-                  color="#ffffff"
+                  color={colors.buttonText}
                 />
               </>
             )}
           </TouchableOpacity>
-          <Text style={screenStyles.bottomHint}>
+          <Text style={editStyles.screenStyles.bottomHint}>
             {isDraft
               ? 'Draft documents stay hidden from the client until published.'
               : `Uploaded documents appear in the company documents tab.${
@@ -845,10 +849,10 @@ const UploadCompanyDocumentScreen = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = colors => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: editColors.background,
+    backgroundColor: colors.background,
   },
   selectedCompanyCard: {
     flexDirection: 'row',
@@ -856,8 +860,8 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: editColors.primaryBorder,
-    backgroundColor: editColors.primarySoft,
+    borderColor: colors.border,
+    backgroundColor: colors.accentSoft,
   },
   companyTextWrap: {
     flex: 1,
@@ -865,19 +869,19 @@ const styles = StyleSheet.create({
   companyLabel: {
     fontSize: font.small,
     fontWeight: '600',
-    color: editColors.textMuted,
+    color: colors.muted,
     textTransform: 'uppercase',
     letterSpacing: 0.4,
   },
   companyName: {
     fontSize: font.md,
     fontWeight: '700',
-    color: editColors.text,
+    color: colors.text,
     marginTop: 2,
   },
   companyHint: {
     fontSize: font.small,
-    color: editColors.textMuted,
+    color: colors.muted,
     marginTop: 3,
     lineHeight: 16,
   },
@@ -886,37 +890,37 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 10,
-    backgroundColor: editColors.surface,
+    backgroundColor: colors.surface,
   },
   changeButtonText: {
     fontSize: font.sm,
     fontWeight: '700',
-    color: editColors.danger,
+    color: colors.danger,
   },
   searchRow: {
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: 48,
     borderWidth: 1,
-    borderColor: editColors.border,
+    borderColor: colors.border,
     borderRadius: 12,
     paddingHorizontal: 12,
-    backgroundColor: '#fbfbfd',
+    backgroundColor: colors.inputBackground,
   },
   searchInput: {
     flex: 1,
     fontSize: font.base,
-    color: editColors.text,
+    color: colors.text,
     paddingHorizontal: 8,
     paddingVertical: 10,
   },
   companyResults: {
     marginTop: 10,
     borderWidth: 1,
-    borderColor: editColors.border,
+    borderColor: colors.border,
     borderRadius: 14,
     overflow: 'hidden',
-    backgroundColor: editColors.surface,
+    backgroundColor: colors.surface,
   },
   companyResult: {
     flexDirection: 'row',
@@ -924,27 +928,27 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 12,
     borderTopWidth: 1,
-    borderTopColor: '#f3f4f6',
+    borderTopColor: colors.border,
   },
   companyResultName: {
     fontSize: font.bodySmall,
     fontWeight: '600',
-    color: editColors.text,
+    color: colors.text,
   },
   companyResultMeta: {
     fontSize: font.small,
-    color: editColors.textMuted,
+    color: colors.muted,
     marginTop: 2,
   },
   selectLabel: {
     fontSize: font.small,
     fontWeight: '700',
-    color: editColors.primary,
+    color: colors.accent,
     marginLeft: 10,
   },
   searchHint: {
     fontSize: font.small,
-    color: editColors.textMuted,
+    color: colors.muted,
     marginTop: 6,
   },
   tagRow: {
@@ -961,7 +965,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: editColors.primary,
+    backgroundColor: colors.buttonBackground,
   },
   tagAddButtonDisabled: {
     opacity: 0.45,
@@ -977,14 +981,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 999,
-    backgroundColor: editColors.primarySoft,
+    backgroundColor: colors.accentSoft,
     marginRight: 6,
     marginBottom: 6,
   },
   tagText: {
     fontSize: font.small,
     fontWeight: '600',
-    color: editColors.primary,
+    color: colors.accent,
     marginRight: 6,
   },
   optionRow: {
@@ -993,7 +997,7 @@ const styles = StyleSheet.create({
   },
   optionRowBorder: {
     borderTopWidth: 1,
-    borderTopColor: editColors.border,
+    borderTopColor: colors.border,
     marginTop: 12,
     paddingTop: 16,
   },
@@ -1003,11 +1007,11 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: editColors.primarySoft,
+    backgroundColor: colors.accentSoft,
     marginRight: 10,
   },
   optionIconWarning: {
-    backgroundColor: editColors.warningSoft,
+    backgroundColor: colors.surfaceAlt,
   },
   optionTextWrap: {
     flex: 1,
@@ -1016,11 +1020,11 @@ const styles = StyleSheet.create({
   optionTitle: {
     fontSize: font.bodySmall,
     fontWeight: '600',
-    color: editColors.text,
+    color: colors.text,
   },
   optionSubtitle: {
     fontSize: font.small,
-    color: editColors.textMuted,
+    color: colors.muted,
     marginTop: 2,
   },
   tabsScroll: {
@@ -1038,21 +1042,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: editColors.border,
-    backgroundColor: editColors.surface,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
     marginRight: 8,
   },
   tabActive: {
-    borderColor: editColors.primaryBorder,
-    backgroundColor: editColors.primarySoft,
+    borderColor: colors.accent,
+    backgroundColor: colors.accentSoft,
   },
   tabLabel: {
     fontSize: font.sm,
     fontWeight: '600',
-    color: editColors.textMuted,
+    color: colors.muted,
   },
   tabLabelActive: {
-    color: editColors.primary,
+    color: colors.accent,
   },
   tabBadge: {
     minWidth: 18,
@@ -1061,28 +1065,28 @@ const styles = StyleSheet.create({
     borderRadius: 9,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: editColors.border,
+    backgroundColor: colors.border,
     marginLeft: 6,
   },
   tabBadgeActive: {
-    backgroundColor: editColors.primary,
+    backgroundColor: colors.buttonBackground,
   },
   tabBadgeText: {
     fontSize: font.xs,
     fontWeight: '700',
-    color: editColors.textMuted,
+    color: colors.muted,
   },
   tabBadgeTextActive: {
-    color: '#FFFFFF',
+    color: colors.buttonText,
   },
   picker: {
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1.5,
     borderStyle: 'dashed',
-    borderColor: editColors.primaryBorder,
+    borderColor: colors.border,
     borderRadius: 16,
-    backgroundColor: editColors.primarySoft,
+    backgroundColor: colors.accentSoft,
     paddingVertical: 22,
     paddingHorizontal: 16,
     marginBottom: 14,
@@ -1093,18 +1097,18 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: editColors.surface,
+    backgroundColor: colors.surface,
     marginBottom: 8,
   },
   pickerTitle: {
     fontSize: font.base,
     fontWeight: '700',
-    color: editColors.primary,
+    color: colors.accent,
     textAlign: 'center',
   },
   pickerHint: {
     fontSize: font.small,
-    color: editColors.textMuted,
+    color: colors.muted,
     marginTop: 3,
     textAlign: 'center',
   },
@@ -1112,11 +1116,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: editColors.border,
+    borderColor: colors.border,
     borderRadius: 14,
     padding: 10,
     marginBottom: 10,
-    backgroundColor: '#fcfcff',
+    backgroundColor: colors.surface,
   },
   fileIcon: {
     width: 36,
@@ -1124,7 +1128,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: editColors.primarySoft,
+    backgroundColor: colors.accentSoft,
     marginRight: 10,
   },
   fileTextWrap: {
@@ -1134,11 +1138,11 @@ const styles = StyleSheet.create({
   fileName: {
     fontSize: font.bodySmall,
     fontWeight: '600',
-    color: editColors.text,
+    color: colors.text,
   },
   fileMeta: {
     fontSize: font.small,
-    color: editColors.textMuted,
+    color: colors.muted,
     marginTop: 2,
   },
   removeButton: {
@@ -1147,13 +1151,13 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: editColors.dangerSoft,
+    backgroundColor: colors.alertBackground,
   },
   summaryWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     borderTopWidth: 1,
-    borderTopColor: editColors.border,
+    borderTopColor: colors.border,
     paddingTop: 12,
     marginTop: 4,
   },
@@ -1161,29 +1165,29 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 10,
-    backgroundColor: editColors.primarySoft,
+    backgroundColor: colors.accentSoft,
     marginRight: 6,
     marginBottom: 6,
   },
   summaryText: {
     fontSize: font.small,
     fontWeight: '600',
-    color: editColors.primary,
+    color: colors.accent,
   },
   fileCount: {
     fontSize: font.small,
     fontWeight: '600',
-    color: editColors.success,
+    color: colors.accent,
     marginTop: 2,
   },
   emptyFiles: {
     fontSize: font.small,
-    color: editColors.textMuted,
+    color: colors.muted,
   },
   errorText: {
     fontSize: font.small,
     fontWeight: '600',
-    color: editColors.danger,
+    color: colors.danger,
     textAlign: 'center',
     marginBottom: 8,
   },

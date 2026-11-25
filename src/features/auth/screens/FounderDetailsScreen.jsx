@@ -118,7 +118,7 @@ const FounderDetailsScreen = ({ navigation, route }) => {
       Animated.timing(fadeAnim, { toValue: 1, duration: 600, useNativeDriver: false }),
       Animated.timing(slideAnim, { toValue: 0, duration: 600, useNativeDriver: false }),
     ]).start();
-  }, []);
+  }, [fadeAnim, slideAnim]);
 
   // Frontend me price calculate nahi karna — backend computeOrderTotal karega
   // Sirf raw selections (selectedAddOns etc.) backend bhejenge, total backend se aayega
@@ -128,6 +128,12 @@ const FounderDetailsScreen = ({ navigation, route }) => {
   const SKIP_VERIFY_FOR_TESTING = false;
 
   const lastVerifiedEmailRef = useRef('');
+  const emailRef = useRef(email);
+  emailRef.current = email;
+  const navigationRef = useRef(navigation);
+  navigationRef.current = navigation;
+  const emailVerifiedRef = useRef(emailVerified);
+  emailVerifiedRef.current = emailVerified;
 
   // handle return from EmailVerification screen - preserve email even if screen remounted
   useEffect(() => {
@@ -136,20 +142,20 @@ const FounderDetailsScreen = ({ navigation, route }) => {
     if (verifiedEmail) {
       lastVerifiedEmailRef.current = verifiedEmail;
       // restore email if field became empty due to remount
-      if (!email || email !== verifiedEmail) {
+      if (!emailRef.current || emailRef.current !== verifiedEmail) {
         setEmail(verifiedEmail);
       }
       if (isVerified) {
         setEmailVerified(true);
       }
       // clear param to avoid loop, keep other params (companyName etc)
-      navigation.setParams({ emailVerified: undefined, verifiedEmail: undefined });
+      navigationRef.current.setParams({ emailVerified: undefined, verifiedEmail: undefined });
     }
   }, [route.params?.emailVerified, route.params?.verifiedEmail]);
 
   // reset verified only if user changes email after verification
   useEffect(() => {
-    if (emailVerified && lastVerifiedEmailRef.current && email !== lastVerifiedEmailRef.current) {
+    if (emailVerifiedRef.current && lastVerifiedEmailRef.current && email !== lastVerifiedEmailRef.current) {
       setEmailVerified(false);
     }
   }, [email]);

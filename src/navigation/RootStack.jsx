@@ -4,6 +4,7 @@ import AuthStack from '../features/auth/navigation/AuthStack';
 import MainStack from './MainStack';
 import AdminStack from '../features/admin/navigation/AdminStack';
 import { useAppSelector } from '../store/hooks';
+import { navigationRef } from './navigationRef';
 const Stack = createNativeStackNavigator();
 const appTheme = {
     ...DefaultTheme,
@@ -33,7 +34,7 @@ export default function RootStack() {
     // Auth screen ka key logout/cold-start par change hota hai taaki AuthStack naya mount ho.
     // Bina key ke React same position ka Stack.Screen reuse kar leta hai aur AuthStack
     // purane route (Onboarding/deep signup) par atak jata hai - Login kabhi nahi khulta.
-    return (<NavigationContainer theme={appTheme} linking={linking}>
+    return (<NavigationContainer ref={navigationRef} theme={appTheme} linking={linking}>
       <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#0f172a' } }}>
         {canAccessDashboard ? (<Stack.Screen name={isAdmin ? 'Admin' : 'Main'} component={isAdmin ? AdminStack : MainStack}/>) : (<Stack.Screen key={redirectToLogin ? 'auth-login' : 'auth-onboarding'} name="Auth" component={AuthStack}/>)}
       </Stack.Navigator>

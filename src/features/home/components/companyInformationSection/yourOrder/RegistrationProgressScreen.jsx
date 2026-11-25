@@ -26,35 +26,35 @@ const RegistrationProgressScreen = ({ onBackPress }) => {
         <BackButton onPress={onBackPress} />
         <Image source={logoR} style={styles.logoImage} resizeMode="contain" />
         <View style={styles.iconButton}>
-          <Text style={styles.iconText}>?</Text>
+          <Text style={[styles.iconText, { color: colors.muted }]}>?</Text>
         </View>
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContainer} showsVerticalScrollIndicator={false}>
         <View style={styles.titleContainer}>
-          <Text style={styles.mainTitle}>
+          <Text style={[styles.mainTitle, { color: colors.text }]}>
             Registration <Text style={styles.italicTitle}>progress</Text>
           </Text>
-          <Text style={styles.subTitle}>Meridian Global Ventures LLC · Delaware</Text>
+          <Text style={[styles.subTitle, { color: colors.muted }]}>Meridian Global Ventures LLC · Delaware</Text>
         </View>
 
         <View style={[styles.overallCard, { backgroundColor: isLight ? themePalette.hex_ffffff : themePalette.hex_0f172a, borderColor: colors.border }]}>
           <View style={styles.overallHeader}>
             <View>
-              <Text style={styles.overallLabel}>OVERALL</Text>
-              <Text style={styles.overallPercentage}>60% complete</Text>
+              <Text style={[styles.overallLabel, { color: colors.muted }]}>OVERALL</Text>
+              <Text style={[styles.overallPercentage, { color: themePalette.hex_eab308 }]}>60% complete</Text>
             </View>
             <View style={{ alignItems: 'flex-end' }}>
-              <Text style={styles.estLabel}>Est. completion</Text>
-              <Text style={styles.estDate}>14 Jun 2026</Text>
+              <Text style={[styles.estLabel, { color: colors.muted }]}>Est. completion</Text>
+              <Text style={[styles.estDate, { color: colors.text }]}>14 Jun 2026</Text>
             </View>
           </View>
           <View style={styles.progressBarBackground}>
             <View style={[styles.progressBarFill, { width: '60%' }]} />
           </View>
           <View style={styles.overallFooter}>
-            <Text style={styles.stepText}>Step 3 of 5</Text>
-            <Text style={styles.scheduleText}>On schedule</Text>
+            <Text style={[styles.stepText, { color: colors.muted }]}>Step 3 of 5</Text>
+            <Text style={[styles.scheduleText, { color: themePalette.hex_10b981 }]}>On schedule</Text>
           </View>
         </View>
 
@@ -67,9 +67,9 @@ const RegistrationProgressScreen = ({ onBackPress }) => {
               <View style={[styles.timelineLine, styles.activeLine]} />
             </View>
             <View style={styles.rightColumn}>
-              <Text style={styles.stepTitle}>Order placed & paid</Text>
-              <Text style={styles.stepDesc}>Payment of $459 confirmed. Order #CV-2026-04821 created.</Text>
-              <Text style={styles.timestamp}>🕒 6 Jun, 5:42 PM</Text>
+              <Text style={[styles.stepTitle, { color: colors.text }]}>Order placed & paid</Text>
+              <Text style={[styles.stepDesc, { color: colors.muted }]}>Payment of $459 confirmed. Order #CV-2026-04821 created.</Text>
+              <Text style={[styles.timestamp, { color: colors.muted }]}>🕒 6 Jun, 5:42 PM</Text>
             </View>
           </View>
 
@@ -81,9 +81,9 @@ const RegistrationProgressScreen = ({ onBackPress }) => {
               <View style={[styles.timelineLine, styles.activeLine]} />
             </View>
             <View style={styles.rightColumn}>
-              <Text style={styles.stepTitle}>Documents verified</Text>
-              <Text style={styles.stepDesc}>All 3 shareholders passed KYC. Passports and address proofs approved.</Text>
-              <Text style={styles.timestamp}>🕒 7 Jun, 11:20 AM</Text>
+              <Text style={[styles.stepTitle, { color: colors.text }]}>Documents verified</Text>
+              <Text style={[styles.stepDesc, { color: colors.muted }]}>All 3 shareholders passed KYC. Passports and address proofs approved.</Text>
+              <Text style={[styles.timestamp, { color: colors.muted }]}>🕒 7 Jun, 11:20 AM</Text>
             </View>
           </View>
 
@@ -95,8 +95,8 @@ const RegistrationProgressScreen = ({ onBackPress }) => {
               <View style={[styles.timelineLine, styles.inactiveLine]} />
             </View>
             <View style={styles.rightColumn}>
-              <Text style={styles.stepTitleActive}>Filing with Delaware</Text>
-              <Text style={styles.stepDesc}>Certificate of Formation submitted to the Delaware Division of Corporations. Awaiting state approval.</Text>
+              <Text style={[styles.stepTitleActive, { color: colors.text }]}>Filing with Delaware</Text>
+              <Text style={[styles.stepDesc, { color: colors.muted }]}>Certificate of Formation submitted to the Delaware Division of Corporations. Awaiting state approval.</Text>
               <View style={styles.badgeContainer}>
                 <View style={styles.badge}>
                   <View style={styles.badgeDot} />
@@ -114,9 +114,9 @@ const RegistrationProgressScreen = ({ onBackPress }) => {
               <View style={[styles.timelineLine, styles.inactiveLine]} />
             </View>
             <View style={styles.rightColumn}>
-              <Text style={styles.stepTitlePending}>EIN application</Text>
-              <Text style={styles.stepDescPending}>Federal Tax ID requested from the IRS once formation is approved.</Text>
-              <Text style={styles.stepNotePending}>Typically 1–2 days after formation</Text>
+              <Text style={[styles.stepTitlePending, { color: colors.muted }]}>EIN application</Text>
+              <Text style={[styles.stepDescPending, { color: colors.muted }]}>Federal Tax ID requested from the IRS once formation is approved.</Text>
+              <Text style={[styles.stepNotePending, { color: colors.muted }]}>Typically 1–2 days after formation</Text>
             </View>
           </View>
 
@@ -127,15 +127,15 @@ const RegistrationProgressScreen = ({ onBackPress }) => {
               </View>
             </View>
             <View style={styles.rightColumn}>
-              <Text style={styles.stepTitlePending}>Documents delivered</Text>
-              <Text style={styles.stepDescPending}>Formation certificate, EIN letter, operating agreement and banking pack issued to your dashboard.</Text>
-              <Text style={styles.stepNotePending}>Final step</Text>
+              <Text style={[styles.stepTitlePending, { color: colors.muted }]}>Documents delivered</Text>
+              <Text style={[styles.stepDescPending, { color: colors.muted }]}>Formation certificate, EIN letter, operating agreement and banking pack issued to your dashboard.</Text>
+              <Text style={[styles.stepNotePending, { color: colors.muted }]}>Final step</Text>
             </View>
           </View>
         </View>
 
         <View style={styles.sectionHeaderContainer}>
-          <Text style={styles.sectionHeader}>YOUR DOCUMENTS</Text>
+          <Text style={[styles.sectionHeader, { color: colors.muted }]}>YOUR DOCUMENTS</Text>
           <View style={styles.line} />
         </View>
 
@@ -155,10 +155,10 @@ const RegistrationProgressScreen = ({ onBackPress }) => {
             <Text style={styles.docIcon}>📑</Text>
           </View>
           <View style={styles.docInfo}>
-            <Text style={styles.docTitle}>EIN confirmation letter</Text>
-            <Text style={styles.docSubText}>Available after IRS approval</Text>
-          </View>
-          <Text style={styles.pendingStatus}>Pending</Text>
+              <Text style={[styles.docTitle, { color: colors.text }]}>EIN confirmation letter</Text>
+              <Text style={[styles.docSubText, { color: colors.muted }]}>Available after IRS approval</Text>
+            </View>
+            <Text style={[styles.pendingStatus, { color: colors.muted }]}>Pending</Text>
         </View>
       </ScrollView>
     </View>
@@ -175,7 +175,7 @@ const styles = makeThemeStyles(() => StyleSheet.create({
   logoImage: { width: 130, height: 32 },
   scrollContainer: { paddingHorizontal: s(16), paddingTop: s(20), paddingBottom: s(40) },
   titleContainer: { marginBottom: s(20) },
-  mainTitle: { fontSize: font.displayLarge, color: themePalette.hex_ffffff },
+  mainTitle: { fontSize: font.display, color: themePalette.hex_ffffff, fontWeight: '400' },
   italicTitle: { fontStyle: 'italic', color: themePalette.hex_eab308 },
   subTitle: { color: themePalette.hex_9ca3af, fontSize: font.bodySmall, marginTop: s(4) },
   overallCard: { backgroundColor: themePalette.hex_0f172a, borderRadius: 14, borderWidth: 1, borderColor: themePalette.hex_1e293b, padding: s(16), marginBottom: s(24) },

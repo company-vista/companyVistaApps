@@ -1,5 +1,5 @@
 import { font } from '../../../../theme/typography';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -20,6 +20,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppSelector } from '../../../../store/hooks';
+import { useThemeColors } from '../../../../theme/colors';
 import { s } from '../../../../theme/responsive';
 import LeadsCard from '../components/LeadsCard';
 import {
@@ -57,6 +58,9 @@ const LEAD_FORM_FIELDS = [
 const CompanyVistaLeadsScreen = () => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
+  const colors = useThemeColors();
+  const isDark = colors.mode === 'dark';
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const token = useAppSelector(state => state.auth.token);
   const [leads, setLeads] = useState([]);
   const [pagination, setPagination] = useState({
@@ -160,7 +164,7 @@ const CompanyVistaLeadsScreen = () => {
     if (loading) {
       return (
         <View style={styles.state}>
-          <ActivityIndicator size="large" color="#2563EB" />
+          <ActivityIndicator size="large" color={colors.accent} />
           <Text style={styles.stateText}>Loading leads...</Text>
         </View>
       );
@@ -168,7 +172,7 @@ const CompanyVistaLeadsScreen = () => {
     if (error) {
       return (
         <View style={styles.state}>
-          <Ionicons name="alert-circle-outline" size={32} color="#DC2626" />
+          <Ionicons name="alert-circle-outline" size={32} color={colors.danger} />
           <Text style={styles.errorText}>{error}</Text>
           <Pressable
             style={styles.retryButton}
@@ -181,7 +185,7 @@ const CompanyVistaLeadsScreen = () => {
     }
     return (
       <View style={styles.state}>
-        <Ionicons name="people-outline" size={34} color="#94A3B8" />
+        <Ionicons name="people-outline" size={34} color={colors.subtle} />
         <Text style={styles.emptyTitle}>No Leads Found</Text>
       </View>
     );
@@ -189,14 +193,17 @@ const CompanyVistaLeadsScreen = () => {
 
   return (
     <View style={styles.screen}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F8FAFC" />
+      <StatusBar
+        barStyle={isDark ? 'light-content' : 'dark-content'}
+        backgroundColor={colors.background}
+      />
       <View style={[styles.header, { paddingTop: Math.max(insets.top, s(12)) }]}>
         <Pressable
           onPress={() => navigation.goBack()}
           accessibilityRole="button"
           accessibilityLabel="Go back"
           style={styles.backButton}>
-          <Ionicons name="arrow-back" size={21} color="#1E293B" />
+          <Ionicons name="arrow-back" size={21} color={colors.text} />
         </Pressable>
         <View style={styles.headerCopy}>
           <Text style={styles.title}>VisaVista Leads</Text>
@@ -207,18 +214,32 @@ const CompanyVistaLeadsScreen = () => {
           onPress={() => setIsAddModalVisible(true)}
           accessibilityRole="button"
           accessibilityLabel="Add lead">
-          <Ionicons name="add" size={25} color="#FFFFFF" />
+          <Ionicons name="add" size={25} color={colors.buttonText} />
         </Pressable>
       </View>
 
-      <View style={styles.searchContainer}>
-        <Ionicons name="search-outline" size={19} color="#94A3B8" />
+      <View
+        style={[
+          styles.searchContainer,
+          {
+            backgroundColor: colors.inputBackground,
+            borderColor: colors.inputBorder,
+          },
+        ]}>
+        <Ionicons name="search-outline" size={19} color={colors.subtle} />
         <TextInput
           value={searchText}
           onChangeText={setSearchText}
           placeholder="Search name, email, phone..."
-          placeholderTextColor="#94A3B8"
-          style={styles.searchInput}
+          placeholderTextColor={colors.inputPlaceholder}
+          style={[
+            styles.searchInput,
+            {
+              backgroundColor: colors.inputBackground,
+              borderColor: colors.inputBorder,
+              color: colors.inputText,
+            },
+          ]}
           returnKeyType="search"
           autoCapitalize="none"
           autoCorrect={false}
@@ -230,7 +251,7 @@ const CompanyVistaLeadsScreen = () => {
             accessibilityRole="button"
             accessibilityLabel="Clear search"
             hitSlop={8}>
-            <Ionicons name="close-circle" size={19} color="#94A3B8" />
+            <Ionicons name="close-circle" size={19} color={colors.subtle} />
           </Pressable>
         ) : null}
       </View>
@@ -286,6 +307,7 @@ const CompanyVistaLeadsScreen = () => {
                   style={[
                     styles.channelTabCount,
                     channel.key === 'dnf' && styles.dnfTabCountText,
+                    activeChannel === channel.key && styles.dnfTabCountTextActive,
                     activeChannel === channel.key && styles.channelTabCountActiveText,
                   ]}>
                   {channelCounts[channel.countKey] ?? 0}
@@ -310,7 +332,7 @@ const CompanyVistaLeadsScreen = () => {
                 disabled={page <= 1 || loading}
                 accessibilityRole="button"
                 accessibilityLabel="Previous page">
-                <Ionicons name="chevron-back" size={18} color="#334155" />
+                <Ionicons name="chevron-back" size={18} color={colors.muted} />
               </Pressable>
               <Text style={styles.pageText}>
                 Page {pagination.page} of {pagination.pages}
@@ -324,7 +346,7 @@ const CompanyVistaLeadsScreen = () => {
                 disabled={page >= pagination.pages || loading}
                 accessibilityRole="button"
                 accessibilityLabel="Next page">
-                <Ionicons name="chevron-forward" size={18} color="#334155" />
+                <Ionicons name="chevron-forward" size={18} color={colors.muted} />
               </Pressable>
             </View>
           ) : null
@@ -344,8 +366,8 @@ const CompanyVistaLeadsScreen = () => {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={() => loadLeads({ refresh: true })}
-            tintColor="#2563EB"
-            colors={['#2563EB']}
+            tintColor={colors.accent}
+            colors={[colors.accent]}
           />
         }
         ListEmptyComponent={renderEmptyState}
@@ -376,7 +398,7 @@ const CompanyVistaLeadsScreen = () => {
                 accessibilityRole="button"
                 accessibilityLabel="Close add lead modal"
                 hitSlop={8}>
-                <Ionicons name="close" size={22} color="#64748B" />
+                <Ionicons name="close" size={22} color={colors.muted} />
               </Pressable>
             </View>
             <ScrollView
@@ -397,7 +419,7 @@ const CompanyVistaLeadsScreen = () => {
                       }))
                     }
                     placeholder={field.label}
-                    placeholderTextColor="#94A3B8"
+                    placeholderTextColor={colors.inputPlaceholder}
                     keyboardType={field.keyboardType || 'default'}
                     autoCapitalize={
                       field.keyboardType === 'email-address' ? 'none' : 'words'
@@ -421,7 +443,7 @@ const CompanyVistaLeadsScreen = () => {
                 onPress={handleCreateLead}
                 disabled={isSavingLead}>
                 {isSavingLead ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
+                  <ActivityIndicator size="small" color={colors.buttonText} />
                 ) : (
                   <Text style={styles.saveButtonText}>Save Lead</Text>
                 )}
@@ -436,316 +458,319 @@ const CompanyVistaLeadsScreen = () => {
 
 export default CompanyVistaLeadsScreen;
 
-const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: '#F8FAFC',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: s(16),
-    paddingBottom: s(14),
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
-  },
-  backButton: {
-    width: s(40),
-    height: s(40),
-    borderRadius: s(10),
-    backgroundColor: '#F1F5F9',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: s(12),
-  },
-  headerCopy: {
-    flex: 1,
-  },
-  addButton: {
-    width: s(40),
-    height: s(40),
-    borderRadius: s(10),
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#2563EB',
-  },
-  title: {
-    fontSize: font.xl,
-    fontWeight: '700',
-    color: '#0F172A',
-  },
-  subtitle: {
-    fontSize: font.xs,
-    color: '#64748B',
-    marginTop: s(2),
-  },
-  searchContainer: {
-    minHeight: s(44),
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: s(10),
-    marginHorizontal: s(16),
-    marginTop: s(12),
-    marginBottom: s(4),
-    paddingHorizontal: s(12),
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
-    borderRadius: s(10),
-    backgroundColor: '#FFFFFF',
-  },
-  searchInput: {
-    flex: 1,
-    paddingVertical: s(8),
-    color: '#0F172A',
-    fontSize: font.sm,
-  },
-  channelTabsViewport: {
-    flexGrow: 0,
-    height: s(80),
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
-  },
-  channelTabs: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: s(8),
-    paddingHorizontal: s(12),
-    height: s(58),
-  },
-  channelTab: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexShrink: 0,
-    gap: s(8),
-    height: s(38),
-    paddingHorizontal: s(12),
-    borderRadius: s(20),
-    backgroundColor: '#F1F5F9',
-  },
-  channelTabActive: {
-    backgroundColor: '#4F35F2',
-    color: '#FFFFFF',
-  },
-  channelTabLabel: {
-    fontSize: font.xs,
-    lineHeight: s(16),
-    includeFontPadding: false,
-    fontWeight: '600',
-    color: '#334155',
-  },
-  channelTabLabelActive: {
-    color: '#FFFFFF',
-  },
-  channelCountBadge: {
-    minWidth: s(22),
-    height: s(24),
-    paddingHorizontal: s(5),
-    borderRadius: s(12),
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  channelTabCount: {
-    color: '#475569',
-    fontSize: font.tiny,
-    lineHeight: s(13),
-    fontWeight: '700',
-    textAlign: 'center',
-    includeFontPadding: false,
-  },
-  channelTabCountActiveText: {
-    color: '#FFFFFF',
-  },
-  channelTabCountActive: {
-    backgroundColor: 'rgba(255,255,255,0.2)',
-  },
-  channelDivider: {
-    width: StyleSheet.hairlineWidth,
-    height: s(23),
-    marginHorizontal: s(2),
-    backgroundColor: '#CBD5E1',
-  },
-  dnfTab: {
-    backgroundColor: '#FFF1F2',
-  },
-  dnfTabActive: {
-    backgroundColor: '#E11D48',
-  },
-  dnfTabLabel: {
-    color: '#BE123C',
-  },
-  dnfTabLabelActive: {
-    color: '#FFFFFF',
-  },
-  dnfTabCount: {
-    backgroundColor: '#FFFFFF',
-  },
-  dnfTabCountActive: {
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    color: '#FFFFFF',
-  },
-  dnfTabCountText: {
-    color: '#BE123C',
-  },
-  dnfTabCountTextActive: {
-    color: '#FFFFFF',
-  },
-  leadsList: {
-    marginTop: s(12),
-  },
-  listContent: {
-    paddingHorizontal: s(16),
-    paddingTop: s(24),
-    paddingBottom: s(16),
-    gap: s(14),
-  },
-  emptyListContent: {
-    flexGrow: 1,
-    justifyContent: 'center',
-  },
-  pagination: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: s(16),
-    paddingVertical: s(10),
-  },
-  pageButton: {
-    width: s(38),
-    height: s(38),
-    borderRadius: s(10),
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pageButtonDisabled: {
-    opacity: 0.4,
-  },
-  pageText: {
-    fontSize: font.sm,
-    color: '#475569',
-    fontWeight: '600',
-  },
-  state: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: s(28),
-    gap: s(10),
-  },
-  stateText: {
-    fontSize: font.sm,
-    color: '#64748B',
-  },
-  emptyTitle: {
-    fontSize: font.lg,
-    fontWeight: '600',
-    color: '#334155',
-  },
-  errorText: {
-    fontSize: font.sm,
-    color: '#B91C1C',
-    textAlign: 'center',
-  },
-  refreshError: {
-    fontSize: font.xs,
-    color: '#B91C1C',
-    padding: s(10),
-    borderRadius: s(8),
-    backgroundColor: '#FEE2E2',
-  },
-  retryButton: {
-    paddingHorizontal: s(16),
-    paddingVertical: s(9),
-    borderRadius: s(8),
-    backgroundColor: '#2563EB',
-  },
-  retryText: {
-    color: '#FFFFFF',
-    fontSize: font.sm,
-    fontWeight: '600',
-  },
-  modalOverlay: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: s(20),
-    backgroundColor: 'rgba(15, 23, 42, 0.5)',
-  },
-  modalCard: {
-    width: '100%',
-    maxWidth: 480,
-    maxHeight: '85%',
-    padding: s(20),
-    borderRadius: s(16),
-    backgroundColor: '#FFFFFF',
-    elevation: 8,
-  },
-  modalHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: s(16),
-  },
-  modalTitle: {
-    fontSize: font.xl,
-    fontWeight: '700',
-    color: '#0F172A',
-  },
-  formField: {
-    marginBottom: s(14),
-  },
-  formLabel: {
-    marginBottom: s(6),
-    fontSize: font.sm,
-    fontWeight: '600',
-    color: '#334155',
-  },
-  formInput: {
-    minHeight: s(44),
-    paddingHorizontal: s(12),
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
-    borderRadius: s(9),
-    color: '#0F172A',
-    fontSize: font.sm,
-  },
-  modalActions: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    gap: s(10),
-    marginTop: s(10),
-  },
-  cancelButton: {
-    minWidth: s(86),
-    minHeight: s(42),
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: s(8),
-    backgroundColor: '#F1F5F9',
-  },
-  cancelButtonText: {
-    color: '#334155',
-    fontSize: font.sm,
-    fontWeight: '600',
-  },
-  saveButton: {
-    minWidth: s(104),
-    minHeight: s(42),
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: s(8),
-    backgroundColor: '#2563EB',
-  },
-  saveButtonDisabled: {
-    opacity: 0.65,
-  },
-  saveButtonText: {
-    color: '#FFFFFF',
-    fontSize: font.sm,
-    fontWeight: '600',
-  },
-});
+const makeStyles = colors => {
+  const isDark = colors.mode === 'dark';
+
+  return StyleSheet.create({
+    screen: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: s(16),
+      paddingBottom: s(14),
+      backgroundColor: colors.surface,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    backButton: {
+      width: s(40),
+      height: s(40),
+      borderRadius: s(10),
+      backgroundColor: colors.sheet,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: s(12),
+    },
+    headerCopy: {
+      flex: 1,
+    },
+    addButton: {
+      width: s(40),
+      height: s(40),
+      borderRadius: s(10),
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.buttonBackground,
+    },
+    title: {
+      fontSize: font.xl,
+      fontWeight: '700',
+      color: colors.text,
+    },
+    subtitle: {
+      fontSize: font.xs,
+      color: colors.muted,
+      marginTop: s(2),
+    },
+    searchContainer: {
+      minHeight: s(44),
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: s(10),
+      marginHorizontal: s(16),
+      marginTop: s(12),
+      marginBottom: s(4),
+      paddingHorizontal: s(12),
+      borderWidth: 1,
+      borderColor: colors.inputBorder,
+      borderRadius: s(10),
+      backgroundColor: colors.inputBackground,
+    },
+    searchInput: {
+      flex: 1,
+      paddingVertical: s(8),
+      color: colors.inputText,
+      fontSize: font.sm,
+    },
+    channelTabsViewport: {
+      flexGrow: 0,
+      height: s(80),
+      backgroundColor: colors.surface,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    channelTabs: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: s(8),
+      paddingHorizontal: s(12),
+      height: s(58),
+    },
+    channelTab: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      flexShrink: 0,
+      gap: s(8),
+      height: s(38),
+      paddingHorizontal: s(12),
+      borderRadius: s(20),
+      backgroundColor: isDark ? colors.surfaceAlt : colors.palette.hex_f1f5f9,
+    },
+    channelTabActive: {
+      backgroundColor: colors.buttonBackground,
+    },
+    channelTabLabel: {
+      fontSize: font.xs,
+      lineHeight: s(16),
+      includeFontPadding: false,
+      fontWeight: '600',
+      color: colors.muted,
+    },
+    channelTabLabelActive: {
+      color: colors.buttonText,
+    },
+    channelCountBadge: {
+      minWidth: s(22),
+      height: s(24),
+      paddingHorizontal: s(5),
+      borderRadius: s(12),
+      backgroundColor: colors.surface,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    channelTabCount: {
+      color: colors.muted,
+      fontSize: font.tiny,
+      lineHeight: s(13),
+      fontWeight: '700',
+      textAlign: 'center',
+      includeFontPadding: false,
+    },
+    channelTabCountActiveText: {
+      color: colors.buttonText,
+    },
+    channelTabCountActive: {
+      backgroundColor: 'rgba(255,255,255,0.2)',
+    },
+    channelDivider: {
+      width: StyleSheet.hairlineWidth,
+      height: s(23),
+      marginHorizontal: s(2),
+      backgroundColor: colors.inputBorder,
+    },
+    dnfTab: {
+      backgroundColor: isDark ? 'rgba(244,63,94,0.16)' : colors.palette.hex_fff0f3,
+    },
+    dnfTabActive: {
+      backgroundColor: colors.danger,
+    },
+    dnfTabLabel: {
+      color: isDark ? colors.palette.hex_fca5a5 : colors.palette.hex_be123c,
+    },
+    dnfTabLabelActive: {
+      color: colors.palette.hex_ffffff,
+    },
+    dnfTabCount: {
+      backgroundColor: colors.surface,
+    },
+    dnfTabCountActive: {
+      backgroundColor: 'rgba(255,255,255,0.2)',
+    },
+    dnfTabCountText: {
+      color: isDark ? colors.palette.hex_fca5a5 : colors.palette.hex_be123c,
+    },
+    dnfTabCountTextActive: {
+      color: colors.palette.hex_ffffff,
+    },
+    leadsList: {
+      marginTop: s(12),
+    },
+    listContent: {
+      paddingHorizontal: s(16),
+      paddingTop: s(24),
+      paddingBottom: s(16),
+      gap: s(14),
+    },
+    emptyListContent: {
+      flexGrow: 1,
+      justifyContent: 'center',
+    },
+    pagination: {
+      flexDirection: 'row',
+      justifyContent: 'center',
+      alignItems: 'center',
+      gap: s(16),
+      paddingVertical: s(10),
+    },
+    pageButton: {
+      width: s(38),
+      height: s(38),
+      borderRadius: s(10),
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.inputBorder,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    pageButtonDisabled: {
+      opacity: 0.4,
+    },
+    pageText: {
+      fontSize: font.sm,
+      color: colors.muted,
+      fontWeight: '600',
+    },
+    state: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: s(28),
+      gap: s(10),
+    },
+    stateText: {
+      fontSize: font.sm,
+      color: colors.muted,
+    },
+    emptyTitle: {
+      fontSize: font.lg,
+      fontWeight: '600',
+      color: colors.text,
+    },
+    errorText: {
+      fontSize: font.sm,
+      color: colors.danger,
+      textAlign: 'center',
+    },
+    refreshError: {
+      fontSize: font.xs,
+      color: colors.danger,
+      padding: s(10),
+      borderRadius: s(8),
+      backgroundColor: isDark ? 'rgba(220,38,38,0.12)' : colors.palette.hex_fee2e2,
+    },
+    retryButton: {
+      paddingHorizontal: s(16),
+      paddingVertical: s(9),
+      borderRadius: s(8),
+      backgroundColor: colors.buttonBackground,
+    },
+    retryText: {
+      color: colors.buttonText,
+      fontSize: font.sm,
+      fontWeight: '600',
+    },
+    modalOverlay: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      paddingHorizontal: s(20),
+      backgroundColor: colors.backdrop,
+    },
+    modalCard: {
+      width: '100%',
+      maxWidth: 480,
+      maxHeight: '85%',
+      padding: s(20),
+      borderRadius: s(16),
+      backgroundColor: colors.surface,
+      elevation: 8,
+    },
+    modalHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: s(16),
+    },
+    modalTitle: {
+      fontSize: font.xl,
+      fontWeight: '700',
+      color: colors.text,
+    },
+    formField: {
+      marginBottom: s(14),
+    },
+    formLabel: {
+      marginBottom: s(6),
+      fontSize: font.sm,
+      fontWeight: '600',
+      color: colors.muted,
+    },
+    formInput: {
+      minHeight: s(44),
+      paddingHorizontal: s(12),
+      borderWidth: 1,
+      borderColor: colors.inputBorder,
+      borderRadius: s(9),
+      backgroundColor: colors.inputBackground,
+      color: colors.inputText,
+      fontSize: font.sm,
+    },
+    modalActions: {
+      flexDirection: 'row',
+      justifyContent: 'flex-end',
+      gap: s(10),
+      marginTop: s(10),
+    },
+    cancelButton: {
+      minWidth: s(86),
+      minHeight: s(42),
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: s(8),
+      backgroundColor: colors.sheet,
+    },
+    cancelButtonText: {
+      color: colors.text,
+      fontSize: font.sm,
+      fontWeight: '600',
+    },
+    saveButton: {
+      minWidth: s(104),
+      minHeight: s(42),
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: s(8),
+      backgroundColor: colors.buttonBackground,
+    },
+    saveButtonDisabled: {
+      opacity: 0.65,
+    },
+    saveButtonText: {
+      color: colors.buttonText,
+      fontSize: font.sm,
+      fontWeight: '600',
+    },
+  });
+};

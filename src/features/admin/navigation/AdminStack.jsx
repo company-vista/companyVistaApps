@@ -28,6 +28,7 @@ import EditCompanyScreen from '../company/screens/EditCompanyScreen';
 import NewCompanyScreen from '../company/screens/NewCompanyScreen';
 import AdminCompanyRequestsScreen from '../company/screens/AdminCompanyRequestsScreen';
 import UploadCompanyDocumentScreen from '../company/screens/UploadCompanyDocumentScreen';
+import AdminBulkEditScreen from '../bulkEdit/screens/AdminBulkEditScreen';
 import {
   AdminCompanyHomeScreen,
   AdminCompanyRecordsScreen,
@@ -222,6 +223,11 @@ export default function AdminStack() {
       <Stack.Screen
         name="UploadCompanyDocument"
         component={UploadCompanyDocumentScreen}
+        layout={FullScreenLayout}
+      />
+      <Stack.Screen
+        name="AdminBulkEdit"
+        component={AdminBulkEditScreen}
         layout={FullScreenLayout}
       />
     </Stack.Navigator>

@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View } from 'react-native';
+import { useThemeColors } from '../../../../../theme/colors';
 import {
   COMPANY_TYPE_OPTIONS,
   OWNERSHIP_TYPE_OPTIONS,
@@ -8,10 +9,17 @@ import {
 import FormField from './FormField';
 import FormSelect from './FormSelect';
 import SectionCard from './SectionCard';
-import { sharedStyles } from './editCompanyStyles';
+import { makeEditCompanyStyles } from './editCompanyStyles';
 
-const CompanyDetailsStep = ({ form, errors, onChange }) => (
-  <>
+const CompanyDetailsStep = ({ form, errors, onChange }) => {
+  const colors = useThemeColors();
+  const { sharedStyles } = useMemo(
+    () => makeEditCompanyStyles(colors),
+    [colors],
+  );
+
+  return (
+    <>
     <SectionCard
       icon="business-outline"
       title="Company Identity"
@@ -108,7 +116,8 @@ const CompanyDetailsStep = ({ form, errors, onChange }) => (
         </View>
       </View>
     </SectionCard>
-  </>
-);
+    </>
+  );
+};
 
 export default CompanyDetailsStep;

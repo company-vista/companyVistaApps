@@ -1,47 +1,19 @@
 import { font } from '../../../theme/typography';
-import React, { useCallback, useState } from 'react';
+import React from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useAppDispatch, useAppSelector } from '../../../store/hooks';
-import { toggleTheme } from '../../../store/slices/themeSlice';
-import { useThemeColors, useResolvedThemeMode } from '../../../theme/colors';
-import { fetchAdminNotifications } from '../notifications/api/adminNotificationsApi';
+import { useAppSelector } from '../../../store/hooks';
+import { useThemeColors } from '../../../theme/colors';
+import { useAdminNotifications } from '../notifications/context/AdminNotificationsContext';
 
 const AdminHeader = () => {
   const navigation = useNavigation();
-  const dispatch = useAppDispatch();
-  const { user, token } = useAppSelector((state) => state.auth);
+  const { user } = useAppSelector((state) => state.auth);
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
-  const effectiveMode = useResolvedThemeMode();
-  const isDark = effectiveMode === 'dark';
-  const [unreadCount, setUnreadCount] = useState(0);
-
-  useFocusEffect(
-    useCallback(() => {
-      let active = true;
-      const loadUnreadCount = async () => {
-        if (!token) return;
-        try {
-          const notifications = await fetchAdminNotifications({ token });
-          if (!active) return;
-          setUnreadCount(
-            notifications.filter(
-              notification => !(notification.isRead ?? notification.read),
-            ).length,
-          );
-        } catch (error) {
-          if (active) setUnreadCount(0);
-        }
-      };
-      loadUnreadCount();
-      return () => {
-        active = false;
-      };
-    }, [token]),
-  );
+  const { unreadCount } = useAdminNotifications();
 
   return (
     <View>
@@ -75,17 +47,6 @@ const AdminHeader = () => {
         </View>
 
         <View style={styles.headerActions}>
-          <TouchableOpacity
-            style={styles.iconButton}
-            onPress={() => dispatch(toggleTheme())}
-            accessibilityRole="button"
-            accessibilityLabel={isDark ? 'Switch to light mode' : 'Switch to dark mode'}>
-            <Ionicons
-              name={isDark ? 'sunny' : 'moon'}
-              size={22}
-              color={colors.accent}
-            />
-          </TouchableOpacity>
           <TouchableOpacity
             style={styles.iconButton}
             onPress={() => navigation.navigate('AdminSearch')}

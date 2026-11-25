@@ -29,7 +29,11 @@ const QuickActions = () => {
   };
 
   return (
-    <View style={styles.quickActionsSection}>
+    <View
+      style={[
+        styles.quickActionsSection,
+        { borderColor: `${colors.border}80` },
+      ]}>
       <Text style={[styles.sectionTitle, { color: colors.text }]}>Quick Actions</Text>
       <View style={styles.grid}>
         {QUICK_ACTIONS.map(action => (
@@ -68,6 +72,9 @@ const styles = StyleSheet.create({
   },
   quickActionsSection: {
     marginTop: 10,
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 12,
   },
   grid: {
     flexDirection: 'row',

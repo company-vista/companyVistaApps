@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { useThemeColors, themePalette, makeThemeStyles } from '../../../../../theme/colors';
 import { s } from '../../../../../theme/responsive';
+import { ArrowRight } from 'lucide-react-native';
 
 const SuccessScreen = ({ onTrackPress }) => {
   const colors = useThemeColors(); const isLight = colors.mode === 'light';
@@ -86,8 +87,9 @@ const SuccessScreen = ({ onTrackPress }) => {
         </View>
 
         {/* Track Progress Button */}
-        <TouchableOpacity style={styles.trackButton} onPress={onTrackPress}>
-          <Text style={styles.trackButtonText}>Track Progress →</Text>
+        <TouchableOpacity style={[styles.trackButton, { backgroundColor: colors.buttonBackground }]} onPress={onTrackPress}>
+          <Text style={[styles.trackButtonText, { color: colors.buttonText }]}>Track Progress</Text>
+          <ArrowRight color={colors.buttonText} size={18} style={{ marginLeft: s(8) }} />
         </TouchableOpacity>
 
         {/* Footer Text */}
@@ -157,8 +159,9 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     paddingHorizontal: s(10),
   },
   mainTitle: {
-    fontSize: font.displayXL,
+    fontSize: font.display,
     color: themePalette.hex_ffffff,
+    fontWeight: '400',
     textAlign: 'center',
   },
   italicTitle: {
@@ -261,6 +264,7 @@ const styles = makeThemeStyles(() => StyleSheet.create({
   },
   trackButton: {
     width: '100%',
+    flexDirection: 'row',
     backgroundColor: themePalette.hex_eab308,
     borderRadius: 25,
     height: 50,
@@ -269,9 +273,8 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     marginBottom: s(12),
   },
   trackButtonText: {
-    color: themePalette.hex_000000,
     fontSize: font.md,
-    fontWeight: 'bold',
+    fontWeight: '700',
   },
   footerText: {
     color: themePalette.hex_6b7280,

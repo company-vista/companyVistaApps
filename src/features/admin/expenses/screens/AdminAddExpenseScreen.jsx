@@ -17,6 +17,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppSelector } from '../../../../store/hooks';
+import { useThemeColors, useResolvedThemeMode } from '../../../../theme/colors';
 import {
   createAdminExpense,
   fetchAdminExpense,
@@ -62,6 +63,9 @@ const AdminAddExpenseScreen = () => {
   const navigation = useNavigation();
   const route = useRoute();
   const insets = useSafeAreaInsets();
+  const colors = useThemeColors();
+  const isDark = useResolvedThemeMode() === 'dark';
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const token = useAppSelector(state => state.auth.token);
   const expenseId = route.params?.expenseId;
   const isEditing = Boolean(expenseId);
@@ -197,14 +201,17 @@ const AdminAddExpenseScreen = () => {
 
   return (
     <View style={styles.screen}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+      <StatusBar
+        barStyle={isDark ? 'light-content' : 'dark-content'}
+        backgroundColor={colors.background}
+      />
       <View style={[styles.header, { paddingTop: Math.max(insets.top, 8) }]}>
         <TouchableOpacity
           style={styles.backButton}
           onPress={() => navigation.goBack()}
           accessibilityRole="button"
           accessibilityLabel="Go back">
-          <Ionicons name="arrow-back" size={21} color="#1E293B" />
+          <Ionicons name="arrow-back" size={21} color={colors.text} />
         </TouchableOpacity>
         <View style={styles.headerText}>
           <Text style={styles.headerTitle}>
@@ -218,21 +225,21 @@ const AdminAddExpenseScreen = () => {
             onPress={() => navigation.navigate('AdminExpenses')}
             accessibilityRole="button"
             accessibilityLabel="View expenses">
-            <Ionicons name="receipt-outline" size={17} color="#2563EB" />
+            <Ionicons name="receipt-outline" size={17} color={colors.accent} />
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.headsButton}
             onPress={() => navigation.navigate('AdminExpenseHeads')}
             accessibilityRole="button"
             accessibilityLabel="Manage expense heads">
-            <Ionicons name="list-outline" size={18} color="#2563EB" />
+            <Ionicons name="list-outline" size={18} color={colors.accent} />
           </TouchableOpacity>
         </View>
       </View>
 
       {loading ? (
         <View style={styles.centerState}>
-          <ActivityIndicator size="large" color="#2563EB" />
+          <ActivityIndicator size="large" color={colors.accent} />
           <Text style={styles.loadingText}>Loading expense details...</Text>
         </View>
       ) : (
@@ -254,7 +261,7 @@ const AdminAddExpenseScreen = () => {
             <View style={styles.card}>
               <View style={styles.sectionHeader}>
                 <View style={styles.sectionIcon}>
-                  <Ionicons name="receipt-outline" size={17} color="#FFFFFF" />
+                  <Ionicons name="receipt-outline" size={17} color={colors.buttonText} />
                 </View>
                 <Text style={styles.sectionTitle}>Expense details</Text>
               </View>
@@ -275,7 +282,7 @@ const AdminAddExpenseScreen = () => {
                     if (form.expenseHeadId) updateForm('expenseHeadId', '');
                   }}
                   placeholder="Search expense head"
-                  placeholderTextColor="#94A3B8"
+                  placeholderTextColor={colors.inputPlaceholder}
                 />
                 {headSearch.trim() ? (
                   <View style={styles.headResults}>
@@ -317,7 +324,7 @@ const AdminAddExpenseScreen = () => {
                   onChangeText={value => updateForm('amount', value)}
                   keyboardType="decimal-pad"
                   placeholder="0.00"
-                  placeholderTextColor="#94A3B8"
+                  placeholderTextColor={colors.inputPlaceholder}
                 />
               </View>
 
@@ -333,7 +340,7 @@ const AdminAddExpenseScreen = () => {
                   value={form.expenseDate}
                   onChangeText={value => updateForm('expenseDate', value)}
                   placeholder="YYYY-MM-DD"
-                  placeholderTextColor="#94A3B8"
+                  placeholderTextColor={colors.inputPlaceholder}
                 />
                 <Text style={styles.hint}>Enter date in YYYY-MM-DD format.</Text>
               </View>
@@ -345,7 +352,7 @@ const AdminAddExpenseScreen = () => {
                   value={form.notes}
                   onChangeText={value => updateForm('notes', value)}
                   placeholder="Add notes..."
-                  placeholderTextColor="#94A3B8"
+                  placeholderTextColor={colors.inputPlaceholder}
                   multiline
                   maxLength={500}
                   textAlignVertical="top"
@@ -358,9 +365,13 @@ const AdminAddExpenseScreen = () => {
               onPress={save}
               disabled={saving}>
               {saving ? (
-                <ActivityIndicator color="#FFFFFF" />
+                <ActivityIndicator color={colors.buttonText} />
               ) : (
-                <Ionicons name="checkmark-circle-outline" size={19} color="#FFFFFF" />
+                <Ionicons
+                  name="checkmark-circle-outline"
+                  size={19}
+                  color={colors.buttonText}
+                />
               )}
               <Text style={styles.saveButtonText}>
                 {saving ? 'Saving...' : isEditing ? 'Update expense' : 'Create expense'}
@@ -381,16 +392,16 @@ const AdminAddExpenseScreen = () => {
 
 export default AdminAddExpenseScreen;
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F8FAFC' },
+const makeStyles = colors => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingBottom: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: colors.border,
   },
   backButton: {
     width: 36,
@@ -398,43 +409,43 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     borderRadius: 10,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.sheet,
     marginRight: 10,
   },
   headerText: { flex: 1 },
-  headerTitle: { color: '#0F172A', fontSize: font.xl, fontWeight: '800' },
-  headerSubtitle: { color: '#64748B', fontSize: font.xs, marginTop: 3 },
+  headerTitle: { color: colors.text, fontSize: font.xl, fontWeight: '800' },
+  headerSubtitle: { color: colors.muted, fontSize: font.xs, marginTop: 3 },
   headerActions: { flexDirection: 'row', gap: 7 },
   headsButton: {
     width: 36,
     height: 36,
     borderRadius: 10,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: colors.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
   content: { flex: 1 },
   scrollContent: { padding: 16 },
   centerState: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  loadingText: { color: '#64748B', fontSize: font.sm, marginTop: 10 },
+  loadingText: { color: colors.muted, fontSize: font.sm, marginTop: 10 },
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 14,
     padding: 15,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 16 },
   sectionIcon: {
     width: 30,
     height: 30,
     borderRadius: 9,
-    backgroundColor: '#2563EB',
+    backgroundColor: colors.buttonBackground,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 9,
   },
-  sectionTitle: { color: '#0F172A', fontSize: font.bodySmall, fontWeight: '800' },
+  sectionTitle: { color: colors.text, fontSize: font.bodySmall, fontWeight: '800' },
   field: { marginBottom: 14 },
   labelRow: {
     flexDirection: 'row',
@@ -442,24 +453,24 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 6,
   },
-  label: { color: '#334155', fontSize: font.xs, fontWeight: '700', marginBottom: 6 },
-  manageLink: { color: '#2563EB', fontSize: font.xs, fontWeight: '700' },
+  label: { color: colors.muted, fontSize: font.xs, fontWeight: '700', marginBottom: 6 },
+  manageLink: { color: colors.accent, fontSize: font.xs, fontWeight: '700' },
   input: {
     minHeight: 42,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.inputBorder,
     borderRadius: 9,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.inputBackground,
     paddingHorizontal: 11,
-    color: '#1E293B',
+    color: colors.text,
     fontSize: font.sm,
   },
   notesInput: { minHeight: 84, paddingTop: 10 },
-  hint: { color: '#94A3B8', fontSize: font.caption, marginTop: 5 },
+  hint: { color: colors.subtle, fontSize: font.caption, marginTop: 5 },
   headResults: {
     marginTop: 5,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     borderRadius: 9,
     overflow: 'hidden',
   },
@@ -467,11 +478,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 9,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: colors.border,
   },
-  headResultName: { color: '#1E293B', fontSize: font.small, fontWeight: '600' },
-  headResultMeta: { color: '#64748B', fontSize: font.caption, marginTop: 2 },
-  noHeadsText: { color: '#64748B', fontSize: font.xs, padding: 10 },
+  headResultName: { color: colors.text, fontSize: font.small, fontWeight: '600' },
+  headResultMeta: { color: colors.muted, fontSize: font.caption, marginTop: 2 },
+  noHeadsText: { color: colors.muted, fontSize: font.xs, padding: 10 },
   choiceRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   choice: {
     minHeight: 32,
@@ -479,16 +490,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
-  choiceActive: { borderColor: '#3B82F6', backgroundColor: '#EFF6FF' },
-  choiceText: { color: '#64748B', fontSize: font.caption },
-  choiceTextActive: { color: '#1D4ED8', fontWeight: '700' },
+  choiceActive: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
+  choiceText: { color: colors.muted, fontSize: font.caption },
+  choiceTextActive: { color: colors.accent, fontWeight: '700' },
   saveButton: {
     minHeight: 46,
     borderRadius: 11,
-    backgroundColor: '#2563EB',
+    backgroundColor: colors.buttonBackground,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -496,14 +507,17 @@ const styles = StyleSheet.create({
     marginTop: 14,
   },
   disabledButton: { opacity: 0.6 },
-  saveButtonText: { color: '#FFFFFF', fontSize: font.sm, fontWeight: '800' },
+  saveButtonText: { color: colors.buttonText, fontSize: font.sm, fontWeight: '800' },
   cancelButton: { padding: 12, alignItems: 'center' },
-  cancelButtonText: { color: '#64748B', fontSize: font.small, fontWeight: '700' },
+  cancelButtonText: { color: colors.muted, fontSize: font.small, fontWeight: '700' },
   errorBanner: {
-    backgroundColor: '#FEF2F2',
+    backgroundColor:
+      colors.mode === 'dark'
+        ? colors.palette.rgba_220_38_38_0_12
+        : colors.alertBackground,
     borderRadius: 9,
     padding: 10,
     marginBottom: 12,
   },
-  errorText: { color: '#B91C1C', fontSize: font.xs },
+  errorText: { color: colors.danger, fontSize: font.xs },
 });

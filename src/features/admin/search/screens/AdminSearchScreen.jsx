@@ -1,5 +1,5 @@
 import { font } from '../../../../theme/typography';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -14,6 +14,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppSelector } from '../../../../store/hooks';
+import { useThemeColors, useResolvedThemeMode } from '../../../../theme/colors';
 import { s } from '../../../../theme/responsive';
 import { searchAdminWorkspace } from '../api/adminSearchApi';
 
@@ -177,6 +178,9 @@ const getResultKey = (item, index) =>
 const AdminSearchScreen = () => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
+  const colors = useThemeColors();
+  const isDark = useResolvedThemeMode() === 'dark';
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const token = useAppSelector(state => state.auth.token);
   const [query, setQuery] = useState('');
   const [resultGroups, setResultGroups] = useState([]);
@@ -291,7 +295,7 @@ const AdminSearchScreen = () => {
         <Ionicons
           name={getResultIcon(result.category)}
           size={19}
-          color="#2563EB"
+          color={colors.accent}
         />
       </View>
       <View style={styles.resultCopy}>
@@ -305,7 +309,7 @@ const AdminSearchScreen = () => {
           </Text>
         ) : null}
       </View>
-      <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+      <Ionicons name="chevron-forward" size={18} color={colors.subtle} />
     </Pressable>
   );
 
@@ -320,26 +324,29 @@ const AdminSearchScreen = () => {
 
   return (
     <View style={styles.screen}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F8FAFC" />
+      <StatusBar
+        barStyle={isDark ? 'light-content' : 'dark-content'}
+        backgroundColor={colors.background}
+      />
       <View style={[styles.header, { paddingTop: Math.max(insets.top, s(12)) }]}>
         <Pressable
           onPress={() => navigation.goBack()}
           accessibilityRole="button"
           accessibilityLabel="Go back"
           style={styles.backButton}>
-          <Ionicons name="arrow-back" size={21} color="#1E293B" />
+          <Ionicons name="arrow-back" size={21} color={colors.text} />
         </Pressable>
         <Text style={styles.headerTitle}>Search</Text>
         <View style={styles.headerSpacer} />
       </View>
 
       <View style={styles.searchBox}>
-        <Ionicons name="search-outline" size={20} color="#64748B" />
+        <Ionicons name="search-outline" size={20} color={colors.subtle} />
         <TextInput
           value={query}
           onChangeText={setQuery}
           placeholder="Search everything..."
-          placeholderTextColor="#94A3B8"
+          placeholderTextColor={colors.inputPlaceholder}
           style={styles.searchInput}
           autoFocus
           autoCapitalize="none"
@@ -352,7 +359,7 @@ const AdminSearchScreen = () => {
             onPress={() => setQuery('')}
             accessibilityRole="button"
             accessibilityLabel="Clear search">
-            <Ionicons name="close-circle" size={19} color="#94A3B8" />
+            <Ionicons name="close-circle" size={19} color={colors.subtle} />
           </Pressable>
         ) : null}
       </View>
@@ -372,16 +379,29 @@ const AdminSearchScreen = () => {
                 accessibilityRole="button"
                 accessibilityLabel={shortcut.label}>
                 <View style={styles.shortcutIcon}>
-                  <Ionicons name={shortcut.icon} size={19} color="#2563EB" />
+                  <Ionicons name={shortcut.icon} size={19} color={colors.accent} />
                 </View>
                 <Text style={styles.shortcutLabel}>{shortcut.label}</Text>
-                <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+                <Ionicons name="chevron-forward" size={18} color={colors.subtle} />
               </Pressable>
             ))}
             {errors.length > 0 ? (
               <View style={styles.errorBanner}>
-                <Ionicons name="warning-outline" size={17} color="#B45309" />
-                <Text style={styles.errorText} numberOfLines={3}>
+                <Ionicons
+                  name="warning-outline"
+                  size={17}
+                  color={isDark ? colors.palette.hex_fcd34d : colors.palette.hex_b45309}
+                />
+                <Text
+                  style={[
+                    styles.errorText,
+                    {
+                      color: isDark
+                        ? colors.palette.hex_fcd34d
+                        : colors.palette.hex_92400e,
+                    },
+                  ]}
+                  numberOfLines={3}>
                   {errors
                     .map(error => `${error.label}: ${error.message}`)
                     .join('\n')}
@@ -393,12 +413,12 @@ const AdminSearchScreen = () => {
         ListEmptyComponent={
           <View style={styles.empty}>
             {loading ? (
-              <ActivityIndicator size="large" color="#2563EB" />
+              <ActivityIndicator size="large" color={colors.accent} />
             ) : (
               <Ionicons
                 name={query.trim().length < 2 ? 'search-outline' : 'search'}
                 size={32}
-                color="#94A3B8"
+                color={colors.subtle}
               />
             )}
             <Text style={styles.emptyText}>{emptyMessage}</Text>
@@ -417,17 +437,17 @@ const AdminSearchScreen = () => {
 
 export default AdminSearchScreen;
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F8FAFC' },
+const makeStyles = colors => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
   header: {
     minHeight: s(58),
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: s(16),
     paddingBottom: s(10),
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: colors.border,
   },
   backButton: {
     width: s(38),
@@ -435,12 +455,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: s(10),
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.sheet,
   },
   headerTitle: {
     flex: 1,
     textAlign: 'center',
-    color: '#0F172A',
+    color: colors.text,
     fontSize: font.lg,
     fontWeight: '800',
   },
@@ -455,18 +475,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: s(12),
     borderRadius: s(11),
     borderWidth: 1,
-    borderColor: '#CBD5E1',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.inputBorder,
+    backgroundColor: colors.inputBackground,
   },
   searchInput: {
     flex: 1,
     minHeight: s(44),
-    color: '#0F172A',
+    color: colors.inputText,
+    backgroundColor: colors.inputBackground,
     fontSize: font.sm,
   },
   results: { paddingHorizontal: s(16), paddingBottom: s(20) },
   sectionTitle: {
-    color: '#64748B',
+    color: colors.muted,
     fontSize: font.xs,
     fontWeight: '700',
     marginTop: s(16),
@@ -480,8 +501,8 @@ const styles = StyleSheet.create({
     marginBottom: s(7),
     borderRadius: s(11),
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
   shortcutIcon: {
     width: s(34),
@@ -490,11 +511,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: s(10),
     borderRadius: s(10),
-    backgroundColor: '#EFF6FF',
+    backgroundColor: colors.accentSoft,
   },
   shortcutLabel: {
     flex: 1,
-    color: '#0F172A',
+    color: colors.text,
     fontSize: font.sm,
     fontWeight: '600',
   },
@@ -506,8 +527,8 @@ const styles = StyleSheet.create({
     marginBottom: s(8),
     borderRadius: s(12),
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
   resultIcon: {
     width: s(38),
@@ -516,17 +537,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginRight: s(10),
     borderRadius: s(11),
-    backgroundColor: '#EFF6FF',
+    backgroundColor: colors.accentSoft,
   },
   resultCopy: { flex: 1, marginRight: s(8) },
   resultCategory: {
-    color: '#2563EB',
+    color: colors.accent,
     fontSize: font.tiny,
     fontWeight: '700',
     marginBottom: s(2),
   },
-  resultTitle: { color: '#0F172A', fontSize: font.sm, fontWeight: '700' },
-  resultSubtitle: { color: '#64748B', fontSize: font.xs, marginTop: s(3) },
+  resultTitle: { color: colors.text, fontSize: font.sm, fontWeight: '700' },
+  resultSubtitle: { color: colors.muted, fontSize: font.xs, marginTop: s(3) },
   errorBanner: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -535,9 +556,9 @@ const styles = StyleSheet.create({
     marginHorizontal: s(16),
     marginBottom: s(8),
     borderRadius: s(9),
-    backgroundColor: '#FFFBEB',
+    backgroundColor: colors.alertBackground,
   },
-  errorText: { flex: 1, color: '#92400E', fontSize: font.tiny },
+  errorText: { flex: 1, color: colors.danger, fontSize: font.tiny },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   empty: {
     flex: 1,
@@ -546,7 +567,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: s(28),
   },
   emptyText: {
-    color: '#64748B',
+    color: colors.muted,
     fontSize: font.sm,
     textAlign: 'center',
     marginTop: s(10),

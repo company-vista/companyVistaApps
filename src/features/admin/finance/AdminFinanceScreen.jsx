@@ -28,7 +28,7 @@ const AdminFinanceScreen = ({ showHeader = true }) => {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { borderColor: `${colors.border}90` }]}>
       {showHeader && (
         <View style={styles.header}>
           <Text style={[styles.headerTitle, { color: colors.text }]}>
@@ -69,6 +69,10 @@ export default AdminFinanceScreen;
 const styles = StyleSheet.create({
   container: {
     backgroundColor: 'transparent',
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 16,
   },
   gridCompact: {
     paddingHorizontal: 0,
@@ -89,7 +93,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     paddingHorizontal: 16,
     paddingTop: 8,
-    gap: 34,
+    gap: 28,
   },
   card: {
     width: 64,

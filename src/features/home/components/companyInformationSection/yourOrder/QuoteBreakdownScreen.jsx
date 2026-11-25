@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  BackHandler,
   StyleSheet,
   Text,
   View,
@@ -45,6 +46,7 @@ const QuoteBreakdownScreen = ({ onBackPress, onAccept, onDecline, quote }) => {
   const [selectedCurrency, setSelectedCurrency] = useState(quoteCurrency);
   const [showRequestChanges, setShowRequestChanges] = useState(false);
   const [accepting, setAccepting] = useState(false);
+  const acceptingRef = useRef(false);
   const [declining, setDeclining] = useState(false);
   const [showDeclineModal, setShowDeclineModal] = useState(false);
   const [declineReason, setDeclineReason] = useState('');
@@ -56,31 +58,50 @@ const QuoteBreakdownScreen = ({ onBackPress, onAccept, onDecline, quote }) => {
   const companyId = effectiveQuote?.companyId || pendingOrder?.companyId || user?.companies?.[0]?._id || user?.companies?.[0]?.id || null;
   const clientId = pendingOrder?.clientId || user?._id || user?.id || user?.userId || user?.clientId || null;
 
-  const isReady = isQuoteReady(effectiveQuote) || effectiveQuote?.isDummy;
+  const isDummyQuote = Boolean(effectiveQuote?.isDummy);
+  const quoteStatus = String(effectiveQuote?.status || effectiveQuote?.raw?.status || '').toLowerCase();
+  const isAcceptedQuote = quoteStatus === 'accepted';
+  const isPaidQuote = quoteStatus === 'paid';
+  const canAccept = isDummyQuote || !quoteStatus || quoteStatus === 'ready';
+  const isReady = canAccept && !isPaidQuote && (isDummyQuote || isQuoteReady(effectiveQuote));
+  const acceptDisabled = accepting || (!isReady && !isAcceptedQuote);
 
   const handleAccept = async () => {
-    // API tabhi call hogi jab quote ban jayega (isReady)
-    if (!isReady) {
-      Toast.show({ type: 'info', text1: 'Quote not ready yet', text2: 'Please wait until admin prepares the quote' });
-      return;
-    }
-    // dummy quote -> skip API, go directly to payment
-    if (effectiveQuote?.isDummy || !companyId) {
+    if (acceptingRef.current) return;
+    if (isAcceptedQuote) {
       onAccept?.(effectiveQuote);
       return;
     }
+    if (!isReady) {
+      Toast.show({
+        type: 'info',
+        text1: isPaidQuote ? 'Payment already completed' : 'Quote not ready yet',
+        text2: isPaidQuote ? 'Your filing is already paid' : 'Please wait until admin prepares the quote',
+      });
+      return;
+    }
+    if (isDummyQuote || !companyId) {
+      onAccept?.(effectiveQuote);
+      return;
+    }
+    acceptingRef.current = true;
     setAccepting(true);
     try {
       const res = await acceptQuote({ companyId, token, clientId });
       if (res.isSuccess) {
-        // if API returns updated quote with validUntil, refresh localQuote
+        const acceptedUpdate = { status: 'accepted' };
         if (res.quote?.validUntil) {
-          setLocalQuote(prev => ({ ...(prev || effectiveQuote), ...res.quote }));
+          setLocalQuote(prev => ({ ...(prev || effectiveQuote), ...res.quote, ...acceptedUpdate }));
         } else if (res.data?.quote?.validUntil) {
           const q = res.data.quote;
-          setLocalQuote(prev => ({ ...(prev || effectiveQuote), validUntil: q.validUntil || q.validTill || q.expiryDate, daysRemaining: q.daysRemaining ?? q.daysLeft }));
+          setLocalQuote(prev => ({ ...(prev || effectiveQuote), validUntil: q.validUntil || q.validTill || q.expiryDate, daysRemaining: q.daysRemaining ?? q.daysLeft, ...acceptedUpdate }));
+        } else {
+          setLocalQuote(prev => ({ ...(prev || effectiveQuote), ...acceptedUpdate }));
         }
         Toast.show({ type: 'success', text1: res.message || 'Quote accepted, proceed to payment' });
+        onAccept?.(effectiveQuote, res.data);
+      } else if (/cannot be accepted while it is 'accepted'|already accepted/i.test(String(res.error || ''))) {
+        setLocalQuote(prev => ({ ...(prev || effectiveQuote), status: 'accepted' }));
         onAccept?.(effectiveQuote, res.data);
       } else {
         Toast.show({ type: 'error', text1: res.error || 'Failed to accept quote' });
@@ -88,6 +109,7 @@ const QuoteBreakdownScreen = ({ onBackPress, onAccept, onDecline, quote }) => {
     } catch (err) {
       Toast.show({ type: 'error', text1: err?.message || 'Network error' });
     } finally {
+      acceptingRef.current = false;
       setAccepting(false);
     }
   };
@@ -132,6 +154,21 @@ const QuoteBreakdownScreen = ({ onBackPress, onAccept, onDecline, quote }) => {
   const price = (amount) => fmt(amount, selectedCurrency);
 
   const isLight = colors.mode === 'light';
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (showRequestChanges) {
+        setShowRequestChanges(false);
+        return true;
+      }
+      if (showDeclineModal) {
+        setShowDeclineModal(false);
+        return true;
+      }
+      onBackPress?.();
+      return true;
+    });
+    return () => subscription.remove();
+  }, [showRequestChanges, showDeclineModal, onBackPress]);
   if (showRequestChanges) {
     return <RequestChangesScreen quote={effectiveQuote} companyId={effectiveQuote?.companyId} onBackPress={() => setShowRequestChanges(false)} />;
   }
@@ -189,7 +226,7 @@ const QuoteBreakdownScreen = ({ onBackPress, onAccept, onDecline, quote }) => {
           <View style={[styles.sectionHeader, { backgroundColor: isLight ? themePalette.hex_f8fafc : themePalette.rgba_30_41_59_0_5, borderBottomColor: colors.border }]}>
             <View style={styles.sectionHeaderLeft}>
               <Building2 color={themePalette.hex_eab308} size={16} style={{ marginRight: s(8) }} />
-              <Text style={styles.sectionHeaderText}>COMPANYVISTA SERVICE</Text>
+              <Text style={[styles.sectionHeaderText, { color: colors.muted }]}>COMPANYVISTA SERVICE</Text>
             </View>
             <Text style={styles.sectionHeaderAmount}>{price(qService)}</Text>
           </View>
@@ -203,10 +240,10 @@ const QuoteBreakdownScreen = ({ onBackPress, onAccept, onDecline, quote }) => {
           ]).map((it, idx, arr) => (
             <View key={`cv-${idx}`} style={[styles.itemRow, { borderBottomWidth: idx === arr.length - 1 ? 0 : 1, borderBottomColor: colors.border }]}>
               <View style={styles.itemMain}>
-                <Text style={styles.itemTitle}>{it.label}</Text>
-                {!!it.desc && <Text style={styles.itemDescription}>{it.desc}</Text>}
+                <Text style={[styles.itemTitle, { color: colors.text }]}>{it.label}</Text>
+                {!!it.desc && <Text style={[styles.itemDescription, { color: colors.muted }]}>{it.desc}</Text>}
               </View>
-              {it.included || Number(it.amount) === 0 ? <Text style={styles.includedText}>Included</Text> : <Text style={styles.itemPrice}>{price(it.amount)}</Text>}
+              {it.included || Number(it.amount) === 0 ? <Text style={styles.includedText}>Included</Text> : <Text style={[styles.itemPrice, { color: colors.text }]}>{price(it.amount)}</Text>}
             </View>
           ))}
         </View>
@@ -233,10 +270,10 @@ const QuoteBreakdownScreen = ({ onBackPress, onAccept, onDecline, quote }) => {
           ]).map((it, idx, arr) => (
             <View key={`tp-${idx}`} style={[styles.itemRow, { borderBottomWidth: idx === arr.length - 1 ? 0 : 1, borderBottomColor: colors.border }]}>
               <View style={styles.itemMain}>
-                <Text style={styles.itemTitle}>{it.label}</Text>
-                {!!it.desc && <Text style={styles.itemDescription}>{it.desc}</Text>}
+                <Text style={[styles.itemTitle, { color: colors.text }]}>{it.label}</Text>
+                {!!it.desc && <Text style={[styles.itemDescription, { color: colors.muted }]}>{it.desc}</Text>}
               </View>
-              {it.included || Number(it.amount) === 0 ? <Text style={styles.includedText}>Included</Text> : <Text style={styles.itemPrice}>{price(it.amount)}</Text>}
+              {it.included || Number(it.amount) === 0 ? <Text style={styles.includedText}>Included</Text> : <Text style={[styles.itemPrice, { color: colors.text }]}>{price(it.amount)}</Text>}
             </View>
           ))}
         </View>
@@ -244,22 +281,22 @@ const QuoteBreakdownScreen = ({ onBackPress, onAccept, onDecline, quote }) => {
         {/* Total Summary Card */}
         <View style={[styles.sectionCard, { backgroundColor: isLight ? themePalette.hex_ffffff : themePalette.hex_0f172a, borderColor: isLight ? themePalette.hex_eab308 : themePalette.rgba_234_179_8_0_35 }]}>
           <View style={[styles.itemRow, { borderBottomColor: colors.border }]}>
-            <Text style={[styles.itemTitle, { color: themePalette.hex_9ca3af, fontWeight: '500' }]}>Service</Text>
+            <Text style={[styles.itemTitle, { color: colors.muted, fontWeight: '500' }]}>Service</Text>
             <Text style={styles.itemPrice}>{price(qService)}</Text>
           </View>
           <View style={[styles.itemRow, { borderBottomColor: colors.border }]}>
-            <Text style={[styles.itemTitle, { color: themePalette.hex_9ca3af, fontWeight: '500' }]}>Third-party</Text>
+            <Text style={[styles.itemTitle, { color: colors.muted, fontWeight: '500' }]}>Third-party</Text>
             <Text style={styles.itemPrice}>{price(qThird)}</Text>
           </View>
           <View style={[styles.itemRow, { borderBottomColor: colors.border }]}>
-            <Text style={[styles.itemTitle, { color: themePalette.hex_9ca3af, fontWeight: '500' }]}>VAT</Text>
+            <Text style={[styles.itemTitle, { color: colors.muted, fontWeight: '500' }]}>VAT</Text>
             <Text style={[styles.itemPrice, { color: themePalette.hex_10b981, fontSize: font.bodySmall }]}>{selectedCurrency === 'INR' ? '₹0 · reverse charge' : selectedCurrency === 'USD' ? '$0 · reverse charge' : '€0 · reverse charge'}</Text>
           </View>
           <View style={[styles.itemRow, { borderBottomWidth: 0, paddingTop: s(8) }]}>
-            <Text style={[styles.itemTitle, { color: themePalette.hex_ffffff, fontSize: font.bodySmall, letterSpacing: 0.5 }]}>TOTAL</Text>
+            <Text style={[styles.itemTitle, { color: colors.text, fontSize: font.bodySmall, letterSpacing: 0.5 }]}>TOTAL</Text>
             <View style={{ alignItems: 'flex-end' }}>
               <Text style={[styles.itemPrice, { color: themePalette.hex_eab308, fontSize: font.display }]}>{price(qTotal)}</Text>
-              <Text style={styles.convertedInline}>{selectedCurrency === 'INR' ? `≈ ${fmt(qTotal, 'EUR')} · ${fmt(qTotal, 'USD')}` : selectedCurrency === 'USD' ? `≈ ${fmt(qTotal, 'EUR')} · ${fmt(qTotal, 'INR')}` : `≈ ${fmt(qTotal, 'USD')} · ${fmt(qTotal, 'INR')}`}</Text>
+              <Text style={[styles.convertedInline, { color: colors.muted }]}>{selectedCurrency === 'INR' ? `≈ ${fmt(qTotal, 'EUR')} · ${fmt(qTotal, 'USD')}` : selectedCurrency === 'USD' ? `≈ ${fmt(qTotal, 'EUR')} · ${fmt(qTotal, 'INR')}` : `≈ ${fmt(qTotal, 'USD')} · ${fmt(qTotal, 'INR')}`}</Text>
             </View>
           </View>
         </View>
@@ -269,16 +306,16 @@ const QuoteBreakdownScreen = ({ onBackPress, onAccept, onDecline, quote }) => {
           <Check color={themePalette.hex_10b981} size={14} style={{ marginRight: s(8), marginTop: s(2) }} />
           <Text style={styles.infoBannerText}>
             <Text style={{ fontWeight: '700', color: themePalette.hex_10b981 }}>No hidden costs.</Text>
-            <Text style={{ color: themePalette.hex_9ca3af }}> Third-party fees are charged at cost with receipts. Any surplus is refunded.</Text>
+            <Text style={{ color: colors.muted }}> Third-party fees are charged at cost with receipts. Any surplus is refunded.</Text>
           </Text>
         </View>
 
         <View style={[styles.infoBanner, { backgroundColor: themePalette.rgba_234_179_8_0_08, borderColor: themePalette.rgba_234_179_8_0_2 }]}>
           <Clock color={themePalette.hex_eab308} size={14} style={{ marginRight: s(8) }} />
           <Text style={styles.infoBannerText}>
-            <Text style={{ color: themePalette.hex_9ca3af }}>Valid until </Text>
+            <Text style={{ color: colors.muted }}>Valid until </Text>
             <Text style={{ fontWeight: '700', color: themePalette.hex_eab308 }}>{effectiveQuote?.validUntil || '20 June 2028'}</Text>
-            <Text style={{ color: themePalette.hex_9ca3af }}> · {effectiveQuote?.daysRemaining ?? 13} days left</Text>
+            <Text style={{ color: colors.muted }}> · {effectiveQuote?.daysRemaining ?? 13} days left</Text>
           </Text>
         </View>
       </ScrollView>
@@ -291,18 +328,20 @@ const QuoteBreakdownScreen = ({ onBackPress, onAccept, onDecline, quote }) => {
           </TouchableOpacity>
 
           <TouchableOpacity
-            disabled={accepting || !isReady}
-            style={[styles.acceptButton, { backgroundColor: colors.buttonBackground, opacity: accepting || !isReady ? 0.6 : 1 }]}
+            disabled={acceptDisabled}
+            style={[styles.acceptButton, { backgroundColor: colors.buttonBackground, opacity: acceptDisabled ? 0.6 : 1 }]}
             onPress={handleAccept}
           >
             {accepting ? (
-              <ActivityIndicator size="small" color={themePalette.hex_000000} style={{ marginRight: s(6) }} />
+              <ActivityIndicator size="small" color={colors.buttonText} style={{ marginRight: s(6) }} />
             ) : null}
-            <Text style={styles.acceptButtonText}>{accepting ? 'Accepting...' : `Accept & Pay ${price(qTotal)}`}</Text>
-            {!accepting && <ArrowRight color={themePalette.hex_000000} size={18} style={{ marginLeft: s(6) }} />}
+            <Text style={[styles.acceptButtonText, { color: acceptDisabled ? colors.muted : colors.buttonText }]}>
+              {accepting ? 'Accepting...' : isPaidQuote ? 'Payment completed' : isAcceptedQuote ? 'Proceed to Payment' : `Accept & Pay ${price(qTotal)}`}
+            </Text>
+            {!accepting && !isPaidQuote && <ArrowRight color={acceptDisabled ? colors.muted : colors.buttonText} size={18} style={{ marginLeft: s(6) }} />}
           </TouchableOpacity>
         </View>
-        <Text style={styles.footerSubText}>
+        <Text style={[styles.footerSubText, { color: colors.muted }]}>
           Accepting locks this price for 30 days
         </Text>
         {/* Decline quote - API: POST /quote/:companyId/decline - only when quote ready */}
@@ -311,7 +350,7 @@ const QuoteBreakdownScreen = ({ onBackPress, onAccept, onDecline, quote }) => {
           style={{ marginTop: s(8), alignSelf: 'center', opacity: declining || !isReady ? 0.6 : 1 }}
           onPress={() => setShowDeclineModal(true)}
         >
-          <Text style={{ color: themePalette.hex_ef4444, fontSize: font.bodySmall, fontWeight: '600' }}>
+          <Text style={{ color: colors.danger, fontSize: font.bodySmall, fontWeight: '600' }}>
             {declining ? 'Declining...' : 'Decline quote'}
           </Text>
         </TouchableOpacity>
@@ -539,8 +578,7 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     alignItems: 'center',
   },
   acceptButtonText: {
-    color: themePalette.hex_000000,
-    fontWeight: 'bold',
+    fontWeight: '700',
     fontSize: font.base,
   },
   footerSubText: {

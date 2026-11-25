@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, View, Text, ScrollView, TextInput, TouchableOpacity, Pressable, StyleSheet, } from 'react-native';
 import { pick, types } from '@react-native-documents/picker';
 import Feather from 'react-native-vector-icons/Feather';
@@ -19,6 +19,34 @@ const STEPS = [
     { number: 6, title: 'State review', subtitle: 'State processes your filing', status: 'upcoming' },
     { number: 7, title: 'Filed', subtitle: 'Filing confirmed by state', status: 'upcoming' },
 ];
+const getCompanyCreatedYear = (companyRecord) => {
+    if (!companyRecord) {
+        return null;
+    }
+    const createdAt = companyRecord.createdAt ?? companyRecord.created_at ?? companyRecord.created;
+    const date = createdAt ? new Date(String(createdAt)) : null;
+    if (date && !Number.isNaN(date.getTime())) {
+        return date.getFullYear();
+    }
+    return null;
+};
+const buildFiscalYearOptions = (companyRecord) => {
+    const currentYear = new Date().getFullYear();
+    const createdYear = getCompanyCreatedYear(companyRecord);
+    const lastYear = currentYear - 1;
+    const startYear = createdYear ? Math.max(createdYear, lastYear - 4) : lastYear - 4;
+    const options = [];
+    for (let year = lastYear; year >= startYear; year -= 1) {
+        options.push(`${year} - ${year + 1}`);
+    }
+    if (options.length === 0) {
+        options.push(`${lastYear} - ${currentYear}`);
+        options.push(`${lastYear - 1} - ${lastYear}`);
+        options.push(`${lastYear - 2} - ${lastYear - 1}`);
+        options.push(`${lastYear - 3} - ${lastYear - 2}`);
+    }
+    return options;
+};
 export default function AnnualStateFilingScreen() {
     const colors = useThemeColors();
     const cardBgStyle = {
@@ -29,6 +57,9 @@ export default function AnnualStateFilingScreen() {
     const token = useAppSelector(state => state.auth.token);
     const authUserId = useAppSelector(state => state.auth.user?._id ?? state.auth.user?.id ?? null);
     const userCompanies = useAppSelector(state => state.auth.user?.companies ?? []);
+    const userCompaniesRef = useRef(userCompanies);
+    userCompaniesRef.current = userCompanies;
+    const userCompaniesKey = JSON.stringify(userCompanies);
     const [companyOptions, setCompanyOptions] = useState([]);
     const [companyDataList, setCompanyDataList] = useState([]);
     const [company, setCompany] = useState('Select company');
@@ -43,34 +74,6 @@ export default function AnnualStateFilingScreen() {
     const [submitting, setSubmitting] = useState(false);
     const [submissionStatus, setSubmissionStatus] = useState(null);
     const [isCompanyDropdownOpen, setIsCompanyDropdownOpen] = useState(false);
-    const getCompanyCreatedYear = (companyRecord) => {
-        if (!companyRecord) {
-            return null;
-        }
-        const createdAt = companyRecord.createdAt ?? companyRecord.created_at ?? companyRecord.created;
-        const date = createdAt ? new Date(String(createdAt)) : null;
-        if (date && !Number.isNaN(date.getTime())) {
-            return date.getFullYear();
-        }
-        return null;
-    };
-    const buildFiscalYearOptions = (companyRecord) => {
-        const currentYear = new Date().getFullYear();
-        const createdYear = getCompanyCreatedYear(companyRecord);
-        const lastYear = currentYear - 1;
-        const startYear = createdYear ? Math.max(createdYear, lastYear - 4) : lastYear - 4;
-        const options = [];
-        for (let year = lastYear; year >= startYear; year -= 1) {
-            options.push(`${year} - ${year + 1}`);
-        }
-        if (options.length === 0) {
-            options.push(`${lastYear} - ${currentYear}`);
-            options.push(`${lastYear - 1} - ${lastYear}`);
-            options.push(`${lastYear - 2} - ${lastYear - 1}`);
-            options.push(`${lastYear - 3} - ${lastYear - 2}`);
-        }
-        return options;
-    };
     const fetchRecentSubmissions = async () => {
         // Placeholder for refresh logic after a successful submission.
     };
@@ -198,7 +201,8 @@ export default function AnnualStateFilingScreen() {
     useEffect(() => {
         let isMounted = true;
         const loadCompanies = async () => {
-            const fallbackCompanies = buildCompanyOptions(userCompanies);
+            const companies = userCompaniesRef.current;
+            const fallbackCompanies = buildCompanyOptions(companies);
             if (!token) {
                 if (isMounted) {
                     setCompanyOptions(fallbackCompanies);
@@ -210,7 +214,7 @@ export default function AnnualStateFilingScreen() {
                 if (!isMounted) {
                     return;
                 }
-                const loadedCompanies = result?.companies?.length > 0 ? result.companies : userCompanies;
+                const loadedCompanies = result?.companies?.length > 0 ? result.companies : companies;
                 const companyList = loadedCompanies;
                 setCompanyDataList(companyList);
                 setCompanyOptions(buildCompanyOptions(companyList));
@@ -225,7 +229,7 @@ export default function AnnualStateFilingScreen() {
         return () => {
             isMounted = false;
         };
-    }, [token, JSON.stringify(userCompanies), authUserId]);
+    }, [token, userCompaniesKey, authUserId]);
     useEffect(() => {
         if (companyOptions.length === 0) {
             return;

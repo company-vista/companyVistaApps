@@ -22,6 +22,7 @@ import RNBlobUtil from 'react-native-blob-util';
 import * as XLSX from 'xlsx';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { font } from '../../../../theme/typography';
+import { useThemeColors } from '../../../../theme/colors';
 import { COUNTRIES } from '../../../../constants/countries';
 import { useAppSelector } from '../../../../store/hooks';
 import {
@@ -238,15 +239,20 @@ const buildImportCompanies = rows => {
   return { companies, errors };
 };
 
-const FormSection = ({ title, icon, children }) => (
-  <View style={styles.section}>
-    <View style={styles.sectionHeader}>
-      <Ionicons name={icon} size={18} color="#4F46E5" />
-      <Text style={styles.sectionTitle}>{title}</Text>
+const FormSection = ({ title, icon, children }) => {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
+
+  return (
+    <View style={styles.section}>
+      <View style={styles.sectionHeader}>
+        <Ionicons name={icon} size={18} color={colors.accent} />
+        <Text style={styles.sectionTitle}>{title}</Text>
+      </View>
+      <View style={styles.sectionBody}>{children}</View>
     </View>
-    <View style={styles.sectionBody}>{children}</View>
-  </View>
-);
+  );
+};
 
 const ShareholderRow = ({
   shareholder,
@@ -256,6 +262,8 @@ const ShareholderRow = ({
   onChange,
   onRemove,
 }) => {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const [query, setQuery] = useState(shareholder.clientLabel || '');
   const [results, setResults] = useState([]);
   const [searching, setSearching] = useState(false);
@@ -294,18 +302,18 @@ const ShareholderRow = ({
         <Text style={styles.shareholderIndex}>Shareholder {index + 1}</Text>
         {canRemove ? (
           <TouchableOpacity onPress={() => onRemove(index)} hitSlop={8}>
-            <Ionicons name="trash-outline" size={18} color="#DC2626" />
+            <Ionicons name="trash-outline" size={18} color={colors.danger} />
           </TouchableOpacity>
         ) : null}
       </View>
       <Text style={styles.label}>Select Client *</Text>
       <View style={styles.clientSearchBox}>
-        <Ionicons name="search-outline" size={16} color="#64748B" />
+        <Ionicons name="search-outline" size={16} color={colors.muted} />
         <TextInput
           style={styles.clientSearchInput}
           value={query}
           placeholder="Search clients..."
-          placeholderTextColor="#94A3B8"
+          placeholderTextColor={colors.inputPlaceholder}
           onChangeText={text => {
             setQuery(text);
             if (shareholder.clientId) {
@@ -314,7 +322,7 @@ const ShareholderRow = ({
             }
           }}
         />
-        {searching ? <ActivityIndicator size="small" color="#4F46E5" /> : null}
+        {searching ? <ActivityIndicator size="small" color={colors.accent} /> : null}
       </View>
       {results.length > 0 ? (
         <View style={styles.clientResults}>
@@ -365,6 +373,8 @@ const ShareholderRow = ({
 const NewCompanyScreen = () => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const token = useAppSelector(state => state.auth.token);
   const [form, setForm] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState({});
@@ -630,10 +640,10 @@ const NewCompanyScreen = () => {
             disabled={importing || saving}
             accessibilityRole="button">
             {importing ? (
-              <ActivityIndicator size="small" color="#4F46E5" />
+              <ActivityIndicator size="small" color={colors.accent} />
             ) : (
               <>
-                <Ionicons name="cloud-upload-outline" size={16} color="#4F46E5" />
+                <Ionicons name="cloud-upload-outline" size={16} color={colors.accent} />
                 <Text style={styles.importButtonText}>Import Excel</Text>
               </>
             )}
@@ -815,7 +825,7 @@ const NewCompanyScreen = () => {
                     setGstResult(null);
                   }}
                   placeholder="27AAPFU0939F1ZV"
-                  placeholderTextColor="#94A3B8"
+                  placeholderTextColor={colors.inputPlaceholder}
                   autoCapitalize="characters"
                   maxLength={15}
                 />
@@ -824,7 +834,7 @@ const NewCompanyScreen = () => {
                   onPress={handleVerifyGst}
                   disabled={gstChecking || !form.gst.trim()}>
                   {gstChecking ? (
-                    <ActivityIndicator size="small" color="#4F46E5" />
+                    <ActivityIndicator size="small" color={colors.accent} />
                   ) : (
                     <Text style={styles.verifyButtonText}>Verify</Text>
                   )}
@@ -845,7 +855,7 @@ const NewCompanyScreen = () => {
               {form.shareholders.length} added
             </Text>
             <TouchableOpacity style={styles.addButton} onPress={addShareholder}>
-              <Ionicons name="add" size={16} color="#FFFFFF" />
+              <Ionicons name="add" size={16} color={colors.buttonText} />
               <Text style={styles.addButtonText}>Add Shareholder</Text>
             </TouchableOpacity>
           </View>
@@ -892,7 +902,7 @@ const NewCompanyScreen = () => {
           disabled={saving}
           accessibilityRole="button">
           {saving ? (
-            <ActivityIndicator size="small" color="#FFFFFF" />
+            <ActivityIndicator size="small" color={colors.buttonText} />
           ) : (
             <Text style={styles.submitButtonText}>Register Company</Text>
           )}
@@ -902,7 +912,7 @@ const NewCompanyScreen = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = colors => StyleSheet.create({
   importButton: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -910,15 +920,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#C7D2FE',
-    backgroundColor: '#EEF2FF',
+    borderColor: colors.primary,
+    backgroundColor: colors.accentSoft,
     marginLeft: 8,
   },
   importButtonDisabled: {
     opacity: 0.6,
   },
   importButtonText: {
-    color: '#4F46E5',
+    color: colors.accent,
     fontSize: font.small,
     fontWeight: '700',
     marginLeft: 4,
@@ -928,10 +938,10 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   section: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginBottom: 14,
     overflow: 'hidden',
   },
@@ -940,12 +950,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 14,
     paddingVertical: 12,
-    backgroundColor: '#EEF2FF',
+    backgroundColor: colors.accentSoft,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: colors.border,
   },
   sectionTitle: {
-    color: '#0F172A',
+    color: colors.text,
     fontSize: font.base,
     fontWeight: '700',
     marginLeft: 8,
@@ -960,17 +970,17 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   label: {
-    color: '#334155',
+    color: colors.muted,
     fontSize: font.small,
     fontWeight: '600',
     marginBottom: 6,
   },
   helperText: {
-    color: '#64748B',
+    color: colors.muted,
     fontSize: font.small,
   },
   errorText: {
-    color: '#DC2626',
+    color: colors.danger,
     fontSize: font.small,
     marginTop: 4,
   },
@@ -985,10 +995,10 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 44,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.inputBorder,
     borderRadius: 8,
     paddingHorizontal: 10,
-    color: '#0F172A',
+    color: colors.inputText,
     fontSize: font.bodySmall,
   },
   verifyButton: {
@@ -997,13 +1007,13 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#C7D2FE',
-    backgroundColor: '#EEF2FF',
+    borderColor: colors.primary,
+    backgroundColor: colors.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
   verifyButtonText: {
-    color: '#4F46E5',
+    color: colors.accent,
     fontSize: font.small,
     fontWeight: '600',
   },
@@ -1016,22 +1026,22 @@ const styles = StyleSheet.create({
   addButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#059669',
+    backgroundColor: colors.buttonBackground,
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 8,
   },
   addButtonText: {
-    color: '#FFFFFF',
+    color: colors.buttonText,
     fontSize: font.small,
     fontWeight: '600',
     marginLeft: 4,
   },
   shareholderCard: {
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     borderRadius: 10,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: colors.surfaceAlt,
     padding: 12,
     marginBottom: 10,
   },
@@ -1042,7 +1052,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   shareholderIndex: {
-    color: '#334155',
+    color: colors.muted,
     fontSize: font.bodySmall,
     fontWeight: '700',
   },
@@ -1051,38 +1061,38 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     minHeight: 44,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.inputBorder,
     borderRadius: 8,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.inputBackground,
     paddingHorizontal: 10,
     marginBottom: 6,
   },
   clientSearchInput: {
     flex: 1,
-    color: '#0F172A',
+    color: colors.inputText,
     fontSize: font.bodySmall,
     marginLeft: 8,
   },
   clientResults: {
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     borderRadius: 8,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     marginBottom: 8,
   },
   clientResultItem: {
     paddingHorizontal: 10,
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: colors.border,
   },
   clientResultName: {
-    color: '#0F172A',
+    color: colors.text,
     fontSize: font.bodySmall,
     fontWeight: '600',
   },
   clientResultEmail: {
-    color: '#64748B',
+    color: colors.muted,
     fontSize: font.caption,
     marginTop: 2,
   },
@@ -1098,24 +1108,24 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     padding: 10,
     borderRadius: 8,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: colors.accentSoft,
     marginTop: 4,
   },
   totalValue: {
-    color: '#059669',
+    color: colors.accent,
     fontSize: font.base,
     fontWeight: '700',
   },
   totalValueWarning: {
-    color: '#D97706',
+    color: colors.palette.hex_d97706,
   },
   footer: {
     flexDirection: 'row',
     paddingHorizontal: 16,
     paddingTop: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: colors.border,
   },
   cancelButton: {
     flex: 1,
@@ -1124,11 +1134,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginRight: 8,
   },
   cancelButtonText: {
-    color: '#334155',
+    color: colors.muted,
     fontSize: font.bodySmall,
     fontWeight: '600',
   },
@@ -1138,11 +1148,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 10,
-    backgroundColor: '#4F46E5',
+    backgroundColor: colors.buttonBackground,
     marginLeft: 8,
   },
   submitButtonText: {
-    color: '#FFFFFF',
+    color: colors.buttonText,
     fontSize: font.bodySmall,
     fontWeight: '700',
   },

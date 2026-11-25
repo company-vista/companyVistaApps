@@ -1,7 +1,8 @@
 import React, { useMemo } from 'react';
 import { Alert, Text, TouchableOpacity, View } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import { styles } from './companyDetailsStyles';
+import { useThemeColors } from '../../../../theme/colors';
+import { makeStyles } from './companyDetailsStyles';
 import {
   buildTimeline,
   formatDate,
@@ -35,7 +36,7 @@ const addOneYearToDate = dateStr => {
   }
 };
 
-const getStatusPillStyle = tone => {
+const getStatusPillStyle = (tone, styles) => {
   if (tone === 'green') {
     return {
       pill: styles.webPillGreen,
@@ -87,6 +88,8 @@ const CompanyTimelineTab = ({
   historyError = '',
   onRetryHistory,
 }) => {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const timeline = useMemo(() => buildTimeline(company), [company]);
   const addonCompliance = useMemo(
     () => getAddonComplianceItems(compliance),
@@ -129,7 +132,7 @@ const CompanyTimelineTab = ({
     const item = config.item;
     if (!item) return null;
     const meta = getFilingMeta(item);
-    const pill = getStatusPillStyle(meta.tone);
+    const pill = getStatusPillStyle(meta.tone, styles);
     const statusKey = String(item?.status || '')
       .toLowerCase()
       .replace(/_/g, ' ');
@@ -150,7 +153,7 @@ const CompanyTimelineTab = ({
                 <Ionicons
                   name="shield-checkmark-outline"
                   size={18}
-                  color="#7C3AED"
+                  color={colors.palette.hex_a78bfa}
                 />
               </View>
               <View style={styles.webCardTitleWrap}>
@@ -216,7 +219,7 @@ const CompanyTimelineTab = ({
               <Ionicons
                 name="shield-checkmark-outline"
                 size={18}
-                color="#7C3AED"
+                color={colors.palette.hex_a78bfa}
               />
             </View>
             <View style={styles.webCardTitleWrap}>
@@ -279,7 +282,7 @@ const CompanyTimelineTab = ({
     const item = entry.item;
     if (!item) return null;
     const meta = getFilingMeta(item);
-    const pill = getStatusPillStyle(meta.tone);
+    const pill = getStatusPillStyle(meta.tone, styles);
     const dueDate = item?.dueDate || item?.renewalDueDate;
     const filingYearLabel = 'Filing Year';
     const bottomLabel =
@@ -303,7 +306,7 @@ const CompanyTimelineTab = ({
                     : 'ribbon-outline'
                 }
                 size={18}
-                color="#7C3AED"
+                color={colors.palette.hex_a78bfa}
               />
             </View>
             <View style={styles.webCardTitleWrap}>
@@ -410,7 +413,7 @@ const CompanyTimelineTab = ({
               <Ionicons
                 name="document-text-outline"
                 size={32}
-                color="#94A3B8"
+                color={colors.subtle}
               />
               <Text style={styles.emptyText}>No compliance data available</Text>
             </View>
@@ -465,7 +468,7 @@ const CompanyTimelineTab = ({
               {group.entries.map((entry, index) => {
                 const filing = entry.filing;
                 const meta = getFilingMeta(filing);
-                const pill = getStatusPillStyle(meta.tone);
+                const pill = getStatusPillStyle(meta.tone, styles);
                 const dueDate = new Date(filing.dueDate);
                 return (
                   <View
@@ -516,7 +519,7 @@ const CompanyTimelineTab = ({
         {company?.updatedAt ? (
           <View style={styles.recentActivityRow}>
             <View style={styles.recentActivityIconWrap}>
-              <Ionicons name="checkmark-circle" size={18} color="#22C55E" />
+              <Ionicons name="checkmark-circle" size={18} color={colors.palette.hex_22c55e} />
             </View>
             <View style={styles.recentActivityTextWrap}>
               <Text style={styles.recentActivityTitle}>Last updated</Text>
@@ -531,7 +534,7 @@ const CompanyTimelineTab = ({
             style={[styles.recentActivityRow, styles.recentActivityRowLast]}
           >
             <View style={styles.recentActivityIconWrap}>
-              <Ionicons name="time-outline" size={18} color="#2563EB" />
+              <Ionicons name="time-outline" size={18} color={colors.accent} />
             </View>
             <View style={styles.recentActivityTextWrap}>
               <Text style={styles.recentActivityTitle}>Created on</Text>
@@ -581,7 +584,7 @@ const CompanyTimelineTab = ({
         </View>
       ) : (
         <View style={styles.emptyBox}>
-          <Ionicons name="time-outline" size={32} color="#94A3B8" />
+          <Ionicons name="time-outline" size={32} color={colors.subtle} />
           <Text style={styles.emptyText}>No status updates yet</Text>
         </View>
       )}

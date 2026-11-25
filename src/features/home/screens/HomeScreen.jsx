@@ -18,9 +18,8 @@ import { FixedHomeHeader } from './homeScreenComponent/FixedHomeHeader';
 import { MoreTabSheet } from './homeScreenComponent/MoreTabSheet';
 import { PAYMENT_LOCKED_TABS, companyIdsKey } from './homeScreen/constants';
 import { notifications } from '../../notifications/data/notifications';
-import { fetchNotifications, registerClientDeviceToken, unregisterClientDeviceToken } from '../../notifications/api/notificationsApi';
-import { displayPushNotification, initializePushNotifications, getMessaging } from '../../notifications/services/pushNotifications';
-import { onMessage, onTokenRefresh } from '@react-native-firebase/messaging';
+import { fetchNotifications } from '../../notifications/api/notificationsApi';
+import { getMessaging, onMessage } from '@react-native-firebase/messaging';
 import { fetchClientCompanies, fetchClientCompanyDetails, } from '../api/clientProfileApi';
 import { fetchSubscriptionPayments } from '../api/subscriptionPaymentsApi';
 import { getCompanyTotalAmount, getSuccessfulPaymentCompanyIds, isCompanyQuoted, isRegistrationUnpaid } from '../../../utils/companyStatus';
@@ -563,84 +562,22 @@ export default function HomeScreen() {
             return undefined;
         }
 
-        let isMounted = true;
-        let registeredDeviceToken = '';
-        let unsubscribeMessage = () => {};
-        let unsubscribeTokenRefresh = () => {};
-
-        const registerToken = async (deviceToken) => {
-            if (!isMounted || !deviceToken) return;
-            const result = await registerClientDeviceToken({ token, deviceToken });
-            if (!result.isSuccess) {
-                console.error('Push notification registration failed:', result.error);
-                return;
-            }
-            if (!isMounted) {
-                const unregisterResult = await unregisterClientDeviceToken({ token, deviceToken });
-                if (!unregisterResult.isSuccess) {
-                    console.error('Push token cleanup failed:', unregisterResult.error);
-                }
-                return;
-            }
-
-            const previousToken = registeredDeviceToken;
-            registeredDeviceToken = deviceToken;
-            if (previousToken && previousToken !== deviceToken) {
-                const unregisterResult = await unregisterClientDeviceToken({ token, deviceToken: previousToken });
-                if (!unregisterResult.isSuccess) {
-                    console.error('Old push token cleanup failed:', unregisterResult.error);
+        const unsubscribeMessage = onMessage(getMessaging(), remoteMessage => {
+            const notificationId = remoteMessage?.data?.notificationId;
+            if (notificationId && seenPushNotificationIds.current.has(notificationId)) return;
+            if (notificationId) {
+                seenPushNotificationIds.current.add(notificationId);
+                if (seenPushNotificationIds.current.size > 100) {
+                    const oldestId = seenPushNotificationIds.current.values().next().value;
+                    seenPushNotificationIds.current.delete(oldestId);
                 }
             }
-        };
-
-        const setupPushNotifications = async () => {
-            const deviceToken = await initializePushNotifications();
-            if (!isMounted || !deviceToken) return;
-            await registerToken(deviceToken);
-            if (!isMounted) return;
-
-            unsubscribeMessage = onMessage(getMessaging(), async (remoteMessage) => {
-                const notificationId = remoteMessage?.data?.notificationId;
-                if (notificationId && seenPushNotificationIds.current.has(notificationId)) return;
-                if (notificationId) {
-                    seenPushNotificationIds.current.add(notificationId);
-                    if (seenPushNotificationIds.current.size > 100) {
-                        const oldestId = seenPushNotificationIds.current.values().next().value;
-                        seenPushNotificationIds.current.delete(oldestId);
-                    }
-                }
-
-                try {
-                    await displayPushNotification(remoteMessage);
-                    if (remoteMessage?.data?.companyId === selectedCompanyIdRef.current) {
-                        setNotificationCount(count => count + 1);
-                    }
-                } catch (error) {
-                    console.error('Unable to display push notification:', error);
-                }
-            });
-
-            unsubscribeTokenRefresh = onTokenRefresh(getMessaging(), async (refreshedToken) => {
-                await registerToken(refreshedToken);
-            });
-        };
-
-        setupPushNotifications().catch(error => {
-            console.error('Push notification setup failed:', error);
+            if (remoteMessage?.data?.companyId === selectedCompanyIdRef.current) {
+                setNotificationCount(count => count + 1);
+            }
         });
 
-        return () => {
-            isMounted = false;
-            unsubscribeMessage();
-            unsubscribeTokenRefresh();
-            if (registeredDeviceToken) {
-                unregisterClientDeviceToken({ token, deviceToken: registeredDeviceToken }).then(result => {
-                    if (!result.isSuccess) {
-                        console.error('Push token cleanup failed:', result.error);
-                    }
-                });
-            }
-        };
+        return () => unsubscribeMessage();
     }, [token, isDemoToken]);
     useEffect(() => {
         if (isDemoToken) { setNotificationCount(0); return; }

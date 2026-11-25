@@ -1,11 +1,12 @@
 import { font } from '../../../theme/typography';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import axios from 'axios';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
 import { API_BASE_URL } from '../../../config/api';
 import { useAppSelector } from '../../../store/hooks';
+import { useThemeColors, useResolvedThemeMode } from '../../../theme/colors';
 import DocumentCard from './components/DocumentCard';
 
 const isMailOrLetterDocument = item => {
@@ -64,8 +65,36 @@ const formatLockedDate = value => {
       });
 };
 
+const getLockedStatusColors = (isUnlocked, colors, isDark) =>
+  isUnlocked
+    ? isDark
+      ? {
+          icon: colors.palette.hex_4ade80,
+          background: colors.palette.rgba_34_197_94_0_2,
+          text: colors.palette.hex_6ee7b7,
+        }
+      : {
+          icon: colors.palette.hex_16a34a,
+          background: colors.palette.hex_f0fdf4,
+          text: colors.palette.hex_16a34a,
+        }
+    : isDark
+      ? {
+          icon: colors.palette.hex_fca5a5,
+          background: colors.palette.rgba_220_38_38_0_25,
+          text: colors.palette.hex_fca5a5,
+        }
+      : {
+          icon: colors.palette.hex_dc2626,
+          background: colors.palette.hex_fef2f2,
+          text: colors.palette.hex_dc2626,
+        };
+
 const AdminDocumentsScreen = () => {
   const navigation = useNavigation();
+  const colors = useThemeColors();
+  const isDark = useResolvedThemeMode() === 'dark';
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const token = useAppSelector(state => state.auth.token);
   const [loading, setLoading] = useState(true);
   const [documents, setDocuments] = useState([]);
@@ -79,7 +108,7 @@ const AdminDocumentsScreen = () => {
   const [documentFilter, setDocumentFilter] = useState('all');
   const [activeTab, setActiveTab] = useState('all');
 
-  const fetchDocuments = async () => {
+  const fetchDocuments = useCallback(async () => {
     if (!token) {
       setError('Auth token missing');
       setLoading(false);
@@ -101,11 +130,11 @@ const AdminDocumentsScreen = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [token]);
 
   useEffect(() => {
     fetchDocuments();
-  }, [token]);
+  }, [fetchDocuments]);
 
   useEffect(() => {
     let isMounted = true;
@@ -225,14 +254,19 @@ const AdminDocumentsScreen = () => {
     const dates = Array.isArray(item.documentDates) ? item.documentDates : [];
     const isUnlocked =
       Array.isArray(item.unlockedIndices) && item.unlockedIndices.length > 0;
+    const statusColors = getLockedStatusColors(isUnlocked, colors, isDark);
     return (
-      <View style={styles.lockedCard}>
+      <View
+        style={[
+          styles.lockedCard,
+          { backgroundColor: colors.surface, borderColor: colors.border },
+        ]}>
         <View style={styles.lockedCardHeader}>
           <View style={styles.lockedIconWrap}>
             <Ionicons
               name={isUnlocked ? 'lock-open-outline' : 'lock-closed-outline'}
               size={18}
-              color={isUnlocked ? '#16A34A' : '#DC2626'}
+              color={statusColors.icon}
             />
           </View>
           <View style={styles.lockedInfo}>
@@ -247,11 +281,13 @@ const AdminDocumentsScreen = () => {
             style={[
               styles.lockedStatus,
               isUnlocked ? styles.unlockedStatus : styles.lockedStatusBadge,
+              { backgroundColor: statusColors.background },
             ]}>
             <Text
               style={[
                 styles.lockedStatusText,
                 isUnlocked ? styles.unlockedStatusText : styles.lockedStatusTextColor,
+                { color: statusColors.text },
               ]}>
               {isUnlocked ? 'Unlocked' : 'Locked'}
             </Text>
@@ -374,17 +410,33 @@ const AdminDocumentsScreen = () => {
       <View style={styles.searchWrapper}>
         <View style={styles.searchRow}>
           <View style={styles.searchBox}>
-            <Ionicons name="search-outline" size={18} color="#94A3B8" />
+            <Ionicons name="search-outline" size={18} color={colors.subtle} />
             <TextInput
-              style={styles.searchInput}
+              style={[
+                styles.searchInput,
+                {
+                  backgroundColor: colors.inputBackground,
+                  borderColor: colors.inputBorder,
+                  color: colors.inputText,
+                },
+              ]}
               placeholder="Search documents..."
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={colors.inputPlaceholder}
               value={searchQuery}
               onChangeText={setSearchQuery}
             />
           </View>
           {activeTab !== 'locked' ? <TouchableOpacity
-            style={[styles.filterBtn, documentFilter !== 'all' && styles.filterBtnActive]}
+            style={[
+              styles.filterBtn,
+              documentFilter !== 'all' && styles.filterBtnActive,
+              {
+                backgroundColor:
+                  documentFilter !== 'all' ? colors.accentSoft : colors.surface,
+                borderColor:
+                  documentFilter !== 'all' ? colors.accent : colors.border,
+              },
+            ]}
             accessibilityRole="button"
             activeOpacity={0.7}
             onPress={() => {
@@ -406,7 +458,7 @@ const AdminDocumentsScreen = () => {
                 { text: 'Cancel', style: 'cancel' },
               ], { cancelable: true });
             }}>
-            <Ionicons name="filter-outline" size={18} color={documentFilter !== 'all' ? '#1E3A8A' : '#475569'} />
+            <Ionicons name="filter-outline" size={18} color={documentFilter !== 'all' ? colors.accent : colors.muted} />
           </TouchableOpacity> : null}
         </View>
       </View>
@@ -427,7 +479,7 @@ const AdminDocumentsScreen = () => {
       {activeTab === 'locked' ? (
         lockedLoading ? (
           <View style={styles.center}>
-            <ActivityIndicator size="small" color="#1E3A8A" />
+            <ActivityIndicator size="small" color={colors.accent} />
           </View>
         ) : lockedError ? (
           <View style={styles.center}>
@@ -449,7 +501,7 @@ const AdminDocumentsScreen = () => {
         )
       ) : loading ? (
         <View style={styles.center}>
-          <ActivityIndicator size="small" color="#1E3A8A" />
+          <ActivityIndicator size="small" color={colors.accent} />
         </View>
       ) : error ? (
         <View style={styles.center}>
@@ -473,20 +525,10 @@ const AdminDocumentsScreen = () => {
 
 export default AdminDocumentsScreen;
 
-const styles = StyleSheet.create({
+const makeStyles = colors => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
-  },
-  header: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 8,
-  },
-  headerTitle: {
-    fontSize: font.xxl,
-    fontWeight: '600',
-    color: '#1E293B',
+    backgroundColor: colors.background,
   },
   center: {
     flex: 1,
@@ -495,11 +537,11 @@ const styles = StyleSheet.create({
   },
   text: {
     fontSize: font.base,
-    color: '#64748B',
+    color: colors.muted,
   },
   errorText: {
     fontSize: font.bodySmall,
-    color: '#DC2626',
+    color: colors.danger,
     textAlign: 'center',
     paddingHorizontal: 16,
   },
@@ -508,9 +550,9 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
   },
   lockedCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     borderRadius: 12,
     padding: 14,
     marginBottom: 10,
@@ -524,7 +566,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 10,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: colors.alertBackground,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -532,12 +574,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   lockedCompany: {
-    color: '#1E293B',
+    color: colors.text,
     fontSize: font.bodySmall,
     fontWeight: '700',
   },
   lockedDate: {
-    color: '#64748B',
+    color: colors.muted,
     fontSize: font.xs,
     marginTop: 3,
   },
@@ -547,36 +589,36 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   lockedStatusBadge: {
-    backgroundColor: '#FEF2F2',
+    backgroundColor: colors.alertBackground,
   },
   unlockedStatus: {
-    backgroundColor: '#F0FDF4',
+    backgroundColor: colors.accentSoft,
   },
   lockedStatusText: {
     fontSize: font.xs,
     fontWeight: '700',
   },
   lockedStatusTextColor: {
-    color: '#DC2626',
+    color: colors.danger,
   },
   unlockedStatusText: {
-    color: '#16A34A',
+    color: colors.accent,
   },
   lockedDates: {
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: colors.border,
     marginTop: 12,
     paddingTop: 10,
     gap: 5,
   },
   lockedDatesLabel: {
-    color: '#475569',
+    color: colors.muted,
     fontSize: font.xs,
     fontWeight: '600',
     marginBottom: 2,
   },
   lockedDateItem: {
-    color: '#64748B',
+    color: colors.muted,
     fontSize: font.sm,
   },
   tabsRow: {
@@ -594,9 +636,9 @@ const styles = StyleSheet.create({
     minWidth: 140,
     height: 42,
     flexShrink: 0,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     borderRadius: 8,
     paddingVertical: 10,
     paddingHorizontal: 12,
@@ -607,16 +649,16 @@ const styles = StyleSheet.create({
     fontSize: font.sm,
     lineHeight: font.base,
     fontWeight: '600',
-    color: '#334155',
+    color: colors.text,
     textAlign: 'center',
     includeFontPadding: false,
   },
   tabBtnActive: {
-    borderColor: '#1E3A8A',
-    backgroundColor: '#EFF6FF',
+    borderColor: colors.accent,
+    backgroundColor: colors.accentSoft,
   },
   tabBtnTextActive: {
-    color: '#1E3A8A',
+    color: colors.accent,
   },
   searchWrapper: {
     paddingHorizontal: 16,
@@ -636,21 +678,21 @@ const styles = StyleSheet.create({
   },
   activeFilterText: {
     fontSize: font.small,
-    color: '#475569',
+    color: colors.muted,
   },
   clearFilterText: {
     fontSize: font.small,
-    color: '#1E3A8A',
+    color: colors.accent,
     fontWeight: '600',
   },
   searchBox: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.inputBackground,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.inputBorder,
     paddingHorizontal: 10,
     height: 48,
     gap: 8,
@@ -658,21 +700,21 @@ const styles = StyleSheet.create({
   filterBtn: {
     width: 48,
     height: 48,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
   filterBtnActive: {
-    borderColor: '#1E3A8A',
-    backgroundColor: '#EFF6FF',
+    borderColor: colors.accent,
+    backgroundColor: colors.accentSoft,
   },
   searchInput: {
     flex: 1,
     fontSize: font.bodySmall,
-    color: '#1E293B',
+    color: colors.inputText,
     paddingVertical: 0,
   },
   header: {
@@ -686,10 +728,10 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: font.xxl,
     fontWeight: '700',
-    color: '#1E293B',
+    color: colors.text,
   },
   countText: {
     fontSize: font.sm,
-    color: '#64748B',
+    color: colors.muted,
   },
 });

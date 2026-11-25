@@ -32,8 +32,9 @@ export default function ReviewAndConfirmScreen({ navigation, route }) {
   const colors = useThemeColors();
   const isDark = colors.mode === 'dark';
   const styles = useMemo(() => makeStyles(colors, isDark), [colors, isDark]);
+  const initialParamsRef = useRef(route?.params);
   React.useEffect(() => {
-    console.log('=== REVIEW & SUBMIT SCREEN DATA ===', JSON.stringify(route?.params, null, 2));
+    console.log('=== REVIEW & SUBMIT SCREEN DATA ===', JSON.stringify(initialParamsRef.current, null, 2));
   }, []);
   // Add Company flow me existing client auto-skip hota hai FounderDetails se —
   // Review ke back par wapas FounderDetails par kyun bhyeja (form khulna galat hai).
@@ -115,7 +116,10 @@ export default function ReviewAndConfirmScreen({ navigation, route }) {
   const confirmingRef = useRef(false);
 
   // Sync if params change (e.g. coming back from OptionalAddOns)
-  React.useEffect(() => { setLocalAddOns(selectedAddOns || {}); }, [JSON.stringify(selectedAddOns)]);
+  const selectedAddOnsKey = JSON.stringify(selectedAddOns);
+  const selectedAddOnsRef = useRef(selectedAddOns);
+  selectedAddOnsRef.current = selectedAddOns;
+  React.useEffect(() => { setLocalAddOns(selectedAddOnsRef.current || {}); }, [selectedAddOnsKey]);
 
   const addOnKeyMap = {
     'Expedited State Filing': 'expeditedFiling',
@@ -182,10 +186,25 @@ export default function ReviewAndConfirmScreen({ navigation, route }) {
     { ...(pendingOrder || {}), ...(route.params || {}) },
     fetchedPricingType || pricingTypeState
   );
+  const backendTotalRef = useRef(backendTotal);
+  backendTotalRef.current = backendTotal;
+  const pendingOrderRef = useRef(pendingOrder);
+  pendingOrderRef.current = pendingOrder;
+  const pricingTypeRef = useRef(pricingType);
+  pricingTypeRef.current = pricingType;
+  const routeParamsRef = useRef(route.params);
+  routeParamsRef.current = route.params;
+  const selectedCountryRef = useRef(selectedCountry);
+  selectedCountryRef.current = selectedCountry;
 
   useEffect(() => {
+    const currentBackendTotal = backendTotalRef.current;
+    const currentPendingOrder = pendingOrderRef.current;
+    const currentPricingType = pricingTypeRef.current;
+    const currentParams = routeParamsRef.current;
+    const currentSelectedCountry = selectedCountryRef.current;
     const cid = route.params?.companyId || pendingOrder?.companyId;
-    console.log('=== REVIEW fetch /review/:companyId (signup ke baad backend se) ===', { backendTotal, cid, hasToken: !!token, pricingType, params: route.params });
+    console.log('=== REVIEW fetch /review/:companyId (signup ke baad backend se) ===', { backendTotal: currentBackendTotal, cid, hasToken: !!token, pricingType: currentPricingType, params: currentParams });
     if (!cid) {
       // Add Company deferred flow — company abhi backend me nahi bani, "Your Order"
       // click par banege. Loading state mat atko (button label freeze na ho).
@@ -205,16 +224,16 @@ export default function ReviewAndConfirmScreen({ navigation, route }) {
           let amt = d?.pricing?.totalAmount ?? d?.totalAmount ?? 0;
           if (!amt || Number(amt) === 0) {
             const p = d?.pricing || {};
-            const selectedCountryCheck = route.params?.selectedCountry ?? pendingOrder?.selectedCountry ?? d?.company?.countryOfIncorporation ?? selectedCountry ?? 'US';
+            const selectedCountryCheck = currentParams?.selectedCountry ?? currentPendingOrder?.selectedCountry ?? d?.company?.countryOfIncorporation ?? currentSelectedCountry ?? 'US';
             const isUS = selectedCountryCheck === 'US';
-            const sp = isUS ? Number(route.params?.selectedStructurePrice ?? pendingOrder?.selectedStructurePrice ?? p.structurePrice ?? 299) : 0;
-            const st = isUS ? Number(route.params?.selectedStatePrice ?? route.params?.bestStatePrice ?? pendingOrder?.selectedStatePrice ?? pendingOrder?.bestStatePrice ?? p.statePrice ?? 0) : 0;
-            const at = Number(route.params?.addOnsTotal ?? pendingOrder?.addOnsTotal ?? p.addOnsTotal ?? 0);
+            const sp = isUS ? Number(currentParams?.selectedStructurePrice ?? currentPendingOrder?.selectedStructurePrice ?? p.structurePrice ?? 299) : 0;
+            const st = isUS ? Number(currentParams?.selectedStatePrice ?? currentParams?.bestStatePrice ?? currentPendingOrder?.selectedStatePrice ?? currentPendingOrder?.bestStatePrice ?? p.statePrice ?? 0) : 0;
+            const at = Number(currentParams?.addOnsTotal ?? currentPendingOrder?.addOnsTotal ?? p.addOnsTotal ?? 0);
             const fallbackPricing = Number(p.structurePrice || 0) + Number(p.statePrice || 0) + Number(p.addOnsTotal || 0);
             // non-USA me structure add nahi - fallbackCalc me bhi sirf country price ya 0
-            const countryPriceFallback = Number(route.params?.selectedCountryPrice ?? pendingOrder?.selectedCountryPrice ?? 0);
+            const countryPriceFallback = Number(currentParams?.selectedCountryPrice ?? currentPendingOrder?.selectedCountryPrice ?? 0);
             const fallbackCalc = isUS ? (sp + st + at) : (countryPriceFallback || 0) + at;
-            const fallbackParams = Number(route.params?.runningTotal || route.params?.totalAmount || route.params?.combinedTotal || pendingOrder?.totalAmount || pendingOrder?.runningTotal || pendingOrder?.combinedTotal || 0);
+            const fallbackParams = Number(currentParams?.runningTotal || currentParams?.totalAmount || currentParams?.combinedTotal || currentPendingOrder?.totalAmount || currentPendingOrder?.runningTotal || currentPendingOrder?.combinedTotal || 0);
             // non-USA quoted case me fallback 0 hi rehne do — backend quote ka intezar
             let fallback = fallbackPricing > 0 ? fallbackPricing : fallbackCalc > 0 ? fallbackCalc : fallbackParams;
             if (!isUS && Number(countryPriceFallback) === 0) {
@@ -223,7 +242,7 @@ export default function ReviewAndConfirmScreen({ navigation, route }) {
               // isliye wo is block se guzarta nahi aur uska price dikhta hai.
               fallback = 0;
             }
-            console.log('=== REVIEW fallback compute (backend 0) pehle jaisa calc ===', { pricing: p, sp, st, at, fallbackPricing, fallbackCalc, fallbackParams, fallback, routeParams: route.params, pendingOrder, rawData: d });
+            console.log('=== REVIEW fallback compute (backend 0) pehle jaisa calc ===', { pricing: p, sp, st, at, fallbackPricing, fallbackCalc, fallbackParams, fallback, routeParams: currentParams, pendingOrder: currentPendingOrder, rawData: d });
             if ((!fallback || fallback === 0) && cid && token) {
               try {
                 const compRes = await fetchClientCompanyDetails({ companyId: cid, token });
@@ -239,7 +258,7 @@ export default function ReviewAndConfirmScreen({ navigation, route }) {
           // params me real price ho to resolved value hi use karo.
           if (d?.pricingType) {
             setFetchedPricingType(resolvePricingType(
-              { ...(pendingOrder || {}), ...(route.params || {}) },
+              { ...(currentPendingOrder || {}), ...(currentParams || {}) },
               d.pricingType
             ));
           }

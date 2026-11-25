@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import { useThemeColors } from '../../../../../theme/colors';
 import {
   DESIGNATION_OPTIONS,
   getShareholderName,
@@ -9,11 +10,7 @@ import {
 import FormField from './FormField';
 import FormSelect from './FormSelect';
 import SectionCard from './SectionCard';
-import {
-  editColors,
-  sharedStyles,
-  screenStyles,
-} from './editCompanyStyles';
+import { makeEditCompanyStyles } from './editCompanyStyles';
 
 const getInitials = shareholder => {
   const initials = [shareholder.firstName, shareholder.lastName]
@@ -25,6 +22,11 @@ const getInitials = shareholder => {
 };
 
 const ShareholdersStep = ({ shareholders, onAdd, onRemove, onUpdate }) => {
+  const colors = useThemeColors();
+  const { editColors, sharedStyles, screenStyles } = useMemo(
+    () => makeEditCompanyStyles(colors),
+    [colors],
+  );
   const total = getTotalSharePercentage(shareholders);
   const totalIsBalanced = total === 100;
   const hasMembers = shareholders.length > 0;

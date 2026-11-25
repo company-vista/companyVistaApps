@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useMemo, useState } from 'react';
+﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -29,9 +29,10 @@ export default function SetNewPasswordScreen(props) {
   const dispatch = useAppDispatch();
   const pendingOrder = useAppSelector(s => s.auth.pendingOrderData);
   const email = props.email || route?.params?.email;
+  const initialLogRef = useRef({ params: route?.params, pendingOrder });
   useEffect(() => {
-    console.log('=== SET NEW PASSWORD SCREEN DATA ===', JSON.stringify(route?.params, null, 2));
-    console.log('=== SET NEW PASSWORD PENDING ORDER ===', JSON.stringify(pendingOrder, null, 2));
+    console.log('=== SET NEW PASSWORD SCREEN DATA ===', JSON.stringify(initialLogRef.current.params, null, 2));
+    console.log('=== SET NEW PASSWORD PENDING ORDER ===', JSON.stringify(initialLogRef.current.pendingOrder, null, 2));
   }, []);
   const clientId = props.clientId || route?.params?.clientId || pendingOrder?.clientId;
   const token = props.token || route?.params?.token || pendingOrder?.token;

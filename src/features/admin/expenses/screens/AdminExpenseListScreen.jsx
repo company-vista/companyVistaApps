@@ -16,6 +16,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppSelector } from '../../../../store/hooks';
+import { useThemeColors, useResolvedThemeMode } from '../../../../theme/colors';
 import {
   deleteAdminExpense,
   fetchAdminExpenses,
@@ -30,11 +31,26 @@ const STATUSES = [
   { value: 'reimbursed', label: 'Reimbursed' },
 ];
 
-const STATUS_COLORS = {
-  pending: { color: '#B45309', backgroundColor: '#FEF3C7' },
-  approved: { color: '#15803D', backgroundColor: '#DCFCE7' },
-  rejected: { color: '#B91C1C', backgroundColor: '#FEE2E2' },
-  reimbursed: { color: '#1D4ED8', backgroundColor: '#DBEAFE' },
+const getStatusColors = (status, colors, isDark) => {
+  switch (status) {
+    case 'approved':
+      return isDark
+        ? { backgroundColor: colors.palette.rgba_34_197_94_0_2, color: colors.palette.hex_4ade80 }
+        : { backgroundColor: colors.palette.hex_dcfce7, color: colors.palette.hex_166534 };
+    case 'rejected':
+      return isDark
+        ? { backgroundColor: colors.palette.rgba_220_38_38_0_25, color: colors.palette.hex_fca5a5 }
+        : { backgroundColor: colors.palette.hex_fee2e2, color: colors.palette.hex_b91c1c };
+    case 'reimbursed':
+      return isDark
+        ? { backgroundColor: colors.palette.rgba_59_130_246_0_2, color: colors.palette.hex_93c5fd }
+        : { backgroundColor: colors.palette.hex_dbeafe, color: colors.palette.hex_1d4ed8 };
+    case 'pending':
+    default:
+      return isDark
+        ? { backgroundColor: colors.palette.rgba_234_179_8_0_2, color: colors.palette.hex_fbbf24 }
+        : { backgroundColor: colors.palette.hex_fef3c7, color: colors.palette.hex_b45309 };
+  }
 };
 
 const formatCurrency = (amount, currency) => {
@@ -70,6 +86,9 @@ const normalizeLabel = value =>
 const AdminExpenseListScreen = () => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
+  const colors = useThemeColors();
+  const isDark = useResolvedThemeMode() === 'dark';
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const token = useAppSelector(state => state.auth.token);
   const [expenses, setExpenses] = useState([]);
   const [expenseHeads, setExpenseHeads] = useState([]);
@@ -183,12 +202,12 @@ const AdminExpenseListScreen = () => {
 
   const renderExpense = ({ item }) => {
     const status = String(item.status || 'pending').toLowerCase();
-    const badge = STATUS_COLORS[status] || STATUS_COLORS.pending;
+    const badge = getStatusColors(status, colors, isDark);
     return (
       <View style={styles.expenseCard}>
         <View style={styles.cardHeader}>
           <View style={styles.expenseIcon}>
-            <Ionicons name="receipt-outline" size={18} color="#2563EB" />
+            <Ionicons name="receipt-outline" size={18} color={colors.accent} />
           </View>
           <View style={styles.expenseMain}>
             <Text style={styles.expenseTitle} numberOfLines={1}>
@@ -216,17 +235,17 @@ const AdminExpenseListScreen = () => {
         </View>
         <View style={styles.metaRow}>
           <View style={styles.metaItem}>
-            <Ionicons name="calendar-outline" size={13} color="#64748B" />
+            <Ionicons name="calendar-outline" size={13} color={colors.muted} />
             <Text style={styles.metaText}>{formatDate(item.expenseDate)}</Text>
           </View>
           <View style={styles.metaItem}>
-            <Ionicons name="card-outline" size={13} color="#64748B" />
+            <Ionicons name="card-outline" size={13} color={colors.muted} />
             <Text style={styles.metaText}>{normalizeLabel(item.paymentMethod)}</Text>
           </View>
         </View>
         <View style={styles.metaRow}>
           <View style={styles.metaItem}>
-            <Ionicons name="briefcase-outline" size={13} color="#64748B" />
+            <Ionicons name="briefcase-outline" size={13} color={colors.muted} />
             <Text style={styles.metaText} numberOfLines={1}>
               {normalizeLabel(item.serviceType)}
             </Text>
@@ -246,7 +265,7 @@ const AdminExpenseListScreen = () => {
             }
             accessibilityRole="button"
             accessibilityLabel="Edit expense">
-            <Ionicons name="create-outline" size={16} color="#2563EB" />
+            <Ionicons name="create-outline" size={16} color={colors.accent} />
             <Text style={styles.editButtonText}>Edit</Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -256,10 +275,10 @@ const AdminExpenseListScreen = () => {
             accessibilityRole="button"
             accessibilityLabel="Delete expense">
             {deletingId === item._id ? (
-              <ActivityIndicator size="small" color="#DC2626" />
+              <ActivityIndicator size="small" color={colors.danger} />
             ) : (
               <>
-                <Ionicons name="trash-outline" size={15} color="#DC2626" />
+                <Ionicons name="trash-outline" size={15} color={colors.danger} />
                 <Text style={styles.deleteButtonText}>Delete</Text>
               </>
             )}
@@ -271,14 +290,17 @@ const AdminExpenseListScreen = () => {
 
   return (
     <View style={styles.screen}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F8FAFC" />
+      <StatusBar
+        barStyle={isDark ? 'light-content' : 'dark-content'}
+        backgroundColor={colors.background}
+      />
       <View style={[styles.header, { paddingTop: Math.max(insets.top, 10) + 8 }]}>
         <TouchableOpacity
           style={styles.backButton}
           onPress={() => navigation.goBack()}
           accessibilityRole="button"
           accessibilityLabel="Go back">
-          <Ionicons name="arrow-back" size={21} color="#1E293B" />
+          <Ionicons name="arrow-back" size={21} color={colors.text} />
         </TouchableOpacity>
         <View style={styles.headerText}>
           <Text style={styles.headerTitle}>Expenses</Text>
@@ -289,7 +311,7 @@ const AdminExpenseListScreen = () => {
           onPress={() => navigation.navigate('AdminAddExpense')}
           accessibilityRole="button"
           accessibilityLabel="Add expense">
-          <Ionicons name="add" size={23} color="#FFFFFF" />
+          <Ionicons name="add" size={23} color={colors.buttonText} />
         </TouchableOpacity>
       </View>
 
@@ -312,17 +334,17 @@ const AdminExpenseListScreen = () => {
 
       <View style={styles.toolbar}>
         <View style={styles.searchBox}>
-          <Ionicons name="search-outline" size={17} color="#94A3B8" />
+          <Ionicons name="search-outline" size={17} color={colors.subtle} />
           <TextInput
             style={styles.searchInput}
             value={search}
             onChangeText={setSearch}
             placeholder="Search expenses..."
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={colors.inputPlaceholder}
           />
           {search ? (
             <TouchableOpacity onPress={() => setSearch('')}>
-              <Ionicons name="close-circle" size={17} color="#94A3B8" />
+              <Ionicons name="close-circle" size={17} color={colors.subtle} />
             </TouchableOpacity>
           ) : null}
         </View>
@@ -331,14 +353,14 @@ const AdminExpenseListScreen = () => {
           onPress={() => setFiltersVisible(visible => !visible)}
           accessibilityRole="button"
           accessibilityLabel="Toggle expense filters">
-          <Ionicons name="options-outline" size={19} color="#334155" />
+          <Ionicons name="options-outline" size={19} color={colors.text} />
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.headsButton}
           onPress={() => navigation.navigate('AdminExpenseHeads')}
           accessibilityRole="button"
           accessibilityLabel="Manage expense heads">
-          <Ionicons name="list-outline" size={18} color="#334155" />
+          <Ionicons name="list-outline" size={18} color={colors.text} />
         </TouchableOpacity>
       </View>
 
@@ -370,7 +392,7 @@ const AdminExpenseListScreen = () => {
             value={headSearch}
             onChangeText={setHeadSearch}
             placeholder="Search expense head..."
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={colors.inputPlaceholder}
           />
           {headSearch.trim() ? (
             <View style={styles.headFilterResults}>
@@ -391,7 +413,7 @@ const AdminExpenseListScreen = () => {
                     }}>
                     <Text style={styles.headFilterText}>{head.name}</Text>
                     {filters.expenseHeadId === head._id ? (
-                      <Ionicons name="checkmark" size={16} color="#2563EB" />
+                      <Ionicons name="checkmark" size={16} color={colors.accent} />
                     ) : null}
                   </TouchableOpacity>
                 ))}
@@ -414,7 +436,7 @@ const AdminExpenseListScreen = () => {
                 value={filters.startDate}
                 onChangeText={value => setFilter('startDate', value)}
                 placeholder="YYYY-MM-DD"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor={colors.inputPlaceholder}
               />
             </View>
             <View style={styles.dateField}>
@@ -424,7 +446,7 @@ const AdminExpenseListScreen = () => {
                 value={filters.endDate}
                 onChangeText={value => setFilter('endDate', value)}
                 placeholder="YYYY-MM-DD"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor={colors.inputPlaceholder}
               />
             </View>
           </View>
@@ -450,7 +472,7 @@ const AdminExpenseListScreen = () => {
 
       {loading && expenses.length === 0 ? (
         <View style={styles.centerState}>
-          <ActivityIndicator size="large" color="#2563EB" />
+          <ActivityIndicator size="large" color={colors.accent} />
           <Text style={styles.stateText}>Loading expenses...</Text>
         </View>
       ) : (
@@ -467,14 +489,14 @@ const AdminExpenseListScreen = () => {
             <RefreshControl
               refreshing={refreshing}
               onRefresh={() => loadExpenses({ refresh: true })}
-              tintColor="#2563EB"
-              colors={['#2563EB']}
+              tintColor={colors.accent}
+              colors={[colors.accent]}
             />
           }
           ListEmptyComponent={
             <View style={styles.emptyState}>
               <View style={styles.emptyIcon}>
-                <Ionicons name="receipt-outline" size={28} color="#94A3B8" />
+                <Ionicons name="receipt-outline" size={28} color={colors.subtle} />
               </View>
               <Text style={styles.emptyTitle}>No expenses found</Text>
               <Text style={styles.emptyMessage}>
@@ -483,7 +505,7 @@ const AdminExpenseListScreen = () => {
               <TouchableOpacity
                 style={styles.emptyAction}
                 onPress={() => navigation.navigate('AdminAddExpense')}>
-                <Ionicons name="add" size={17} color="#FFFFFF" />
+                <Ionicons name="add" size={17} color={colors.buttonText} />
                 <Text style={styles.emptyActionText}>Add expense</Text>
               </TouchableOpacity>
             </View>
@@ -496,16 +518,16 @@ const AdminExpenseListScreen = () => {
 
 export default AdminExpenseListScreen;
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F8FAFC' },
+const makeStyles = colors => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingBottom: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: colors.border,
   },
   backButton: {
     width: 36,
@@ -513,16 +535,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     borderRadius: 10,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.sheet,
     marginRight: 10,
   },
   headerText: { flex: 1 },
-  headerTitle: { color: '#0F172A', fontSize: font.xl, fontWeight: '800' },
-  headerSubtitle: { color: '#64748B', fontSize: font.xs, marginTop: 3 },
+  headerTitle: { color: colors.text, fontSize: font.xl, fontWeight: '800' },
+  headerSubtitle: { color: colors.muted, fontSize: font.xs, marginTop: 3 },
   addButton: {
     width: 38,
     height: 38,
-    backgroundColor: '#2563EB',
+    backgroundColor: colors.buttonBackground,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
@@ -531,16 +553,16 @@ const styles = StyleSheet.create({
   summaryCard: {
     flex: 1,
     minWidth: 0,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 11,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     padding: 9,
   },
-  summaryLabel: { color: '#64748B', fontSize: font.caption, fontWeight: '700' },
-  summaryValue: { color: '#0F172A', fontSize: font.lg, fontWeight: '800', marginTop: 3 },
-  summaryMoney: { color: '#0F172A', fontSize: font.small, fontWeight: '800', marginTop: 5 },
-  summaryHint: { color: '#94A3B8', fontSize: font.tiny, marginTop: 2 },
+  summaryLabel: { color: colors.muted, fontSize: font.caption, fontWeight: '700' },
+  summaryValue: { color: colors.text, fontSize: font.lg, fontWeight: '800', marginTop: 3 },
+  summaryMoney: { color: colors.text, fontSize: font.small, fontWeight: '800', marginTop: 5 },
+  summaryHint: { color: colors.subtle, fontSize: font.tiny, marginTop: 2 },
   toolbar: {
     flexDirection: 'row',
     gap: 7,
@@ -551,8 +573,8 @@ const styles = StyleSheet.create({
   searchBox: {
     flex: 1,
     minHeight: 42,
-    backgroundColor: '#FFFFFF',
-    borderColor: '#E2E8F0',
+    backgroundColor: colors.inputBackground,
+    borderColor: colors.inputBorder,
     borderWidth: 1,
     borderRadius: 11,
     flexDirection: 'row',
@@ -560,39 +582,39 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     gap: 7,
   },
-  searchInput: { flex: 1, color: '#0F172A', fontSize: font.small, paddingVertical: 8 },
+  searchInput: { flex: 1, color: colors.text, fontSize: font.small, paddingVertical: 8 },
   filterButton: {
     width: 39,
     height: 42,
     borderRadius: 11,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.inputBorder,
+    backgroundColor: colors.surface,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  filterButtonActive: { backgroundColor: '#EFF6FF', borderColor: '#93C5FD' },
+  filterButtonActive: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
   headsButton: {
     width: 39,
     height: 42,
     borderRadius: 11,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.inputBorder,
+    backgroundColor: colors.surface,
     justifyContent: 'center',
     alignItems: 'center',
   },
   filtersPanel: {
     marginHorizontal: 16,
     marginBottom: 8,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 13,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     padding: 11,
   },
   filterLabel: {
-    color: '#64748B',
+    color: colors.muted,
     fontSize: font.caption,
     fontWeight: '800',
     textTransform: 'uppercase',
@@ -604,25 +626,26 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
-  filterChipActive: { borderColor: '#3B82F6', backgroundColor: '#EFF6FF' },
-  filterChipText: { color: '#64748B', fontSize: font.caption },
-  filterChipTextActive: { color: '#1D4ED8', fontWeight: '700' },
+  filterChipActive: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
+  filterChipText: { color: colors.muted, fontSize: font.caption },
+  filterChipTextActive: { color: colors.accent, fontWeight: '700' },
   dateRow: { flexDirection: 'row', gap: 8, marginTop: 8 },
   dateField: { flex: 1 },
   dateInput: {
     minHeight: 36,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.inputBorder,
+    backgroundColor: colors.inputBackground,
     borderRadius: 8,
     paddingHorizontal: 9,
-    color: '#334155',
+    color: colors.text,
     fontSize: font.xs,
   },
   headFilterResults: {
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     borderRadius: 8,
     marginTop: 4,
   },
@@ -633,20 +656,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 7,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: colors.border,
   },
-  headFilterText: { color: '#334155', fontSize: font.xs },
+  headFilterText: { color: colors.text, fontSize: font.xs },
   clearHeadButton: { alignSelf: 'flex-start', marginTop: 7 },
-  clearHeadText: { color: '#2563EB', fontSize: font.caption, fontWeight: '700' },
+  clearHeadText: { color: colors.accent, fontSize: font.caption, fontWeight: '700' },
   resetButton: { alignSelf: 'flex-end', paddingVertical: 7 },
-  resetButtonText: { color: '#2563EB', fontSize: font.xs, fontWeight: '700' },
+  resetButtonText: { color: colors.accent, fontSize: font.xs, fontWeight: '700' },
   expenseList: { flex: 1 },
   listContent: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 20 },
   emptyContent: { flexGrow: 1 },
   expenseCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     borderRadius: 14,
     padding: 13,
     marginBottom: 10,
@@ -656,26 +679,26 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 11,
-    backgroundColor: '#DBEAFE',
+    backgroundColor: colors.accentSoft,
     justifyContent: 'center',
     alignItems: 'center',
   },
   expenseMain: { flex: 1, minWidth: 0 },
-  expenseTitle: { color: '#0F172A', fontSize: font.sm, fontWeight: '800' },
-  clientText: { color: '#64748B', fontSize: font.caption, marginTop: 3 },
+  expenseTitle: { color: colors.text, fontSize: font.sm, fontWeight: '800' },
+  clientText: { color: colors.muted, fontSize: font.caption, marginTop: 3 },
   statusBadge: { borderRadius: 20, paddingHorizontal: 8, paddingVertical: 4 },
   statusText: { fontSize: font.tiny, fontWeight: '800' },
-  divider: { height: 1, backgroundColor: '#F1F5F9', marginVertical: 10 },
+  divider: { height: 1, backgroundColor: colors.border, marginVertical: 10 },
   amountRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: 8,
   },
-  amountText: { color: '#0F172A', fontSize: font.lg, fontWeight: '800' },
+  amountText: { color: colors.text, fontSize: font.lg, fontWeight: '800' },
   currencyTag: {
-    color: '#1D4ED8',
-    backgroundColor: '#DBEAFE',
+    color: colors.accent,
+    backgroundColor: colors.accentSoft,
     paddingHorizontal: 7,
     paddingVertical: 3,
     borderRadius: 12,
@@ -684,9 +707,9 @@ const styles = StyleSheet.create({
   },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 5 },
   metaItem: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 5 },
-  metaText: { color: '#64748B', fontSize: font.caption, flexShrink: 1 },
-  countryText: { color: '#64748B', fontSize: font.caption },
-  notesText: { color: '#475569', fontSize: font.xs, marginTop: 9 },
+  metaText: { color: colors.muted, fontSize: font.caption, flexShrink: 1 },
+  countryText: { color: colors.muted, fontSize: font.caption },
+  notesText: { color: colors.muted, fontSize: font.xs, marginTop: 9 },
   actionsRow: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
@@ -694,7 +717,7 @@ const styles = StyleSheet.create({
     marginTop: 11,
     paddingTop: 9,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: colors.border,
   },
   editButton: {
     flexDirection: 'row',
@@ -703,9 +726,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: colors.accentSoft,
   },
-  editButtonText: { color: '#2563EB', fontSize: font.caption, fontWeight: '700' },
+  editButtonText: { color: colors.accent, fontSize: font.caption, fontWeight: '700' },
   deleteButton: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -715,34 +738,37 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 6,
     borderRadius: 8,
-    backgroundColor: '#FEF2F2',
+    backgroundColor:
+      colors.mode === 'dark'
+        ? colors.palette.rgba_220_38_38_0_12
+        : colors.alertBackground,
   },
-  deleteButtonText: { color: '#DC2626', fontSize: font.caption, fontWeight: '700' },
+  deleteButtonText: { color: colors.danger, fontSize: font.caption, fontWeight: '700' },
   emptyState: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 28 },
   emptyIcon: {
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 13,
   },
-  emptyTitle: { color: '#1E293B', fontSize: font.md, fontWeight: '700' },
-  emptyMessage: { color: '#64748B', fontSize: font.small, textAlign: 'center', marginTop: 6 },
+  emptyTitle: { color: colors.text, fontSize: font.md, fontWeight: '700' },
+  emptyMessage: { color: colors.muted, fontSize: font.small, textAlign: 'center', marginTop: 6 },
   emptyAction: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#2563EB',
+    backgroundColor: colors.buttonBackground,
     borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 9,
     marginTop: 16,
   },
-  emptyActionText: { color: '#FFFFFF', fontSize: font.small, fontWeight: '700' },
+  emptyActionText: { color: colors.buttonText, fontSize: font.small, fontWeight: '700' },
   centerState: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28 },
-  stateText: { color: '#64748B', fontSize: font.sm, marginTop: 10 },
+  stateText: { color: colors.muted, fontSize: font.sm, marginTop: 10 },
   errorBanner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -750,9 +776,12 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginBottom: 7,
     padding: 10,
-    backgroundColor: '#FEF2F2',
+    backgroundColor:
+      colors.mode === 'dark'
+        ? colors.palette.rgba_220_38_38_0_12
+        : colors.alertBackground,
     borderRadius: 9,
   },
-  errorText: { color: '#B91C1C', fontSize: font.xs, flex: 1, marginRight: 8 },
-  retryText: { color: '#B91C1C', fontSize: font.xs, fontWeight: '700' },
+  errorText: { color: colors.danger, fontSize: font.xs, flex: 1, marginRight: 8 },
+  retryText: { color: colors.danger, fontSize: font.xs, fontWeight: '700' },
 });

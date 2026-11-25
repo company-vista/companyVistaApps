@@ -1,7 +1,8 @@
 import { font } from '../../../../theme/typography';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { s } from '../../../../theme/responsive';
+import { useThemeColors } from '../../../../theme/colors';
 
 const formatDate = value => {
   if (!value) return 'Date unavailable';
@@ -11,14 +12,21 @@ const formatDate = value => {
     : date.toLocaleString();
 };
 
-const LeadDetail = ({ label, value }) => (
-  <View style={styles.detail}>
-    <Text style={styles.detailLabel}>{label}</Text>
-    <Text style={styles.detailValue}>{value || '—'}</Text>
-  </View>
-);
+const LeadDetail = ({ label, value }) => {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
+  return (
+    <View style={styles.detail}>
+      <Text style={styles.detailLabel}>{label}</Text>
+      <Text style={styles.detailValue}>{value || '—'}</Text>
+    </View>
+  );
+};
 
-const LeadsCard = ({ lead }) => (
+const LeadsCard = ({ lead }) => {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
+  return (
   <View style={styles.card}>
     <View style={styles.cardHeader}>
       <Text style={styles.leadName}>{lead.name || lead.fullName || 'Unnamed lead'}</Text>
@@ -53,19 +61,23 @@ const LeadsCard = ({ lead }) => (
       <Text style={styles.createdValue}>{formatDate(lead.createdAt)}</Text>
     </View>
   </View>
-);
+  );
+};
 
 export default LeadsCard;
 
-const styles = StyleSheet.create({
+const makeStyles = colors => {
+  const isDark = colors.mode === 'dark';
+
+  return StyleSheet.create({
   card: {
     padding: s(16),
     borderRadius: s(16),
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     elevation: 2,
-    shadowColor: '#0F172A',
+    shadowColor: colors.shadow,
     shadowOpacity: 0.05,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 3 },
@@ -80,21 +92,23 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: font.lg,
     fontWeight: '700',
-    color: '#0F172A',
+    color: colors.text,
   },
   sourceBadge: {
     overflow: 'hidden',
     paddingHorizontal: s(10),
     paddingVertical: s(5),
     borderRadius: s(16),
-    backgroundColor: '#DBEAFE',
-    color: '#1D4ED8',
+    backgroundColor: isDark
+      ? 'rgba(59,130,246,0.18)'
+      : colors.palette.hex_dbeafe,
+    color: isDark ? colors.palette.hex_93c5fd : colors.palette.hex_1d4ed8,
     fontSize: font.xs,
     fontWeight: '600',
   },
   companyDetails: {
     fontSize: font.xs,
-    color: '#64748B',
+    color: colors.muted,
     marginTop: s(6),
   },
   details: {
@@ -114,26 +128,27 @@ const styles = StyleSheet.create({
   },
   detailLabel: {
     fontSize: font.xs,
-    color: '#94A3B8',
+    color: colors.subtle,
   },
   detailValue: {
     fontSize: font.sm,
-    color: '#1E293B',
+    color: colors.text,
     lineHeight: font.sm + s(5),
   },
   created: {
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: colors.border,
     marginTop: s(16),
     paddingTop: s(12),
     gap: s(3),
   },
   createdLabel: {
     fontSize: font.xs,
-    color: '#64748B',
+    color: colors.muted,
   },
   createdValue: {
     fontSize: font.xs,
-    color: '#64748B',
+    color: colors.muted,
   },
-});
+  });
+};

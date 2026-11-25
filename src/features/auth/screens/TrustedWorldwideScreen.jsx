@@ -30,7 +30,7 @@ const TrustedWorldwideScreen = ({ navigation }) => {
       Animated.timing(fadeAnim, { toValue: 1, duration: 600, useNativeDriver: true }),
       Animated.timing(slideAnim, { toValue: 0, duration: 600, useNativeDriver: true }),
     ]).start();
-  }, []);
+  }, [fadeAnim, slideAnim]);
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>

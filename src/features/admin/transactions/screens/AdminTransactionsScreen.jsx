@@ -18,6 +18,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppSelector } from '../../../../store/hooks';
+import { useThemeColors, useResolvedThemeMode } from '../../../../theme/colors';
 import TransactionEditButton from '../components/TransactionEditButton';
 import {
   createAdminTransaction,
@@ -136,21 +137,33 @@ const formatDate = value => {
   });
 };
 
-const statusColor = status => {
+const getStatusColor = (status, colors, isDark) => {
   switch (String(status || '').toLowerCase()) {
     case 'completed':
     case 'success':
-      return { backgroundColor: '#DCFCE7', color: '#15803D' };
+      return isDark
+        ? { backgroundColor: 'rgba(34,197,94,0.18)', color: colors.palette.hex_4ade80 }
+        : { backgroundColor: colors.palette.hex_dcfce7, color: colors.palette.hex_166534 };
     case 'pending':
-      return { backgroundColor: '#FEF3C7', color: '#B45309' };
+      return isDark
+        ? { backgroundColor: 'rgba(234,179,8,0.18)', color: colors.palette.hex_fbbf24 }
+        : { backgroundColor: colors.palette.hex_fef3c7, color: colors.palette.hex_b45309 };
     case 'failed':
-      return { backgroundColor: '#FEE2E2', color: '#B91C1C' };
+      return isDark
+        ? { backgroundColor: 'rgba(220,38,38,0.2)', color: colors.palette.hex_fca5a5 }
+        : { backgroundColor: colors.palette.hex_fee2e2, color: colors.palette.hex_b91c1c };
     case 'refunded':
-      return { backgroundColor: '#F3E8FF', color: '#7E22CE' };
+      return isDark
+        ? { backgroundColor: 'rgba(168,85,247,0.2)', color: colors.palette.hex_d8b4fe }
+        : { backgroundColor: colors.palette.hex_f3e8ff, color: colors.palette.hex_6d28d9 };
     case 'processing':
-      return { backgroundColor: '#DBEAFE', color: '#1D4ED8' };
+      return isDark
+        ? { backgroundColor: 'rgba(59,130,246,0.2)', color: colors.palette.hex_93c5fd }
+        : { backgroundColor: colors.palette.hex_dbeafe, color: colors.palette.hex_1d4ed8 };
     default:
-      return { backgroundColor: '#F1F5F9', color: '#475569' };
+      return isDark
+        ? { backgroundColor: 'rgba(148,163,184,0.16)', color: colors.palette.hex_cbd5e1 }
+        : { backgroundColor: colors.palette.hex_f1f5f9, color: colors.palette.hex_475569 };
   }
 };
 
@@ -178,6 +191,9 @@ const generateReference = () => {
 const AdminTransactionsScreen = () => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
+  const colors = useThemeColors();
+  const isDark = useResolvedThemeMode() === 'dark';
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const token = useAppSelector(state => state.auth.token);
   const [transactions, setTransactions] = useState([]);
   const [pagination, setPagination] = useState({
@@ -452,7 +468,7 @@ const AdminTransactionsScreen = () => {
         ? item.company
         : companiesById.get(String(item.companyId));
     const companyName = company ? getCompanyName(company) : related.name;
-    const badge = statusColor(item.status);
+    const badge = getStatusColor(item.status, colors, isDark);
     const gatewayPayment =
       item.source === 'PAYMENT' ||
       Boolean(item.razorpayPaymentId || item.razorpayOrderId || item.paymentId);
@@ -490,11 +506,11 @@ const AdminTransactionsScreen = () => {
           </View>
           <View style={styles.transactionDivider} />
           <View style={styles.transactionMetaRow}>
-            <Ionicons name="business-outline" size={14} color="#64748B" />
+            <Ionicons name="business-outline" size={14} color={colors.muted} />
             <Text style={styles.transactionMeta} numberOfLines={1}>{companyName}</Text>
           </View>
           <View style={styles.transactionMetaRow}>
-            <Ionicons name="calendar-outline" size={14} color="#64748B" />
+            <Ionicons name="calendar-outline" size={14} color={colors.muted} />
             <Text style={styles.transactionMeta}>{formatDate(item.date || item.createdAt)}</Text>
           </View>
         </TouchableOpacity>
@@ -517,7 +533,7 @@ const AdminTransactionsScreen = () => {
                 accessibilityRole="button"
                 accessibilityLabel="Delete transaction"
                 onPress={() => confirmDelete(item)}>
-                <Ionicons name="trash-outline" size={16} color="#DC2626" />
+                <Ionicons name="trash-outline" size={16} color={colors.danger} />
               </TouchableOpacity>
             </>
           ) : null}
@@ -537,7 +553,7 @@ const AdminTransactionsScreen = () => {
         value={String(payment[field] ?? '')}
         onChangeText={value => updatePayment(field, value)}
         placeholder={options.placeholder || ''}
-        placeholderTextColor="#94A3B8"
+        placeholderTextColor={colors.inputPlaceholder}
         keyboardType={options.keyboardType || 'default'}
         multiline={options.multiline}
         textAlignVertical={options.multiline ? 'top' : 'center'}
@@ -580,7 +596,7 @@ const AdminTransactionsScreen = () => {
           <TouchableOpacity
             style={styles.modalClose}
             onPress={() => !saving && setCreateVisible(false)}>
-            <Ionicons name="close" size={22} color="#334155" />
+            <Ionicons name="close" size={22} color={colors.text} />
           </TouchableOpacity>
           <View style={styles.modalTitleWrap}>
             <Text style={styles.modalTitle}>New transaction</Text>
@@ -621,11 +637,11 @@ const AdminTransactionsScreen = () => {
                   value={companyQuery}
                   onChangeText={setCompanyQuery}
                   placeholder="Type a company name or email"
-                  placeholderTextColor="#94A3B8"
+                  placeholderTextColor={colors.inputPlaceholder}
                   accessibilityLabel="Search company"
                 />
                 {companiesLoading ? (
-                  <ActivityIndicator color="#2563EB" style={styles.loadingInline} />
+                  <ActivityIndicator color={colors.accent} style={styles.loadingInline} />
                 ) : null}
                 {filteredCompanies.map(company => (
                   <TouchableOpacity
@@ -648,11 +664,11 @@ const AdminTransactionsScreen = () => {
                   value={invoiceQuery}
                   onChangeText={setInvoiceQuery}
                   placeholder={invoicesLoading ? 'Loading invoices...' : 'Search invoice number'}
-                  placeholderTextColor="#94A3B8"
+                  placeholderTextColor={colors.inputPlaceholder}
                   accessibilityLabel="Search invoice"
                 />
                 {invoicesLoading ? (
-                  <ActivityIndicator color="#2563EB" style={styles.loadingInline} />
+                  <ActivityIndicator color={colors.accent} style={styles.loadingInline} />
                 ) : null}
                 {!invoicesLoading && invoices.length === 0 ? (
                   <Text style={styles.helperText}>No invoices available for this company.</Text>
@@ -771,7 +787,7 @@ const AdminTransactionsScreen = () => {
                 onPress={() => updatePayment(option.field, !payment[option.field])}>
                 <View style={[styles.checkbox, payment[option.field] && styles.checkboxActive]}>
                   {payment[option.field] ? (
-                    <Ionicons name="checkmark" size={14} color="#FFFFFF" />
+                    <Ionicons name="checkmark" size={14} color={colors.buttonText} />
                   ) : null}
                 </View>
                 <Text style={styles.checkLabel}>{option.label}</Text>
@@ -783,7 +799,7 @@ const AdminTransactionsScreen = () => {
             style={[styles.submitButton, saving && styles.disabledButton]}
             onPress={submitPayment}
             disabled={saving}>
-            {saving ? <ActivityIndicator color="#FFFFFF" /> : <Ionicons name="checkmark-circle-outline" size={20} color="#FFFFFF" />}
+            {saving ? <ActivityIndicator color={colors.buttonText} /> : <Ionicons name="checkmark-circle-outline" size={20} color={colors.buttonText} />}
             <Text style={styles.submitButtonText}>
               {saving ? 'Saving transaction...' : 'Record transaction'}
             </Text>
@@ -804,6 +820,10 @@ const AdminTransactionsScreen = () => {
           : null),
     });
     const method = selectedTransaction.paymentMethod || selectedTransaction.gateway || 'Unknown';
+    const detailBadge = getStatusColor(selectedTransaction.status, colors, isDark);
+    const deleteDetailStyle = {
+      backgroundColor: isDark ? 'rgba(220,38,38,0.16)' : colors.alertBackground,
+    };
     return (
       <Modal
         visible={detailVisible}
@@ -813,7 +833,7 @@ const AdminTransactionsScreen = () => {
         <View style={[styles.modalScreen, { paddingTop: Math.max(insets.top, 12) }]}>
           <View style={styles.modalHeader}>
             <TouchableOpacity style={styles.modalClose} onPress={() => setDetailVisible(false)}>
-              <Ionicons name="close" size={22} color="#334155" />
+              <Ionicons name="close" size={22} color={colors.text} />
             </TouchableOpacity>
             <View style={styles.modalTitleWrap}>
               <Text style={styles.modalTitle}>Transaction details</Text>
@@ -822,18 +842,18 @@ const AdminTransactionsScreen = () => {
           </View>
           {detailLoading ? (
             <View style={styles.centerState}>
-              <ActivityIndicator color="#2563EB" />
+              <ActivityIndicator color={colors.accent} />
               <Text style={styles.stateText}>Loading transaction...</Text>
             </View>
           ) : (
             <ScrollView contentContainerStyle={styles.detailBody}>
               <View style={styles.detailAmountCard}>
-                <Text style={styles.detailLabel}>AMOUNT</Text>
+                <Text style={[styles.detailLabel, { color: colors.buttonText, opacity: 0.85 }]}>AMOUNT</Text>
                 <Text style={styles.detailAmount}>
                   {currencyText(selectedTransaction.amount, selectedTransaction.currency)}
                 </Text>
-                <View style={[styles.statusBadge, { backgroundColor: statusColor(selectedTransaction.status).backgroundColor }]}>
-                  <Text style={[styles.statusText, { color: statusColor(selectedTransaction.status).color }]}>
+                <View style={[styles.statusBadge, { backgroundColor: detailBadge.backgroundColor }]}>
+                  <Text style={[styles.statusText, { color: detailBadge.color }]}>
                     {selectedTransaction.status || 'pending'}
                   </Text>
                 </View>
@@ -863,9 +883,9 @@ const AdminTransactionsScreen = () => {
                 selectedTransaction.paymentId
               ) ? (
                 <TouchableOpacity
-                  style={styles.deleteDetailButton}
+                  style={[styles.deleteDetailButton, deleteDetailStyle]}
                   onPress={() => confirmDelete(selectedTransaction)}>
-                  <Ionicons name="trash-outline" size={17} color="#B91C1C" />
+                  <Ionicons name="trash-outline" size={17} color={colors.danger} />
                   <Text style={styles.deleteDetailText}>Delete transaction</Text>
                 </TouchableOpacity>
               ) : null}
@@ -886,23 +906,26 @@ const AdminTransactionsScreen = () => {
 
   return (
     <View style={styles.screen}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F8FAFC" />
+      <StatusBar
+        barStyle={isDark ? 'light-content' : 'dark-content'}
+        backgroundColor={colors.background}
+      />
       <View style={[styles.header, { paddingTop: Math.max(insets.top, 10) + 8 }]}>
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={21} color="#1E293B" />
+          <Ionicons name="arrow-back" size={21} color={colors.text} />
         </TouchableOpacity>
         <View style={styles.headerText}>
           <Text style={styles.headerTitle}>Transactions</Text>
           <Text style={styles.headerSubtitle}>Manage all payment transactions</Text>
         </View>
         <TouchableOpacity style={styles.addButton} onPress={openCreatePayment}>
-          <Ionicons name="add" size={24} color="#FFFFFF" />
+          <Ionicons name="add" size={24} color={colors.buttonText} />
         </TouchableOpacity>
       </View>
 
       <View style={styles.toolbar}>
         <View style={styles.searchBox}>
-          <Ionicons name="search-outline" size={17} color="#94A3B8" />
+          <Ionicons name="search-outline" size={17} color={colors.subtle} />
           <TextInput
             style={styles.searchInput}
             value={searchText}
@@ -910,7 +933,7 @@ const AdminTransactionsScreen = () => {
             onSubmitEditing={() => setFilter('search', searchText.trim())}
             returnKeyType="search"
             placeholder="Search reference, company..."
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={colors.inputPlaceholder}
           />
           {searchText ? (
             <TouchableOpacity
@@ -918,14 +941,14 @@ const AdminTransactionsScreen = () => {
                 setSearchText('');
                 setFilter('search', '');
               }}>
-              <Ionicons name="close-circle" size={17} color="#94A3B8" />
+              <Ionicons name="close-circle" size={17} color={colors.subtle} />
             </TouchableOpacity>
           ) : null}
         </View>
         <TouchableOpacity
           style={[styles.filterButton, filterVisible && styles.filterButtonActive]}
           onPress={() => setFilterVisible(value => !value)}>
-          <Ionicons name="options-outline" size={17} color={filterVisible ? '#2563EB' : '#475569'} />
+          <Ionicons name="options-outline" size={17} color={filterVisible ? colors.accent : colors.text} />
           {filterBadgeCount > 0 ? (
             <View style={styles.filterCount}><Text style={styles.filterCountText}>{filterBadgeCount}</Text></View>
           ) : null}
@@ -968,7 +991,7 @@ const AdminTransactionsScreen = () => {
                 value={filters.startDate}
                 onChangeText={value => setFilter('startDate', value)}
                 placeholder="YYYY-MM-DD"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor={colors.inputPlaceholder}
               />
             </View>
             <View style={styles.filterDateField}>
@@ -978,7 +1001,7 @@ const AdminTransactionsScreen = () => {
                 value={filters.endDate}
                 onChangeText={value => setFilter('endDate', value)}
                 placeholder="YYYY-MM-DD"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor={colors.inputPlaceholder}
               />
             </View>
           </View>
@@ -1023,7 +1046,7 @@ const AdminTransactionsScreen = () => {
                   page: 1,
                 }))
               }>
-              <Ionicons name="swap-vertical" size={15} color="#334155" />
+              <Ionicons name="swap-vertical" size={15} color={colors.text} />
               <Text style={styles.sortText}>
                 Date {filters.sortOrder === 'asc' ? '↑' : '↓'}
               </Text>
@@ -1034,11 +1057,11 @@ const AdminTransactionsScreen = () => {
 
       <View style={styles.statsRow}>
         {[
-          { title: 'Transactions', value: pagination.total, icon: 'receipt-outline', color: '#2563EB', bg: '#DBEAFE' },
-          { title: 'USD amount', value: currencyText(stats.amountByCurrency.USD, 'USD'), icon: 'cash-outline', color: '#059669', bg: '#D1FAE5' },
-          { title: 'INR amount', value: currencyText(stats.amountByCurrency.INR, 'INR'), icon: 'cash-outline', color: '#059669', bg: '#D1FAE5' },
-          { title: 'Completed', value: stats.completed, icon: 'checkmark-circle-outline', color: '#16A34A', bg: '#DCFCE7' },
-          { title: 'Failed', value: stats.failed, icon: 'close-circle-outline', color: '#DC2626', bg: '#FEE2E2' },
+          { title: 'Transactions', value: pagination.total, icon: 'receipt-outline', color: colors.accent, bg: isDark ? 'rgba(94,234,213,0.16)' : colors.accentSoft },
+          { title: 'USD amount', value: currencyText(stats.amountByCurrency.USD, 'USD'), icon: 'cash-outline', color: isDark ? colors.palette.hex_6ee7b7 : colors.palette.hex_059669, bg: isDark ? 'rgba(16,185,129,0.16)' : colors.palette.hex_d1fae5 },
+          { title: 'INR amount', value: currencyText(stats.amountByCurrency.INR, 'INR'), icon: 'cash-outline', color: isDark ? colors.palette.hex_6ee7b7 : colors.palette.hex_059669, bg: isDark ? 'rgba(16,185,129,0.16)' : colors.palette.hex_d1fae5 },
+          { title: 'Completed', value: stats.completed, icon: 'checkmark-circle-outline', color: isDark ? colors.palette.hex_4ade80 : colors.palette.hex_16a34a, bg: isDark ? 'rgba(34,197,94,0.16)' : colors.palette.hex_dcfce7 },
+          { title: 'Failed', value: stats.failed, icon: 'close-circle-outline', color: isDark ? colors.palette.hex_fca5a5 : colors.palette.hex_dc2626, bg: isDark ? 'rgba(220,38,38,0.16)' : colors.palette.hex_fee2e2 },
         ].map(stat => (
           <View key={stat.title} style={styles.statCard}>
             <View style={styles.statMain}>
@@ -1054,12 +1077,12 @@ const AdminTransactionsScreen = () => {
 
       {loading && transactions.length === 0 ? (
         <View style={styles.centerState}>
-          <ActivityIndicator size="large" color="#2563EB" />
+          <ActivityIndicator size="large" color={colors.accent} />
           <Text style={styles.stateText}>Loading transactions...</Text>
         </View>
       ) : error && transactions.length === 0 ? (
         <View style={styles.centerState}>
-          <Ionicons name="alert-circle-outline" size={34} color="#DC2626" />
+          <Ionicons name="alert-circle-outline" size={34} color={colors.danger} />
           <Text style={styles.errorTitle}>Unable to load transactions</Text>
           <Text style={styles.errorMessage}>{error}</Text>
           <TouchableOpacity style={styles.retryButton} onPress={() => loadTransactions()}>
@@ -1080,19 +1103,19 @@ const AdminTransactionsScreen = () => {
             <RefreshControl
               refreshing={refreshing}
               onRefresh={() => loadTransactions({ refresh: true })}
-              tintColor="#2563EB"
-              colors={['#2563EB']}
+              tintColor={colors.accent}
+              colors={[colors.accent]}
             />
           }
           ListEmptyComponent={
             <View style={styles.emptyState}>
               <View style={styles.emptyIcon}>
-                <Ionicons name="wallet-outline" size={28} color="#94A3B8" />
+                <Ionicons name="wallet-outline" size={28} color={colors.subtle} />
               </View>
               <Text style={styles.emptyTitle}>No transactions found</Text>
               <Text style={styles.emptyMessage}>Create a transaction or adjust your search filters.</Text>
               <TouchableOpacity style={styles.emptyAction} onPress={openCreatePayment}>
-                <Ionicons name="add" size={17} color="#FFFFFF" />
+                <Ionicons name="add" size={17} color={colors.buttonText} />
                 <Text style={styles.emptyActionText}>New transaction</Text>
               </TouchableOpacity>
             </View>
@@ -1113,7 +1136,7 @@ const AdminTransactionsScreen = () => {
               style={[styles.pageButton, filters.page <= 1 && styles.pageButtonDisabled]}
               disabled={filters.page <= 1}
               onPress={() => setFilter('page', filters.page - 1)}>
-              <Ionicons name="chevron-back" size={17} color="#334155" />
+              <Ionicons name="chevron-back" size={17} color={colors.text} />
               <Text style={styles.pageButtonText}>Previous</Text>
             </TouchableOpacity>
             <TouchableOpacity
@@ -1124,7 +1147,7 @@ const AdminTransactionsScreen = () => {
               disabled={filters.page >= pagination.pages}
               onPress={() => setFilter('page', filters.page + 1)}>
               <Text style={styles.pageButtonText}>Next</Text>
-              <Ionicons name="chevron-forward" size={17} color="#334155" />
+              <Ionicons name="chevron-forward" size={17} color={colors.text} />
             </TouchableOpacity>
           </View>
         </View>
@@ -1137,16 +1160,16 @@ const AdminTransactionsScreen = () => {
 
 export default AdminTransactionsScreen;
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F8FAFC' },
+const makeStyles = colors => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingBottom: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: colors.border,
   },
   backButton: {
     width: 36,
@@ -1154,16 +1177,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     borderRadius: 10,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.sheet,
     marginRight: 10,
   },
   headerText: { flex: 1 },
-  headerTitle: { color: '#0F172A', fontSize: font.xl, fontWeight: '800' },
-  headerSubtitle: { color: '#64748B', fontSize: font.xs, marginTop: 3 },
+  headerTitle: { color: colors.text, fontSize: font.xl, fontWeight: '800' },
+  headerSubtitle: { color: colors.muted, fontSize: font.xs, marginTop: 3 },
   addButton: {
     width: 38,
     height: 38,
-    backgroundColor: '#2563EB',
+    backgroundColor: colors.buttonBackground,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
@@ -1178,8 +1201,8 @@ const styles = StyleSheet.create({
   searchBox: {
     flex: 1,
     minHeight: 42,
-    backgroundColor: '#FFFFFF',
-    borderColor: '#E2E8F0',
+    backgroundColor: colors.inputBackground,
+    borderColor: colors.inputBorder,
     borderWidth: 1,
     borderRadius: 11,
     flexDirection: 'row',
@@ -1187,37 +1210,37 @@ const styles = StyleSheet.create({
     paddingHorizontal: 11,
     gap: 8,
   },
-  searchInput: { flex: 1, color: '#0F172A', fontSize: font.sm, paddingVertical: 8 },
+  searchInput: { flex: 1, color: colors.text, fontSize: font.sm, paddingVertical: 8 },
   filterButton: {
     width: 42,
     height: 42,
     borderRadius: 11,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.inputBorder,
+    backgroundColor: colors.surface,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  filterButtonActive: { backgroundColor: '#EFF6FF', borderColor: '#93C5FD' },
+  filterButtonActive: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
   filterCount: {
     position: 'absolute',
     top: -4,
     right: -4,
     minWidth: 16,
     height: 16,
-    backgroundColor: '#2563EB',
+    backgroundColor: colors.buttonBackground,
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  filterCountText: { color: '#FFFFFF', fontSize: font.caption, fontWeight: '800' },
+  filterCountText: { color: colors.buttonText, fontSize: font.caption, fontWeight: '800' },
   filtersPanel: {
     marginHorizontal: 16,
     marginBottom: 8,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 13,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     padding: 12,
   },
   filterGroup: { marginBottom: 11 },
@@ -1226,14 +1249,14 @@ const styles = StyleSheet.create({
   dateInput: {
     height: 36,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.inputBorder,
     borderRadius: 8,
-    color: '#334155',
+    color: colors.text,
     fontSize: font.xs,
     paddingHorizontal: 9,
   },
   filterLabel: {
-    color: '#64748B',
+    color: colors.muted,
     fontSize: font.caption,
     fontWeight: '800',
     textTransform: 'uppercase',
@@ -1245,21 +1268,21 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
-  filterChipActive: { borderColor: '#3B82F6', backgroundColor: '#EFF6FF' },
-  filterChipText: { color: '#64748B', fontSize: font.xs, textTransform: 'capitalize' },
-  filterChipTextActive: { color: '#1D4ED8', fontWeight: '700' },
+  filterChipActive: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
+  filterChipText: { color: colors.muted, fontSize: font.xs, textTransform: 'capitalize' },
+  filterChipTextActive: { color: colors.accent, fontWeight: '700' },
   filterFooter: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingTop: 3,
   },
-  clearFiltersText: { color: '#2563EB', fontSize: font.small, fontWeight: '700' },
+  clearFiltersText: { color: colors.accent, fontSize: font.small, fontWeight: '700' },
   sortButton: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  sortText: { color: '#334155', fontSize: font.xs, fontWeight: '600' },
+  sortText: { color: colors.text, fontSize: font.xs, fontWeight: '600' },
   statsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -1271,11 +1294,11 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     flexBasis: '46%',
     minWidth: 0,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     padding: 9,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   statMain: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   statIcon: {
@@ -1285,15 +1308,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  statValue: { color: '#0F172A', fontSize: font.lg, fontWeight: '800', flex: 1, minWidth: 0 },
-  statTitle: { color: '#64748B', fontSize: font.xs, marginTop: 3 },
+  statValue: { color: colors.text, fontSize: font.lg, fontWeight: '800', flex: 1, minWidth: 0 },
+  statTitle: { color: colors.muted, fontSize: font.xs, marginTop: 3 },
   transactionList: { flex: 1 },
   listContent: { paddingHorizontal: 16, paddingTop: 10, paddingBottom: 20 },
   emptyContent: { flexGrow: 1 },
   transactionCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     borderRadius: 14,
     padding: 13,
     marginBottom: 10,
@@ -1303,33 +1326,33 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 12,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.sheet,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 10,
   },
   transactionMain: { flex: 1 },
-  transactionAmount: { color: '#0F172A', fontSize: font.md, fontWeight: '800' },
-  transactionType: { color: '#64748B', fontSize: font.xs, marginTop: 2 },
+  transactionAmount: { color: colors.text, fontSize: font.md, fontWeight: '800' },
+  transactionType: { color: colors.muted, fontSize: font.xs, marginTop: 2 },
   statusBadge: { borderRadius: 20, paddingHorizontal: 9, paddingVertical: 5 },
   statusText: { fontSize: font.caption, fontWeight: '800', textTransform: 'capitalize' },
-  transactionDivider: { height: 1, backgroundColor: '#F1F5F9', marginVertical: 10 },
+  transactionDivider: { height: 1, backgroundColor: colors.border, marginVertical: 10 },
   transactionMetaRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 7,
     marginBottom: 6,
   },
-  transactionMeta: { color: '#475569', fontSize: font.xs, flex: 1 },
+  transactionMeta: { color: colors.muted, fontSize: font.xs, flex: 1 },
   transactionFooter: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     marginTop: 2,
   },
-  referenceText: { color: '#94A3B8', fontSize: font.caption, flex: 1, minWidth: 0 },
+  referenceText: { color: colors.subtle, fontSize: font.caption, flex: 1, minWidth: 0 },
   methodText: {
-    color: '#64748B',
+    color: colors.muted,
     fontSize: font.xs,
     maxWidth: '35%',
     flexShrink: 1,
@@ -1345,44 +1368,44 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 28,
   },
-  stateText: { color: '#64748B', fontSize: font.sm, marginTop: 10 },
-  errorTitle: { color: '#1E293B', fontSize: font.base, fontWeight: '700', marginTop: 10 },
-  errorMessage: { color: '#64748B', fontSize: font.small, textAlign: 'center', marginTop: 5 },
+  stateText: { color: colors.muted, fontSize: font.sm, marginTop: 10 },
+  errorTitle: { color: colors.text, fontSize: font.base, fontWeight: '700', marginTop: 10 },
+  errorMessage: { color: colors.muted, fontSize: font.small, textAlign: 'center', marginTop: 5 },
   retryButton: { padding: 10, marginTop: 5 },
-  retryText: { color: '#2563EB', fontSize: font.sm, fontWeight: '700' },
+  retryText: { color: colors.accent, fontSize: font.sm, fontWeight: '700' },
   emptyState: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 28 },
   emptyIcon: {
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 13,
   },
-  emptyTitle: { color: '#1E293B', fontSize: font.md, fontWeight: '700' },
-  emptyMessage: { color: '#64748B', fontSize: font.small, textAlign: 'center', marginTop: 6 },
+  emptyTitle: { color: colors.text, fontSize: font.md, fontWeight: '700' },
+  emptyMessage: { color: colors.muted, fontSize: font.small, textAlign: 'center', marginTop: 6 },
   emptyAction: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#2563EB',
+    backgroundColor: colors.buttonBackground,
     borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 9,
     marginTop: 16,
   },
-  emptyActionText: { color: '#FFFFFF', fontSize: font.small, fontWeight: '700' },
+  emptyActionText: { color: colors.buttonText, fontSize: font.small, fontWeight: '700' },
   pagination: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     borderRadius: 12,
     padding: 12,
     marginHorizontal: 16,
     marginTop: 3,
   },
-  paginationText: { color: '#64748B', fontSize: font.xs, textAlign: 'center' },
+  paginationText: { color: colors.muted, fontSize: font.xs, textAlign: 'center' },
   paginationActions: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -1394,47 +1417,47 @@ const styles = StyleSheet.create({
     gap: 3,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     paddingHorizontal: 10,
     paddingVertical: 7,
   },
   pageButtonDisabled: { opacity: 0.4 },
-  pageButtonText: { color: '#334155', fontSize: font.xs, fontWeight: '600' },
-  modalScreen: { flex: 1, backgroundColor: '#F8FAFC' },
+  pageButtonText: { color: colors.text, fontSize: font.xs, fontWeight: '600' },
+  modalScreen: { flex: 1, backgroundColor: colors.background },
   modalHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: colors.border,
   },
   modalClose: {
     width: 36,
     height: 36,
     borderRadius: 11,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.sheet,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 11,
   },
   modalTitleWrap: { flex: 1 },
-  modalTitle: { color: '#0F172A', fontSize: font.md, fontWeight: '800' },
-  modalSubtitle: { color: '#64748B', fontSize: font.xs, marginTop: 3 },
+  modalTitle: { color: colors.text, fontSize: font.md, fontWeight: '800' },
+  modalSubtitle: { color: colors.muted, fontSize: font.xs, marginTop: 3 },
   modalBody: { padding: 15 },
   formCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     borderRadius: 14,
     padding: 14,
     marginBottom: 12,
   },
-  formSectionTitle: { color: '#1E293B', fontSize: font.sm, fontWeight: '800', marginBottom: 12 },
+  formSectionTitle: { color: colors.text, fontSize: font.sm, fontWeight: '800', marginBottom: 12 },
   formField: { flex: 1, minWidth: 0, marginBottom: 12 },
   formLabel: {
-    color: '#64748B',
+    color: colors.muted,
     fontSize: font.caption,
     fontWeight: '800',
     textTransform: 'uppercase',
@@ -1443,12 +1466,12 @@ const styles = StyleSheet.create({
   formInput: {
     minHeight: 42,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.inputBorder,
     borderRadius: 9,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.inputBackground,
     paddingHorizontal: 11,
     paddingVertical: 9,
-    color: '#0F172A',
+    color: colors.text,
     fontSize: font.sm,
   },
   formTextarea: { minHeight: 78, textAlignVertical: 'top' },
@@ -1460,16 +1483,16 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
-  optionChipActive: { backgroundColor: '#EFF6FF', borderColor: '#60A5FA' },
-  optionText: { color: '#64748B', fontSize: font.caption, fontWeight: '600', textTransform: 'capitalize' },
-  optionTextActive: { color: '#1D4ED8', fontWeight: '800' },
+  optionChipActive: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
+  optionText: { color: colors.muted, fontSize: font.caption, fontWeight: '600', textTransform: 'capitalize' },
+  optionTextActive: { color: colors.accent, fontWeight: '800' },
   selectedCompany: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EFF6FF',
+    backgroundColor: colors.accentSoft,
     borderRadius: 10,
     padding: 10,
     marginBottom: 12,
@@ -1478,44 +1501,44 @@ const styles = StyleSheet.create({
     width: 33,
     height: 33,
     borderRadius: 10,
-    backgroundColor: '#DBEAFE',
+    backgroundColor: colors.accentSoft,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 9,
   },
-  companyInitial: { color: '#1D4ED8', fontSize: font.bodySmall, fontWeight: '800' },
-  selectedCompanyName: { flex: 1, color: '#1E293B', fontSize: font.small, fontWeight: '700' },
-  clearText: { color: '#2563EB', fontSize: font.xs, fontWeight: '700' },
+  companyInitial: { color: colors.accent, fontSize: font.bodySmall, fontWeight: '800' },
+  selectedCompanyName: { flex: 1, color: colors.text, fontSize: font.small, fontWeight: '700' },
+  clearText: { color: colors.accent, fontSize: font.xs, fontWeight: '700' },
   selectResult: {
     paddingVertical: 9,
     paddingHorizontal: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: colors.border,
   },
-  selectedResult: { backgroundColor: '#EFF6FF' },
-  selectResultName: { color: '#1E293B', fontSize: font.small, fontWeight: '700' },
-  selectResultDetail: { color: '#64748B', fontSize: font.caption, marginTop: 3 },
+  selectedResult: { backgroundColor: colors.accentSoft },
+  selectResultName: { color: colors.text, fontSize: font.small, fontWeight: '700' },
+  selectResultDetail: { color: colors.muted, fontSize: font.caption, marginTop: 3 },
   loadingInline: { paddingVertical: 8 },
-  helperText: { color: '#94A3B8', fontSize: font.xs, marginBottom: 10 },
+  helperText: { color: colors.subtle, fontSize: font.xs, marginBottom: 10 },
   clearInvoice: { alignSelf: 'flex-start', paddingVertical: 8 },
   referenceHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  generateText: { color: '#2563EB', fontSize: font.xs, fontWeight: '800', marginBottom: 12 },
+  generateText: { color: colors.accent, fontSize: font.xs, fontWeight: '800', marginBottom: 12 },
   checkRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8 },
   checkbox: {
     width: 20,
     height: 20,
     borderRadius: 5,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.inputBorder,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 9,
   },
-  checkboxActive: { backgroundColor: '#2563EB', borderColor: '#2563EB' },
-  checkLabel: { color: '#334155', fontSize: font.small, fontWeight: '600' },
+  checkboxActive: { backgroundColor: colors.buttonBackground, borderColor: colors.buttonBackground },
+  checkLabel: { color: colors.text, fontSize: font.small, fontWeight: '600' },
   submitButton: {
     minHeight: 48,
-    backgroundColor: '#2563EB',
+    backgroundColor: colors.buttonBackground,
     borderRadius: 12,
     flexDirection: 'row',
     alignItems: 'center',
@@ -1523,37 +1546,37 @@ const styles = StyleSheet.create({
     gap: 8,
     marginTop: 2,
   },
-  submitButtonText: { color: '#FFFFFF', fontSize: font.sm, fontWeight: '800' },
+  submitButtonText: { color: colors.buttonText, fontSize: font.sm, fontWeight: '800' },
   disabledButton: { opacity: 0.55 },
   detailBody: { padding: 16, paddingBottom: 32 },
   detailAmountCard: {
     alignItems: 'center',
-    backgroundColor: '#1E3A8A',
+    backgroundColor: colors.buttonBackground,
     borderRadius: 15,
     padding: 20,
     marginBottom: 14,
   },
-  detailLabel: { color: '#BFDBFE', fontSize: font.caption, fontWeight: '800', letterSpacing: 1 },
-  detailAmount: { color: '#FFFFFF', fontSize: font.displayLarge, fontWeight: '800', marginVertical: 9 },
+  detailLabel: { color: colors.palette.hex_c7dff6, fontSize: font.caption, fontWeight: '800', letterSpacing: 1 },
+  detailAmount: { color: colors.buttonText, fontSize: font.displayLarge, fontWeight: '800', marginVertical: 9 },
   detailRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     gap: 12,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: colors.border,
   },
-  detailRowLabel: { color: '#64748B', fontSize: font.small, flex: 0.8 },
-  detailRowValue: { color: '#1E293B', fontSize: font.small, fontWeight: '600', flex: 1.2, textAlign: 'right' },
+  detailRowLabel: { color: colors.muted, fontSize: font.small, flex: 0.8 },
+  detailRowValue: { color: colors.text, fontSize: font.small, fontWeight: '600', flex: 1.2, textAlign: 'right' },
   deleteDetailButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 7,
     padding: 13,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: colors.alertBackground,
     borderRadius: 10,
     marginTop: 18,
   },
-  deleteDetailText: { color: '#B91C1C', fontSize: font.small, fontWeight: '700' },
+  deleteDetailText: { color: colors.danger, fontSize: font.small, fontWeight: '700' },
 });

@@ -16,45 +16,13 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { font } from '../../../../theme/typography';
 import { useAppSelector } from '../../../../store/hooks';
+import { useThemeColors, useResolvedThemeMode } from '../../../../theme/colors';
 import {
   fetchCompanyRequests,
   updateCompanyStatus,
 } from '../api/companyApi';
 import ScreenShell from '../components/ScreenShell';
 import TopNav from '../components/TopNav';
-
-const STATUS_META = {
-  pending: {
-    label: 'Pending',
-    color: '#92400E',
-    bg: '#FFF8E7',
-    dot: '#F59E0B',
-  },
-  'in review': {
-    label: 'In Review',
-    color: '#1E40AF',
-    bg: '#EFF6FF',
-    dot: '#3B82F6',
-  },
-  active: {
-    label: 'Approved',
-    color: '#065F46',
-    bg: '#ECFDF5',
-    dot: '#10B981',
-  },
-  delivered: {
-    label: 'Delivered',
-    color: '#4C1D95',
-    bg: '#F5F3FF',
-    dot: '#8B5CF6',
-  },
-  rejected: {
-    label: 'Rejected',
-    color: '#991B1B',
-    bg: '#FEF2F2',
-    dot: '#EF4444',
-  },
-};
 
 const STATUS_FILTERS = [
   { label: 'All', value: 'all' },
@@ -65,13 +33,28 @@ const STATUS_FILTERS = [
   { label: 'Rejected', value: 'rejected' },
 ];
 
-const getStatusMeta = status =>
-  STATUS_META[String(status || '').toLowerCase()] || {
-    label: status || 'Pending',
-    color: '#475569',
-    bg: '#F1F5F9',
-    dot: '#94A3B8',
+const getStatusMeta = (status, colors, isDark) => {
+  const meta = {
+    pending: isDark
+      ? { label: 'Pending', color: colors.palette.hex_fbbf24, bg: colors.palette.rgba_234_179_8_0_15, dot: colors.palette.hex_f59e0b }
+      : { label: 'Pending', color: colors.palette.hex_92400e, bg: colors.palette.hex_fff7ed, dot: colors.palette.hex_f59e0b },
+    'in review': isDark
+      ? { label: 'In Review', color: colors.palette.hex_60a5fa, bg: colors.palette.rgba_59_130_246_0_15, dot: colors.palette.hex_3b82f6 }
+      : { label: 'In Review', color: colors.palette.hex_1e40af, bg: colors.palette.hex_eef2ff, dot: colors.palette.hex_3b82f6 },
+    active: isDark
+      ? { label: 'Approved', color: colors.palette.hex_34d399, bg: colors.palette.rgba_16_185_129_0_15, dot: colors.palette.hex_10b981 }
+      : { label: 'Approved', color: colors.palette.hex_065f46, bg: colors.palette.hex_ecfdf5, dot: colors.palette.hex_10b981 },
+    delivered: isDark
+      ? { label: 'Delivered', color: colors.palette.hex_a78bfa, bg: colors.palette.rgba_139_92_246_0_15, dot: colors.palette.hex_8b5cf6 }
+      : { label: 'Delivered', color: colors.palette.hex_4c1d95, bg: colors.palette.hex_f5f3ff, dot: colors.palette.hex_8b5cf6 },
+    rejected: isDark
+      ? { label: 'Rejected', color: colors.palette.hex_f87171, bg: colors.palette.rgba_239_68_68_0_15, dot: colors.palette.hex_ef4444 }
+      : { label: 'Rejected', color: colors.palette.hex_991b1b, bg: colors.palette.hex_fef2f2, dot: colors.palette.hex_ef4444 },
   };
+  return meta[String(status || '').toLowerCase()] || (isDark
+    ? { label: status || 'Pending', color: colors.subtle, bg: colors.palette.rgba_148_163_184_0_12, dot: colors.subtle }
+    : { label: status || 'Pending', color: colors.muted, bg: colors.palette.hex_f1f5f9, dot: colors.subtle });
+};
 
 const getApplicantName = company => {
   const data = company.registrationRequestData || {};
@@ -95,8 +78,8 @@ const getSubmittedDate = company => {
   });
 };
 
-const StatusBadge = ({ status }) => {
-  const meta = getStatusMeta(status);
+const StatusBadge = ({ status, colors, isDark, styles }) => {
+  const meta = getStatusMeta(status, colors, isDark);
   return (
     <View style={[styles.statusBadge, { backgroundColor: meta.bg }]}>
       <View style={[styles.statusDot, { backgroundColor: meta.dot }]} />
@@ -110,6 +93,9 @@ const StatusBadge = ({ status }) => {
 const AdminCompanyRequestsScreen = () => {
   const navigation = useNavigation();
   const token = useAppSelector(state => state.auth.token);
+  const colors = useThemeColors();
+  const isDark = useResolvedThemeMode() === 'dark';
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -229,7 +215,7 @@ const AdminCompanyRequestsScreen = () => {
       );
       setMessageModal({ visible: false, companyId: '', status: '' });
       setMessageText('');
-      Alert.alert('Status updated', `Request marked as ${getStatusMeta(nextStatus).label}.`);
+      Alert.alert('Status updated', `Request marked as ${getStatusMeta(nextStatus, colors, isDark).label}.`);
     } catch (err) {
       Alert.alert(
         'Update failed',
@@ -256,14 +242,14 @@ const AdminCompanyRequestsScreen = () => {
           accessibilityRole="button">
           <View style={styles.cardHeader}>
             <View style={styles.companyIcon}>
-              <Ionicons name="business" size={18} color="#4F46E5" />
+              <Ionicons name="business" size={18} color={colors.palette.hex_4f46e5} />
             </View>
             <View style={styles.companyInfo}>
               <Text style={styles.companyName} numberOfLines={1}>
                 {item.companyName || 'Unnamed Company'}
               </Text>
               <View style={styles.metaRow}>
-                <StatusBadge status={status} />
+                <StatusBadge status={status} colors={colors} isDark={isDark} styles={styles} />
                 {item.companyType ? (
                   <Text style={styles.companyType}>{item.companyType}</Text>
                 ) : null}
@@ -305,14 +291,14 @@ const AdminCompanyRequestsScreen = () => {
           <TouchableOpacity
             style={styles.viewButton}
             onPress={() => openDetails(item)}>
-            <Ionicons name="eye-outline" size={14} color="#4338CA" />
+            <Ionicons name="eye-outline" size={14} color={colors.accent} />
             <Text style={styles.viewButtonText}>View Details</Text>
-            <Ionicons name="chevron-forward" size={13} color="#4338CA" />
+            <Ionicons name="chevron-forward" size={13} color={colors.accent} />
           </TouchableOpacity>
 
           {isCompleted ? (
             <View style={styles.completedBox}>
-              <Ionicons name="checkmark-circle" size={15} color="#059669" />
+              <Ionicons name="checkmark-circle" size={15} color={colors.palette.hex_059669} />
               <Text style={styles.completedText}>
                 {status === 'delivered' ? 'Delivered' : 'Approved'}
               </Text>
@@ -323,7 +309,7 @@ const AdminCompanyRequestsScreen = () => {
                 style={[styles.actionButton, styles.reviewButton]}
                 onPress={() => openMessageModal(item._id || item.id, 'in review')}
                 disabled={isUpdating}>
-                <Ionicons name="refresh" size={12} color="#1D4ED8" />
+                <Ionicons name="refresh" size={12} color={colors.palette.hex_1d4ed8} />
                 <Text style={[styles.actionText, styles.reviewActionText]}>
                   In Review
                 </Text>
@@ -332,7 +318,7 @@ const AdminCompanyRequestsScreen = () => {
                 style={[styles.actionButton, styles.deliverButton]}
                 onPress={() => openMessageModal(item._id || item.id, 'delivered')}
                 disabled={isUpdating}>
-                <Ionicons name="checkmark" size={12} color="#7C3AED" />
+                <Ionicons name="checkmark" size={12} color={colors.palette.hex_7c3aed} />
                 <Text style={[styles.actionText, styles.deliverActionText]}>
                   Deliver
                 </Text>
@@ -341,7 +327,7 @@ const AdminCompanyRequestsScreen = () => {
                 style={[styles.actionButton, styles.rejectButton]}
                 onPress={() => openMessageModal(item._id || item.id, 'rejected')}
                 disabled={isUpdating}>
-                <Ionicons name="close" size={12} color="#991B1B" />
+                <Ionicons name="close" size={12} color={colors.palette.hex_991b1b} />
                 <Text style={[styles.actionText, styles.rejectActionText]}>
                   Reject
                 </Text>
@@ -357,7 +343,7 @@ const AdminCompanyRequestsScreen = () => {
     if (loading) {
       return (
         <View style={styles.stateBox}>
-          <ActivityIndicator size="large" color="#4F46E5" />
+          <ActivityIndicator size="large" color={colors.palette.hex_4f46e5} />
           <Text style={styles.stateText}>Loading requests...</Text>
         </View>
       );
@@ -376,7 +362,7 @@ const AdminCompanyRequestsScreen = () => {
     }
     return (
       <View style={styles.stateBox}>
-        <Ionicons name="file-tray-outline" size={34} color="#94A3B8" />
+        <Ionicons name="file-tray-outline" size={34} color={colors.subtle} />
         <Text style={styles.stateText}>No company requests found</Text>
         <Text style={styles.stateHint}>
           Signup and public-link submissions will appear here.
@@ -424,10 +410,10 @@ const AdminCompanyRequestsScreen = () => {
       </ScrollView>
 
       <View style={styles.searchBar}>
-        <Ionicons name="search-outline" size={18} color="#64748B" />
+        <Ionicons name="search-outline" size={18} color={colors.muted} />
         <TextInput
           placeholder="Search companies, applicants, countries..."
-          placeholderTextColor="#94A3B8"
+          placeholderTextColor={colors.inputPlaceholder}
           style={styles.searchInput}
           value={searchTerm}
           onChangeText={setSearchTerm}
@@ -486,8 +472,8 @@ const AdminCompanyRequestsScreen = () => {
               setRefreshing(true);
               loadRequests({ isRefresh: true });
             }}
-            colors={['#4F46E5']}
-            tintColor="#4F46E5"
+            colors={[colors.palette.hex_4f46e5]}
+            tintColor={colors.palette.hex_4f46e5}
           />
         }
       />
@@ -504,14 +490,14 @@ const AdminCompanyRequestsScreen = () => {
                 <Text style={styles.modalTitle}>Update Status</Text>
                 <View style={styles.modalStatusRow}>
                   <Text style={styles.modalStatusLabel}>Mark as</Text>
-                  <StatusBadge status={messageModal.status} />
+                  <StatusBadge status={messageModal.status} colors={colors} isDark={isDark} styles={styles} />
                 </View>
               </View>
               <TouchableOpacity
                 style={styles.modalClose}
                 onPress={closeMessageModal}
                 disabled={Boolean(updatingId)}>
-                <Ionicons name="close" size={16} color="#4B5563" />
+                <Ionicons name="close" size={16} color={colors.muted} />
               </TouchableOpacity>
             </View>
 
@@ -521,7 +507,7 @@ const AdminCompanyRequestsScreen = () => {
               value={messageText}
               onChangeText={setMessageText}
               placeholder="Add a message for the client..."
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={colors.inputPlaceholder}
               multiline
               textAlignVertical="top"
             />
@@ -541,10 +527,10 @@ const AdminCompanyRequestsScreen = () => {
                 onPress={handleStatusUpdate}
                 disabled={Boolean(updatingId)}>
                 {updatingId ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
+                  <ActivityIndicator size="small" color={colors.palette.hex_ffffff} />
                 ) : (
                   <>
-                    <Ionicons name="send" size={13} color="#FFFFFF" />
+                    <Ionicons name="send" size={13} color={colors.palette.hex_ffffff} />
                     <Text style={styles.modalSubmitText}>Send & Update</Text>
                   </>
                 )}
@@ -557,7 +543,7 @@ const AdminCompanyRequestsScreen = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const makeStyles = colors => StyleSheet.create({
   listContent: {
     padding: 16,
     paddingBottom: 30,
@@ -570,53 +556,53 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 10,
     marginRight: 10,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   statCardTotal: {
-    backgroundColor: '#EEF2FF',
-    borderColor: '#C7D2FE',
+    backgroundColor: colors.mode === 'dark' ? colors.palette.rgba_79_70_229_0_15 : colors.palette.hex_eef2ff,
+    borderColor: colors.mode === 'dark' ? colors.palette.rgba_79_70_229_0_15 : colors.palette.hex_c7dff6,
   },
   statLabel: {
-    color: '#64748B',
+    color: colors.muted,
     fontSize: font.sm,
     marginBottom: 4,
   },
   statValue: {
-    color: '#0F172A',
+    color: colors.text,
     fontSize: font.xxl,
     fontWeight: 'bold',
   },
   statValueTotal: {
-    color: '#4F46E5',
+    color: colors.palette.hex_4f46e5,
   },
   statValuePending: {
-    color: '#D97706',
+    color: colors.mode === 'dark' ? colors.palette.hex_fbbf24 : colors.palette.hex_d97706,
   },
   statValueReview: {
-    color: '#2563EB',
+    color: colors.mode === 'dark' ? colors.palette.hex_60a5fa : colors.palette.hex_2563eb,
   },
   statValueApproved: {
-    color: '#059669',
+    color: colors.mode === 'dark' ? colors.palette.hex_34d399 : colors.palette.hex_059669,
   },
   statValueRejected: {
-    color: '#DC2626',
+    color: colors.mode === 'dark' ? colors.palette.hex_f87171 : colors.palette.hex_dc2626,
   },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.inputBackground,
     borderRadius: 8,
     paddingHorizontal: 10,
     height: 42,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.inputBorder,
     marginBottom: 12,
   },
   searchInput: {
     flex: 1,
-    color: '#0F172A',
+    color: colors.text,
     fontSize: font.bodySmall,
     marginLeft: 8,
   },
@@ -627,35 +613,35 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 99,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginRight: 8,
   },
   filterChipActive: {
-    backgroundColor: '#4F46E5',
-    borderColor: '#4F46E5',
+    backgroundColor: colors.palette.hex_4f46e5,
+    borderColor: colors.palette.hex_4f46e5,
   },
   filterChipText: {
-    color: '#64748B',
+    color: colors.muted,
     fontSize: font.sm,
     fontWeight: '600',
   },
   filterChipTextActive: {
-    color: '#FFFFFF',
+    color: colors.palette.hex_ffffff,
   },
   resultsCount: {
-    color: '#64748B',
+    color: colors.muted,
     fontSize: font.sm,
     marginBottom: 12,
   },
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     padding: 16,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     elevation: 1,
   },
   cardHeader: {
@@ -667,7 +653,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 10,
-    backgroundColor: '#EEF2FF',
+    backgroundColor: colors.mode === 'dark' ? colors.palette.rgba_79_70_229_0_15 : colors.palette.hex_eef2ff,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
@@ -676,7 +662,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   companyName: {
-    color: '#0F172A',
+    color: colors.text,
     fontSize: font.base,
     fontWeight: 'bold',
   },
@@ -687,7 +673,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   companyType: {
-    color: '#94A3B8',
+    color: colors.subtle,
     fontSize: font.small,
     marginLeft: 8,
   },
@@ -720,7 +706,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   detailLabel: {
-    color: '#94A3B8',
+    color: colors.subtle,
     fontSize: font.caption,
     fontWeight: '600',
     textTransform: 'uppercase',
@@ -728,19 +714,19 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   detailValue: {
-    color: '#374151',
+    color: colors.text,
     fontSize: font.small,
     fontWeight: '600',
   },
   intro: {
-    color: '#64748B',
+    color: colors.muted,
     fontSize: font.small,
     lineHeight: 19,
     marginBottom: 10,
   },
   actions: {
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: colors.border,
     paddingTop: 12,
   },
   viewButton: {
@@ -749,13 +735,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 9,
     borderRadius: 8,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: colors.surfaceAlt,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginBottom: 8,
   },
   viewButtonText: {
-    color: '#4338CA',
+    color: colors.palette.hex_4f46e5,
     fontSize: font.small,
     fontWeight: '600',
     marginHorizontal: 5,
@@ -774,16 +760,16 @@ const styles = StyleSheet.create({
     marginHorizontal: 3,
   },
   reviewButton: {
-    backgroundColor: '#EFF6FF',
-    borderColor: '#BFDBFE',
+    backgroundColor: colors.mode === 'dark' ? colors.palette.rgba_59_130_246_0_15 : colors.palette.hex_eef2ff,
+    borderColor: colors.mode === 'dark' ? colors.palette.rgba_59_130_246_0_15 : colors.palette.hex_c7dff6,
   },
   deliverButton: {
-    backgroundColor: '#F5F3FF',
-    borderColor: '#E9D5FF',
+    backgroundColor: colors.mode === 'dark' ? colors.palette.rgba_139_92_246_0_15 : colors.palette.hex_f5f3ff,
+    borderColor: colors.mode === 'dark' ? colors.palette.rgba_139_92_246_0_15 : colors.palette.hex_ede9fe,
   },
   rejectButton: {
-    backgroundColor: '#FEF2F2',
-    borderColor: '#FECACA',
+    backgroundColor: colors.mode === 'dark' ? colors.palette.rgba_239_68_68_0_15 : colors.palette.hex_fef2f2,
+    borderColor: colors.mode === 'dark' ? colors.palette.rgba_239_68_68_0_15 : colors.palette.hex_fecaca,
   },
   actionText: {
     fontSize: font.caption,
@@ -791,13 +777,13 @@ const styles = StyleSheet.create({
     marginLeft: 4,
   },
   reviewActionText: {
-    color: '#1D4ED8',
+    color: colors.mode === 'dark' ? colors.palette.hex_60a5fa : colors.palette.hex_1d4ed8,
   },
   deliverActionText: {
-    color: '#7C3AED',
+    color: colors.mode === 'dark' ? colors.palette.hex_a78bfa : colors.palette.hex_7c3aed,
   },
   rejectActionText: {
-    color: '#991B1B',
+    color: colors.mode === 'dark' ? colors.palette.hex_f87171 : colors.palette.hex_991b1b,
   },
   completedBox: {
     flexDirection: 'row',
@@ -805,12 +791,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 10,
     borderRadius: 8,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: colors.mode === 'dark' ? colors.palette.rgba_16_185_129_0_15 : colors.palette.hex_ecfdf5,
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: colors.mode === 'dark' ? colors.palette.rgba_16_185_129_0_15 : colors.palette.hex_a7f3d0,
   },
   completedText: {
-    color: '#065F46',
+    color: colors.mode === 'dark' ? colors.palette.hex_34d399 : colors.palette.hex_065f46,
     fontSize: font.small,
     fontWeight: '700',
     marginLeft: 5,
@@ -822,37 +808,37 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   stateText: {
-    color: '#64748B',
+    color: colors.muted,
     fontSize: font.bodySmall,
     marginTop: 10,
     textAlign: 'center',
   },
   stateHint: {
-    color: '#94A3B8',
+    color: colors.subtle,
     fontSize: font.small,
     marginTop: 4,
     textAlign: 'center',
   },
   errorText: {
-    color: '#DC2626',
+    color: colors.danger,
     fontSize: font.bodySmall,
     textAlign: 'center',
   },
   retryButton: {
     marginTop: 12,
-    backgroundColor: '#4F46E5',
+    backgroundColor: colors.palette.hex_4f46e5,
     paddingHorizontal: 18,
     paddingVertical: 8,
     borderRadius: 8,
   },
   retryText: {
-    color: '#FFFFFF',
+    color: colors.palette.hex_ffffff,
     fontSize: font.sm,
     fontWeight: '600',
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.45)',
+    backgroundColor: colors.backdrop,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 20,
@@ -860,7 +846,7 @@ const styles = StyleSheet.create({
   modalCard: {
     width: '100%',
     maxWidth: 460,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 14,
     padding: 20,
     elevation: 8,
@@ -875,7 +861,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   modalTitle: {
-    color: '#0F172A',
+    color: colors.text,
     fontSize: font.lg,
     fontWeight: 'bold',
     marginBottom: 6,
@@ -885,7 +871,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modalStatusLabel: {
-    color: '#64748B',
+    color: colors.muted,
     fontSize: font.small,
     marginRight: 6,
   },
@@ -893,13 +879,13 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 7,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: colors.sheet,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 10,
   },
   modalLabel: {
-    color: '#374151',
+    color: colors.text,
     fontSize: font.small,
     fontWeight: '600',
     marginBottom: 6,
@@ -907,16 +893,16 @@ const styles = StyleSheet.create({
   modalInput: {
     minHeight: 90,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.inputBorder,
     borderRadius: 8,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: colors.inputBackground,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    color: '#0F172A',
+    color: colors.text,
     fontSize: font.small,
   },
   modalHint: {
-    color: '#94A3B8',
+    color: colors.subtle,
     fontSize: font.caption,
     marginTop: 4,
     marginBottom: 18,
@@ -931,12 +917,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
-    backgroundColor: '#F9FAFB',
+    borderColor: colors.border,
+    backgroundColor: colors.surfaceAlt,
     marginRight: 6,
   },
   modalCancelText: {
-    color: '#374151',
+    color: colors.text,
     fontSize: font.small,
     fontWeight: '600',
   },
@@ -947,11 +933,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 8,
-    backgroundColor: '#4F46E5',
+    backgroundColor: colors.palette.hex_4f46e5,
     marginLeft: 6,
   },
   modalSubmitText: {
-    color: '#FFFFFF',
+    color: colors.palette.hex_ffffff,
     fontSize: font.small,
     fontWeight: '700',
     marginLeft: 6,

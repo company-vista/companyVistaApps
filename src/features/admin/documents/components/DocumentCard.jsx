@@ -1,8 +1,9 @@
 import { font } from '../../../../theme/typography';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Alert, Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { API_BASE_URL } from '../../../../config/api';
+import { useThemeColors } from '../../../../theme/colors';
 
 const formatDate = (value) => {
   if (!value) return '';
@@ -20,6 +21,8 @@ const formatDate = (value) => {
 };
 
 const DocumentCard = ({ item, token, onDelete, deletingId }) => {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const title = item.originalFileName || item.fileName || item.title || 'Untitled Document';
   const companyName = item.company?.companyName || item.companyName || 'N/A';
   const uploadedBy = item.uploadedBy || item.uploadedByName || item.createdBy?.name || 'Admin';
@@ -95,13 +98,13 @@ const DocumentCard = ({ item, token, onDelete, deletingId }) => {
         </View>
         <View style={styles.actionsRow}>
           <TouchableOpacity style={styles.actionBtn} onPress={handleView}>
-            <Ionicons name="eye-outline" size={18} color="#2563EB" />
+            <Ionicons name="eye-outline" size={18} color={colors.palette.hex_2563eb} />
           </TouchableOpacity>
           <TouchableOpacity style={styles.actionBtn} onPress={handleDownload}>
-            <Ionicons name="download-outline" size={18} color="#16A34A" />
+            <Ionicons name="download-outline" size={18} color={colors.palette.hex_16a34a} />
           </TouchableOpacity>
           <TouchableOpacity style={styles.actionBtn} onPress={handleDeletePress} disabled={isDeleting}>
-            <Ionicons name="trash-outline" size={18} color="#DC2626" />
+            <Ionicons name="trash-outline" size={18} color={colors.danger} />
           </TouchableOpacity>
         </View>
       </View>
@@ -111,12 +114,12 @@ const DocumentCard = ({ item, token, onDelete, deletingId }) => {
 
 export default DocumentCard;
 
-const styles = StyleSheet.create({
+const makeStyles = colors => StyleSheet.create({
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     padding: 12,
     marginBottom: 10,
   },
@@ -130,11 +133,11 @@ const styles = StyleSheet.create({
   title: {
     fontSize: font.bodySmall,
     fontWeight: '600',
-    color: '#1E293B',
+    color: colors.text,
   },
   subText: {
     fontSize: font.sm,
-    color: '#64748B',
+    color: colors.muted,
     marginTop: 2,
     fontWeight: '400',
   },
@@ -145,7 +148,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: colors.sheet,
   },
   dateWrap: {
     flex: 1,
@@ -160,6 +163,6 @@ const styles = StyleSheet.create({
   },
   uploadedAtText: {
     fontSize: font.small,
-    color: '#94A3B8',
+    color: colors.subtle,
   },
 });

@@ -1,17 +1,26 @@
 import { font } from '../../../theme/typography';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useThemeColors } from '../../../theme/colors';
+import { useAppDispatch, useAppSelector } from '../../../store/hooks';
+import { fetchAdminUnreadMessageCount } from '../../../store/slices/adminMessagesSlice';
 
 const AdminBottomTab = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   const colors = useThemeColors();
+  const unreadMessageCount = useAppSelector(state => state.adminMessages.unreadCount);
+  const token = useAppSelector(state => state.auth.token);
+  const dispatch = useAppDispatch();
   const route = useRoute();
   const active = route.name;
+
+  useEffect(() => {
+    if (token) dispatch(fetchAdminUnreadMessageCount(token));
+  }, [token, active, dispatch]);
 
   const tabs = [
     { key: 'AdminHome', label: 'Home', icon: 'home-outline', activeIcon: 'home', route: 'AdminHome' },
@@ -51,11 +60,20 @@ const AdminBottomTab = () => {
               style={styles.navItem}
               activeOpacity={0.7}
               onPress={() => handlePress(tab)}>
-              <Ionicons
-                name={isActive ? tab.activeIcon : tab.icon}
-                size={font.display}
-                color={isActive ? colors.accent : colors.muted}
-              />
+              <View style={styles.iconWrap}>
+                <Ionicons
+                  name={isActive ? tab.activeIcon : tab.icon}
+                  size={font.display}
+                  color={isActive ? colors.accent : colors.muted}
+                />
+                {tab.route === 'AdminChatList' && unreadMessageCount > 0 ? (
+                  <View style={[styles.badge, { backgroundColor: colors.danger }]}>
+                    <Text style={[styles.badgeText, { color: colors.buttonText }]}>
+                      {unreadMessageCount > 9 ? '9+' : unreadMessageCount}
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
               <Text
                 style={[
                   styles.navText,
@@ -87,6 +105,24 @@ const styles = StyleSheet.create({
   },
   navItem: {
     alignItems: 'center',
+  },
+  iconWrap: {
+    position: 'relative',
+  },
+  badge: {
+    position: 'absolute',
+    top: -5,
+    right: -10,
+    minWidth: 16,
+    height: 16,
+    paddingHorizontal: 3,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeText: {
+    fontSize: font.tiny,
+    fontWeight: '800',
   },
   navText: {
     fontSize: font.xs,

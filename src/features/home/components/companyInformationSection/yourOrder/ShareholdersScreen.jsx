@@ -14,6 +14,7 @@ import BackButton from '../../../../../components/buttons/BackButton';
 import logoR from '../../../../../assets/images/logoR.png';
 import { useThemeColors, themePalette, makeThemeStyles } from '../../../../../theme/colors';
 import { s } from '../../../../../theme/responsive';
+import { ArrowRight } from 'lucide-react-native';
 
 const ShareholdersScreen2 = ({ onBackPress, onContinue }) => {
   const colors = useThemeColors(); const isLight = colors.mode === 'light';
@@ -129,8 +130,9 @@ const ShareholdersScreen2 = ({ onBackPress, onContinue }) => {
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + s(12), backgroundColor: colors.background, borderTopColor: colors.border }]}>
-        <TouchableOpacity style={styles.continueButton} onPress={onContinue}>
-          <Text style={styles.continueButtonText}>Continue to KYC →</Text>
+        <TouchableOpacity style={[styles.continueButton, { backgroundColor: colors.buttonBackground }]} onPress={onContinue}>
+          <Text style={[styles.continueButtonText, { color: colors.buttonText }]}>Continue to KYC</Text>
+          <ArrowRight color={colors.buttonText} size={18} style={{ marginLeft: s(8) }} />
         </TouchableOpacity>
       </View>
     </View>
@@ -150,7 +152,7 @@ const styles = makeThemeStyles(() => StyleSheet.create({
   inactiveProgress: { flex: 1, backgroundColor: themePalette.hex_1e293b },
   scrollContainer: { paddingHorizontal: s(16), paddingTop: s(20), paddingBottom: s(90) },
   titleContainer: { marginBottom: s(20) },
-  mainTitle: { fontSize: font.displayLarge, color: themePalette.hex_ffffff },
+  mainTitle: { fontSize: font.display, color: themePalette.hex_ffffff, fontWeight: '400' },
   italicTitle: { fontStyle: 'italic', color: themePalette.hex_eab308 },
   subTitle: { color: themePalette.hex_9ca3af, fontSize: font.bodySmall, marginTop: s(6) },
   banner: { flexDirection: 'row', alignItems: 'center', backgroundColor: themePalette.rgba_16_185_129_0_08, borderWidth: 1, borderColor: themePalette.rgba_16_185_129_0_3, borderRadius: 12, padding: s(12), marginBottom: s(16) },
@@ -180,6 +182,6 @@ const styles = makeThemeStyles(() => StyleSheet.create({
   addButton: { borderWidth: 1, borderColor: themePalette.hex_374151, borderStyle: 'dashed', borderRadius: 12, paddingVertical: s(14), alignItems: 'center', marginTop: s(4) },
   addButtonText: { color: themePalette.hex_eab308, fontWeight: 'bold', fontSize: font.base },
   footer: { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: themePalette.hex_070c16, paddingHorizontal: s(16), paddingVertical: s(12), borderTopWidth: 1, borderTopColor: themePalette.hex_1e293b },
-  continueButton: { backgroundColor: themePalette.hex_eab308, borderRadius: 25, height: 48, justifyContent: 'center', alignItems: 'center' },
-  continueButtonText: { color: themePalette.hex_000000, fontSize: font.md, fontWeight: 'bold' },
+  continueButton: { flexDirection: 'row', backgroundColor: themePalette.hex_eab308, borderRadius: 25, height: 48, justifyContent: 'center', alignItems: 'center' },
+  continueButtonText: { fontSize: font.md, fontWeight: '700' },
 }));

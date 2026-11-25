@@ -30,6 +30,7 @@ import {
   fetchCompanyComplianceHistory,
 } from '../api/companyApi';
 import { useAppSelector } from '../../../../store/hooks';
+import { useThemeColors, useResolvedThemeMode } from '../../../../theme/colors';
 import {
   TABS,
   formatDate,
@@ -50,7 +51,7 @@ import CompanyTimelineTab from '../components/CompanyTimelineTab';
 import CompanyRecordsHeader from '../components/CompanyRecordsHeader';
 import FormationDocumentPicker from '../components/formationDocuments/FormationDocumentPicker';
 import FormationDocumentModal from '../components/formationDocuments/FormationDocumentModal';
-import { styles } from '../components/companyDetailsStyles';
+import { makeStyles as makeCompanyDetailsStyles } from '../components/companyDetailsStyles';
 
 const CORE_COMPLIANCE_ICONS = {
   agentAddress: 'shield-checkmark-outline',
@@ -74,6 +75,9 @@ function formatActivityLogDate(value) {
 export function AdminCompanyHomeScreen() {
   const navigation = useNavigation();
   const route = useRoute();
+  const colors = useThemeColors();
+  const isDark = useResolvedThemeMode() === 'dark';
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const {
     company,
     compliance,
@@ -144,8 +148,8 @@ export function AdminCompanyHomeScreen() {
   return (
     <ScreenShell>
       <StatusBar
-        barStyle="dark-content"
-        backgroundColor="#FFFFFF"
+        barStyle={isDark ? 'light-content' : 'dark-content'}
+        backgroundColor={colors.surface}
         translucent
       />
       <TopNav navigation={navigation} title="Company" />
@@ -156,8 +160,8 @@ export function AdminCompanyHomeScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            colors={['#1E3A8A']}
-            tintColor="#1E3A8A"
+            colors={[colors.accent]}
+            tintColor={colors.accent}
           />
         }
       >
@@ -227,7 +231,11 @@ export function AdminCompanyHomeScreen() {
           onPress={() => openRecords('overview')}
         >
           <View style={styles.bannerIcon}>
-            <Ionicons name="folder-open-outline" size={20} color="#1E3A8A" />
+            <Ionicons
+              name="folder-open-outline"
+              size={20}
+              color={colors.accent}
+            />
           </View>
           <View style={styles.bannerTextWrap}>
             <Text style={styles.bannerTitle}>
@@ -239,7 +247,7 @@ export function AdminCompanyHomeScreen() {
               {documentCount === 1 ? '' : 's'}
             </Text>
           </View>
-          <Ionicons name="chevron-forward" size={18} color="#1E3A8A" />
+          <Ionicons name="chevron-forward" size={18} color={colors.accent} />
         </TouchableOpacity>
 
         <View style={[styles.sectionHeaderRow, styles.detailsHeaderRow]}>
@@ -273,6 +281,9 @@ export function AdminCompanyHomeScreen() {
 export function AdminCompanyRecordsScreen() {
   const navigation = useNavigation();
   const route = useRoute();
+  const colors = useThemeColors();
+  const isDark = useResolvedThemeMode() === 'dark';
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const token = useAppSelector(state => state.auth.token);
   const {
     company,
@@ -452,8 +463,8 @@ export function AdminCompanyRecordsScreen() {
   return (
     <ScreenShell>
       <StatusBar
-        barStyle="dark-content"
-        backgroundColor="#FFFFFF"
+        barStyle={isDark ? 'light-content' : 'dark-content'}
+        backgroundColor={colors.surface}
         translucent
       />
       <TopNav navigation={navigation} title="Company Details" />
@@ -464,8 +475,8 @@ export function AdminCompanyRecordsScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={handleRefresh}
-            colors={['#1E3A8A']}
-            tintColor="#1E3A8A"
+            colors={[colors.accent]}
+            tintColor={colors.accent}
           />
         }
       >
@@ -522,22 +533,18 @@ export function AdminCompanyRecordsScreen() {
         ) : null}
         {activeTab === 'upload' ? (
           <View style={styles.emptyBox}>
-            <Ionicons name="cloud-upload-outline" size={32} color="#94A3B8" />
+            <Ionicons
+              name="cloud-upload-outline"
+              size={32}
+              color={colors.subtle}
+            />
             <Text style={styles.emptyText}>Upload documents</Text>
             <TouchableOpacity
-              style={{
-                marginTop: 12,
-                backgroundColor: '#1E3A8A',
-                paddingHorizontal: 16,
-                paddingVertical: 8,
-                borderRadius: 8,
-              }}
+              style={styles.inlineUploadButton}
               activeOpacity={0.8}
               onPress={handleUpload}
             >
-              <Text
-                style={{ color: '#FFFFFF', fontSize: font.sm, fontWeight: '600' }}
-              >
+              <Text style={styles.inlineUploadButtonText}>
                 Go to Upload
               </Text>
             </TouchableOpacity>
@@ -573,7 +580,7 @@ export function AdminCompanyRecordsScreen() {
                   if (manualLogError) setManualLogError('');
                 }}
                 placeholder="What was discussed / what happened..."
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor={colors.inputPlaceholder}
                 multiline
                 textAlignVertical="top"
                 style={styles.manualLogInput}
@@ -592,7 +599,7 @@ export function AdminCompanyRecordsScreen() {
                 onPress={handleAddActivityLog}
               >
                 {savingManualLog ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
+                  <ActivityIndicator size="small" color={colors.buttonText} />
                 ) : (
                   <Text style={styles.manualLogSubmitText}>Add to log</Text>
                 )}
@@ -600,7 +607,7 @@ export function AdminCompanyRecordsScreen() {
             </View>
             {activityLoading ? (
               <View style={styles.emptyBox}>
-                <ActivityIndicator size="small" color="#1E3A8A" />
+                <ActivityIndicator size="small" color={colors.accent} />
                 <Text style={styles.emptyText}>Loading activity logs...</Text>
               </View>
             ) : activityError ? (
@@ -608,7 +615,7 @@ export function AdminCompanyRecordsScreen() {
                 <Ionicons
                   name="alert-circle-outline"
                   size={32}
-                  color="#DC2626"
+                  color={colors.danger}
                 />
                 <Text style={styles.activityErrorText}>{activityError}</Text>
                 <TouchableOpacity
@@ -621,7 +628,7 @@ export function AdminCompanyRecordsScreen() {
               </View>
             ) : activityLogs.length === 0 ? (
               <View style={styles.emptyBox}>
-                <Ionicons name="list-outline" size={32} color="#94A3B8" />
+                <Ionicons name="list-outline" size={32} color={colors.subtle} />
                 <Text style={styles.emptyText}>Nothing logged yet.</Text>
               </View>
             ) : (
@@ -645,7 +652,7 @@ export function AdminCompanyRecordsScreen() {
                       <Ionicons
                         name={isManual ? 'call-outline' : 'time-outline'}
                         size={17}
-                        color={isManual ? '#7C3AED' : '#1E3A8A'}
+                        color={isManual ? colors.palette.hex_7c3aed : colors.accent}
                       />
                     </View>
                     <View style={styles.activityContent}>
@@ -679,3 +686,19 @@ export function AdminCompanyRecordsScreen() {
     </ScreenShell>
   );
 }
+
+const makeStyles = colors => ({
+  ...makeCompanyDetailsStyles(colors),
+  inlineUploadButton: {
+    marginTop: 12,
+    backgroundColor: colors.buttonBackground,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 8,
+  },
+  inlineUploadButtonText: {
+    color: colors.buttonText,
+    fontSize: font.sm,
+    fontWeight: '600',
+  },
+});

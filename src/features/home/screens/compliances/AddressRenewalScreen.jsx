@@ -1,5 +1,5 @@
 import { font } from '../../../../theme/typography';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Alert, Linking, ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View, } from 'react-native';
 import { useRoute } from '@react-navigation/native';
 import axios from 'axios';
@@ -80,6 +80,8 @@ const buildAddressServices = (apiData, action) => {
 const AddressRenewalScreen = () => {
     const route = useRoute();
     const selectedAction = route.params?.selectedAction;
+    const selectedActionRef = useRef(selectedAction);
+    selectedActionRef.current = selectedAction;
     const colors = useThemeColors();
     const authUser = useAppSelector(state => state.auth.user);
     const token = useAppSelector(state => state.auth.token);
@@ -87,9 +89,10 @@ const AddressRenewalScreen = () => {
     const [services, setServices] = useState(() => buildAddressServices(null, selectedAction));
     const [loading, setLoading] = useState(false);
     useEffect(() => {
+        const action = selectedActionRef.current;
         const fetchRenewalData = async () => {
             if (!token || !resolvedCompanyId) {
-                setServices(buildAddressServices(null, selectedAction));
+                setServices(buildAddressServices(null, action));
                 return;
             }
             setLoading(true);
@@ -105,11 +108,11 @@ const AddressRenewalScreen = () => {
                     },
                     timeout: API_REQUEST_TIMEOUT_MS,
                 });
-                setServices(buildAddressServices(response?.data, selectedAction));
+                setServices(buildAddressServices(response?.data, action));
             }
             catch (error) {
                 Toast.show({ text1: 'Failed to fetch renewal data' });
-                setServices(buildAddressServices(null, selectedAction));
+                setServices(buildAddressServices(null, action));
             }
             finally {
                 setLoading(false);

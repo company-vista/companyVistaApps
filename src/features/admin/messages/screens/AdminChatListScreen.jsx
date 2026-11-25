@@ -1,9 +1,11 @@
 import { font } from '../../../../theme/typography';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Modal, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import { useAppSelector } from '../../../../store/hooks';
+import { useAppDispatch, useAppSelector } from '../../../../store/hooks';
+import { setAdminUnreadMessageCount } from '../../../../store/slices/adminMessagesSlice';
+import { useThemeColors, useResolvedThemeMode } from '../../../../theme/colors';
 import { fetchAdminConversations, getAdminMessagesError } from '../api/messagesApi';
 
 const formatTime = date => {
@@ -34,7 +36,11 @@ const getLastMessageText = lastMessage => {
 
 const AdminChatListScreen = () => {
   const navigation = useNavigation();
+  const colors = useThemeColors();
+  const isDark = useResolvedThemeMode() === 'dark';
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const token = useAppSelector(state => state.auth.token);
+  const dispatch = useAppDispatch();
   const [conversations, setConversations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -46,13 +52,20 @@ const AdminChatListScreen = () => {
     setLoading(true);
     setError('');
     try {
-      setConversations(await fetchAdminConversations(token));
+      const data = await fetchAdminConversations(token);
+      setConversations(data);
+      dispatch(
+        setAdminUnreadMessageCount(
+          (data || []).reduce((total, conversation) => total + (Number(conversation.unreadCount) || 0), 0),
+        ),
+      );
     } catch (loadError) {
       setError(getAdminMessagesError(loadError));
+      dispatch(setAdminUnreadMessageCount(0));
     } finally {
       setLoading(false);
     }
-  }, [token]);
+  }, [token, dispatch]);
 
   useFocusEffect(
     useCallback(() => {
@@ -98,7 +111,7 @@ const AdminChatListScreen = () => {
               {getLastMessageText(item.lastMessage)}
             </Text>
             {item.unreadCount > 0 ? (
-              <View style={styles.unreadBadge}>
+              <View style={[styles.unreadBadge, { backgroundColor: isDark ? colors.primary : colors.palette.hex_1e3a8a }]}>
                 <Text style={styles.unreadText}>{item.unreadCount}</Text>
               </View>
             ) : null}
@@ -141,17 +154,17 @@ const AdminChatListScreen = () => {
             setPhoneError('');
             setAddNumberVisible(true);
           }}>
-          <Ionicons name="add" size={24} color="#FFFFFF" />
+          <Ionicons name="add" size={24} color={colors.buttonText} />
         </TouchableOpacity>
       </View>
-      <View style={styles.searchBox}>
-        <Ionicons name="search-outline" size={18} color="#94A3B8" />
+      <View style={[styles.searchBox, { backgroundColor: colors.inputBackground, borderColor: colors.inputBorder }]}>
+        <Ionicons name="search-outline" size={18} color={colors.subtle} />
         <TextInput
-          style={styles.searchInput}
+          style={[styles.searchInput, { backgroundColor: colors.inputBackground, color: colors.inputText }]}
           value={searchQuery}
           onChangeText={setSearchQuery}
           placeholder="Search name, phone, message..."
-          placeholderTextColor="#94A3B8"
+          placeholderTextColor={colors.inputPlaceholder}
           returnKeyType="search"
           accessibilityLabel="Search conversations"
         />
@@ -160,13 +173,13 @@ const AdminChatListScreen = () => {
             accessibilityRole="button"
             accessibilityLabel="Clear conversation search"
             onPress={() => setSearchQuery('')}>
-            <Ionicons name="close-circle" size={18} color="#94A3B8" />
+            <Ionicons name="close-circle" size={18} color={colors.subtle} />
           </TouchableOpacity>
         ) : null}
       </View>
       {loading ? (
         <View style={styles.state}>
-          <ActivityIndicator color="#1E3A8A" />
+          <ActivityIndicator color={colors.accent} />
           <Text style={styles.stateText}>Loading conversations...</Text>
         </View>
       ) : error ? (
@@ -194,14 +207,14 @@ const AdminChatListScreen = () => {
         transparent
         animationType="fade"
         onRequestClose={() => setAddNumberVisible(false)}>
-        <View style={styles.modalBackdrop}>
-          <View style={styles.modalCard}>
+        <View style={[styles.modalBackdrop, { backgroundColor: colors.backdrop }]}>
+          <View style={[styles.modalCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <Text style={styles.modalTitle}>New conversation</Text>
             <Text style={styles.modalDescription}>Enter the phone number, including country code.</Text>
             <TextInput
-              style={styles.phoneInput}
+              style={[styles.phoneInput, { backgroundColor: colors.inputBackground, borderColor: colors.inputBorder, color: colors.inputText }]}
               placeholder="e.g. +91 98765 43210"
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={colors.inputPlaceholder}
               value={phoneNumber}
               onChangeText={value => {
                 setPhoneNumber(value);
@@ -216,7 +229,7 @@ const AdminChatListScreen = () => {
             {phoneError ? <Text style={styles.phoneError}>{phoneError}</Text> : null}
             <View style={styles.modalActions}>
               <TouchableOpacity
-                style={styles.cancelButton}
+                style={[styles.cancelButton, { backgroundColor: colors.sheet }]}
                 onPress={() => {
                   setAddNumberVisible(false);
                   setPhoneNumber('');
@@ -224,7 +237,7 @@ const AdminChatListScreen = () => {
                 }}>
                 <Text style={styles.cancelButtonText}>Cancel</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={styles.startButton} onPress={openNewConversation}>
+              <TouchableOpacity style={[styles.startButton, { backgroundColor: colors.buttonBackground }]} onPress={openNewConversation}>
                 <Text style={styles.startButtonText}>Continue</Text>
               </TouchableOpacity>
             </View>
@@ -237,10 +250,10 @@ const AdminChatListScreen = () => {
 
 export default AdminChatListScreen;
 
-const styles = StyleSheet.create({
+const makeStyles = colors => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.background,
   },
   header: {
     flexDirection: 'row',
@@ -253,7 +266,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: font.xxl,
     fontWeight: '700',
-    color: '#1E293B',
+    color: colors.text,
   },
   searchBox: {
     minHeight: 52,
@@ -263,13 +276,14 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     paddingHorizontal: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.inputBorder,
     borderRadius: 22,
-    backgroundColor: '#F0F2F5',
+    backgroundColor: colors.inputBackground,
   },
   searchInput: {
     flex: 1,
-    color: '#1E293B',
+    backgroundColor: colors.inputBackground,
+    color: colors.inputText,
     fontSize: font.bodySmall,
     paddingVertical: 8,
     marginLeft: 8,
@@ -278,7 +292,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#1E3A8A',
+    backgroundColor: colors.buttonBackground,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -289,10 +303,9 @@ const styles = StyleSheet.create({
   item: {
     flexDirection: 'row',
     alignItems: 'center',
-    // backgroundColor: '#FFFFFF',
     borderRadius: 10,
     borderWidth: 0,
-    // borderColor: '#E2E8F0',
+    borderColor: colors.border,
     padding: 12,
     marginBottom: 10,
   },
@@ -300,7 +313,7 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: '#F0F2F5',
+    backgroundColor: colors.surfaceAlt,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
@@ -308,7 +321,7 @@ const styles = StyleSheet.create({
   avatarText: {
     fontSize: font.lg,
     fontWeight: '500',
-    color: '#1E3A8A',
+    color: colors.accent,
   },
   info: {
     flex: 1,
@@ -325,18 +338,18 @@ const styles = StyleSheet.create({
   name: {
     fontSize: font.base,
     fontWeight: '700',
-    color: '#1E293B',
+    color: colors.text,
     flex: 1,
     marginRight: 8,
   },
   time: {
     fontSize: font.small,
-    color: '#94A3B8',
+    color: colors.subtle,
   },
   lastMsg: {
     flex: 1,
     fontSize: font.sm,
-    color: '#64748B',
+    color: colors.muted,
     marginTop: 2,
   },
   unreadBadge: {
@@ -344,7 +357,7 @@ const styles = StyleSheet.create({
     height: 20,
     borderRadius: 10,
     paddingHorizontal: 6,
-    backgroundColor: '#1E3A8A',
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 8,
@@ -352,7 +365,7 @@ const styles = StyleSheet.create({
   unreadText: {
     fontSize: font.xs,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: colors.buttonText,
   },
   state: {
     flex: 1,
@@ -363,16 +376,16 @@ const styles = StyleSheet.create({
   stateText: {
     marginTop: 10,
     fontSize: font.bodySmall,
-    color: '#64748B',
+    color: colors.muted,
   },
   errorText: {
     fontSize: font.bodySmall,
-    color: '#B91C1C',
+    color: colors.danger,
     textAlign: 'center',
   },
   retryText: {
     marginTop: 12,
-    color: '#1E3A8A',
+    color: colors.accent,
     fontSize: font.bodySmall,
     fontWeight: '600',
   },
@@ -381,13 +394,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   emptyText: {
-    color: '#64748B',
+    color: colors.muted,
     textAlign: 'center',
     fontSize: font.bodySmall,
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.45)',
+    backgroundColor: colors.backdrop,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
@@ -395,33 +408,35 @@ const styles = StyleSheet.create({
   modalCard: {
     width: '100%',
     maxWidth: 420,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
     borderRadius: 14,
     padding: 20,
   },
   modalTitle: {
     fontSize: font.xl,
     fontWeight: '700',
-    color: '#1E293B',
+    color: colors.text,
   },
   modalDescription: {
     marginTop: 6,
     marginBottom: 16,
     fontSize: font.bodySmall,
-    color: '#64748B',
+    color: colors.muted,
   },
   phoneInput: {
     height: 44,
+    backgroundColor: colors.inputBackground,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.inputBorder,
     borderRadius: 8,
     paddingHorizontal: 12,
     fontSize: font.base,
-    color: '#1E293B',
+    color: colors.inputText,
   },
   phoneError: {
     marginTop: 7,
-    color: '#B91C1C',
+    color: colors.danger,
     fontSize: font.sm,
   },
   modalActions: {
@@ -434,10 +449,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 8,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.sheet,
   },
   cancelButtonText: {
-    color: '#334155',
+    color: colors.text,
     fontSize: font.bodySmall,
     fontWeight: '600',
   },
@@ -445,10 +460,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 8,
-    backgroundColor: '#1E3A8A',
+    backgroundColor: colors.buttonBackground,
   },
   startButtonText: {
-    color: '#FFFFFF',
+    color: colors.buttonText,
     fontSize: font.bodySmall,
     fontWeight: '600',
   },

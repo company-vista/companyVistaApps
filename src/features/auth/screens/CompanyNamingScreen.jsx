@@ -71,7 +71,7 @@ const CompanyNamingScreen = ({ navigation, route }) => {
       Animated.timing(fadeAnim, { toValue: 1, duration: 600, useNativeDriver: true }),
       Animated.timing(slideAnim, { toValue: 0, duration: 600, useNativeDriver: true }),
     ]).start();
-  }, []);
+  }, [fadeAnim, slideAnim]);
 
   // 5 sec delay after user types company name before showing tick + availability text
   useEffect(() => {

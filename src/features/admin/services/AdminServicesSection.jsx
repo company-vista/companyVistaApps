@@ -27,7 +27,7 @@ const AdminServicesSection = () => {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { borderColor: `${colors.border}80` }]}>
       <View style={styles.header}>
         <Text style={[styles.headerTitle, { color: colors.text }]}>
           Services & Requests
@@ -67,6 +67,10 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: 'transparent',
     marginTop: 16,
+    marginBottom: 16,
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 12,
   },
   header: {
     paddingBottom: 0,

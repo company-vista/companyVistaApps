@@ -1,5 +1,5 @@
 import { font } from '../../../../../theme/typography';
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useState, useEffect } from 'react';
 import {
   StyleSheet,
   Text,
@@ -39,17 +39,7 @@ const PaymentMethodScreen = ({ onBackPress, onSelectPayment, invoice, amount = 3
     { id: 'paytm', name: 'Paytm', icon: 'credit-card', color: themePalette.hex_00baf2 },
   ];
 
-  // Jab tak payment success nhi hota, home/back na khule - hardware back block
-  useEffect(() => {
-    if (!isPaymentPending) return;
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      Toast.show({ type: 'info', text1: 'Payment in progress', text2: 'Please complete payment before going back' });
-      return true; // block
-    });
-    return () => sub.remove();
-  }, [isPaymentPending]);
-
-  const handleBackPress = () => {
+  const handleBackPress = useCallback(() => {
     if (isPaymentPending) {
       Toast.show({ type: 'info', text1: 'Payment in progress', text2: 'Please complete or wait for payment verification' });
       Alert.alert(
@@ -68,7 +58,15 @@ const PaymentMethodScreen = ({ onBackPress, onSelectPayment, invoice, amount = 3
       return;
     }
     onBackPress?.();
-  };
+  }, [isPaymentPending, onBackPress]);
+
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      handleBackPress();
+      return true;
+    });
+    return () => sub.remove();
+  }, [handleBackPress]);
 
   const paymentInvoice = invoice ?? {
     id: 'Q-2026-0412',
@@ -109,7 +107,7 @@ const PaymentMethodScreen = ({ onBackPress, onSelectPayment, invoice, amount = 3
     if (!selected) {
       return (
         <View style={[styles.payButton, styles.payButtonDisabled]}>
-          <Text style={styles.payButtonText}>Select a payment method</Text>
+          <Text style={[styles.payButtonText, { color: colors.muted }]}>Select a payment method</Text>
         </View>
       );
     }
@@ -279,7 +277,7 @@ const styles = makeThemeStyles(() => StyleSheet.create({
   logoImage: { width: 130, height: 32 },
   scrollContainer: { paddingHorizontal: s(16), paddingTop: s(8), paddingBottom: s(110) },
   titleContainer: { marginVertical: s(16) },
-  mainTitle: { fontSize: font.displayLarge, color: themePalette.hex_ffffff, fontWeight: '400' },
+  mainTitle: { fontSize: font.display, color: themePalette.hex_ffffff, fontWeight: '400' },
   italicTitle: { fontStyle: 'italic', color: themePalette.hex_eab308, fontWeight: 'normal' },
   subTitle: { color: themePalette.hex_9ca3af, fontSize: font.bodySmall, marginTop: s(4) },
   methodsContainer: { gap: 12, marginTop: s(8) },
@@ -303,7 +301,7 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     marginRight: s(12),
   },
   methodInfo: { flex: 1 },
-  methodName: { color: themePalette.hex_ffffff, fontSize: font.md, fontWeight: '700' },
+  methodName: { color: themePalette.hex_ffffff, fontSize: font.md, fontWeight: '600' },
   methodDesc: { color: themePalette.hex_6b7280, fontSize: font.sm, marginTop: s(2) },
   radio: {
     width: 20,

@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import { useThemeColors } from '../../../../theme/colors';
 import StatusPill from './StatusPill';
-import { styles } from './companyDetailsStyles';
+import { makeStyles } from './companyDetailsStyles';
 import {
   getAddonSubtitle,
   getFilingMeta,
@@ -10,6 +11,8 @@ import {
 } from '../utils/companyDetails';
 
 export const ComplianceCard = ({ title, icon, item, wide, onPress }) => {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const meta = getFilingMeta(item);
   return (
     <TouchableOpacity
@@ -18,7 +21,7 @@ export const ComplianceCard = ({ title, icon, item, wide, onPress }) => {
       onPress={onPress}>
       <View style={styles.complianceTopRow}>
         <View style={styles.iconCircle}>
-          <Ionicons name={icon} size={17} color="#1E3A8A" />
+          <Ionicons name={icon} size={17} color={colors.accent} />
         </View>
         <StatusPill label={meta.label} tone={meta.tone} />
       </View>
@@ -29,19 +32,21 @@ export const ComplianceCard = ({ title, icon, item, wide, onPress }) => {
         <Text style={styles.complianceSubtitle} numberOfLines={1}>
           {getFilingSubtitle(item)}
         </Text>
-        <Ionicons name="chevron-forward" size={14} color="#94A3B8" />
+        <Ionicons name="chevron-forward" size={14} color={colors.subtle} />
       </View>
     </TouchableOpacity>
   );
 };
 
 export const AddonCard = ({ title, icon, item }) => {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const meta = getFilingMeta(item);
   return (
     <View style={styles.addonCard}>
       <View style={styles.addonHeader}>
         <View style={[styles.iconCircle, styles.addonIconCircle]}>
-          <Ionicons name={icon} size={17} color="#6D28D9" />
+          <Ionicons name={icon} size={17} color={colors.palette.hex_a78bfa} />
         </View>
         <StatusPill label={meta.label} tone={meta.tone} />
       </View>

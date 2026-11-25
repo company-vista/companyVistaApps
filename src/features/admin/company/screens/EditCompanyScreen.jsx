@@ -14,6 +14,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppSelector } from '../../../../store/hooks';
+import { useThemeColors, useResolvedThemeMode } from '../../../../theme/colors';
 import {
   fetchCompanyById,
   invalidateCompaniesCache,
@@ -27,10 +28,7 @@ import {
   buildUpdatePayload,
   createEmptyShareholder,
 } from '../utils/editCompanyForm';
-import {
-  editColors,
-  screenStyles,
-} from '../components/editCompany/editCompanyStyles';
+import { makeEditCompanyStyles } from '../components/editCompany/editCompanyStyles';
 import StepIndicator from '../components/editCompany/StepIndicator';
 import CompanyDetailsStep from '../components/editCompany/CompanyDetailsStep';
 import BusinessInfoStep from '../components/editCompany/BusinessInfoStep';
@@ -42,6 +40,12 @@ const EditCompanyScreen = () => {
   const navigation = useNavigation();
   const route = useRoute();
   const insets = useSafeAreaInsets();
+  const colors = useThemeColors();
+  const isDark = useResolvedThemeMode() === 'dark';
+  const { editColors, screenStyles } = useMemo(
+    () => makeEditCompanyStyles(colors),
+    [colors],
+  );
   const token = useAppSelector(state => state.auth.token);
 
   const initialCompany = route?.params?.company || null;
@@ -197,8 +201,8 @@ const EditCompanyScreen = () => {
     return (
       <ScreenShell>
         <StatusBar
-          barStyle="dark-content"
-          backgroundColor="#FFFFFF"
+          barStyle={isDark ? 'light-content' : 'dark-content'}
+          backgroundColor={colors.surface}
           translucent
         />
         <TopNav navigation={navigation} title="Edit Company" />
@@ -214,8 +218,8 @@ const EditCompanyScreen = () => {
     return (
       <ScreenShell>
         <StatusBar
-          barStyle="dark-content"
-          backgroundColor="#FFFFFF"
+          barStyle={isDark ? 'light-content' : 'dark-content'}
+          backgroundColor={colors.surface}
           translucent
         />
         <TopNav navigation={navigation} title="Edit Company" />
@@ -246,8 +250,8 @@ const EditCompanyScreen = () => {
   return (
     <ScreenShell>
       <StatusBar
-        barStyle="dark-content"
-        backgroundColor="#FFFFFF"
+        barStyle={isDark ? 'light-content' : 'dark-content'}
+        backgroundColor={colors.surface}
         translucent
       />
       <TopNav navigation={navigation} title="Edit Company" />
@@ -324,7 +328,7 @@ const EditCompanyScreen = () => {
               activeOpacity={0.85}
               accessibilityRole="button">
               {saving ? (
-                <ActivityIndicator size="small" color="#ffffff" />
+                <ActivityIndicator size="small" color={colors.buttonText} />
               ) : (
                 <>
                   <Text style={screenStyles.primaryButtonText}>
@@ -333,7 +337,7 @@ const EditCompanyScreen = () => {
                   <Ionicons
                     name={isLastStep ? 'checkmark-circle-outline' : 'arrow-forward'}
                     size={18}
-                    color="#ffffff"
+                    color={colors.buttonText}
                   />
                 </>
               )}

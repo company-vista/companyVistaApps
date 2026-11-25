@@ -565,34 +565,34 @@ export const appThemes = {
     light: {
         mode: 'light',
         // Backgrounds
-        background: '#F8F9FA',
+        background: '#F8FAFC',
         backgroundGradient: ['#CCFBF1', '#F1F5F9'],
         authBackground: '#0F172A',
 
         // Surfaces & Cards
         surface: '#FFFFFF',
         surfaceAlt: '#ECFEFF',
-        cardHighlight: '#FFFFFF',
+        cardHighlight: '#EFF6FF',
         cardElevated: '#FFFFFF', // Translucency remove karke solid rakha hai cleaner look ke liye
         sheet: '#F1F5F9',
 
         // Text Hierarchy
-        text: '#0F172A',          // Primary Text
+        text: '#1E293B',          // Primary Text
         textOnDark: '#F8FAFC',    // Text on Dark Backgrounds
         muted: '#475569',         // Secondary Text (slate-600)
         subtle: '#94A3B8',        // Tertiary / Captions / Disabled Text (slate-400)
 
         // Borders & Inputs
         border: '#E2E8F0',
-        inputBorder: '#CBD5E1',
+        inputBorder: '#E2E8F0',
         inputBackground: '#FFFFFF',
         inputText: '#0F172A',
         inputPlaceholder: '#94A3B8',
 
         // Brand & Primary Actions (Teal Theme)
-        primary: '#14B8A6',       // Main Brand / Action Color (teal-500)
+        primary: '#0F6B5E',       // Main Brand / Action Color (teal-500)
         primaryText: '#042F2E',   // Text on soft primary surfaces
-        accent: '#0F766E',        // Solid Deep Accent (teal-700)
+        accent: '#2563EB',        // Solid Deep Accent (teal-700)
         accentSoft: '#CCFBF1',    // Light Teal Background (teal-100)
 
         // Buttons (Aligned with Teal Primary Palette)

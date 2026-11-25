@@ -1,8 +1,9 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { Alert, Linking, Text, TouchableOpacity, View } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useAppSelector } from '../../../../store/hooks';
-import { styles } from './companyDetailsStyles';
+import { useThemeColors } from '../../../../theme/colors';
+import { makeStyles } from './companyDetailsStyles';
 import { formatDate, getDocumentGroups } from '../utils/companyDetails';
 import { API_BASE_URL } from '../../../../config/api';
 
@@ -63,6 +64,8 @@ const getDocumentTypeLabel = document => {
 
 const CompanyDocumentsTab = ({ company, documents }) => {
   const token = useAppSelector(state => state.auth.token);
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const groups =
     Array.isArray(documents) && documents.length
       ? buildDocumentGroups(documents)
@@ -136,7 +139,7 @@ const CompanyDocumentsTab = ({ company, documents }) => {
   if (!total) {
     return (
       <View style={styles.emptyBox}>
-        <Ionicons name="document-outline" size={32} color="#94A3B8" />
+        <Ionicons name="document-outline" size={32} color={colors.subtle} />
         <Text style={styles.emptyText}>No documents uploaded yet</Text>
       </View>
     );
@@ -164,7 +167,7 @@ const CompanyDocumentsTab = ({ company, documents }) => {
                   <Ionicons
                     name="document-text-outline"
                     size={17}
-                    color="#4F46E5"
+                    color={colors.accent}
                   />
                 </View>
                 <View style={styles.docTextWrap}>
@@ -189,7 +192,7 @@ const CompanyDocumentsTab = ({ company, documents }) => {
                     onPress={() => handleOpenDocument(document)}
                     accessibilityRole="button"
                   >
-                    <Ionicons name="eye-outline" size={18} color="#4F46E5" />
+                    <Ionicons name="eye-outline" size={18} color={colors.accent} />
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={styles.docAction}
@@ -200,7 +203,7 @@ const CompanyDocumentsTab = ({ company, documents }) => {
                     <Ionicons
                       name="download-outline"
                       size={18}
-                      color="#22C55E"
+                      color={colors.palette.hex_22c55e}
                     />
                   </TouchableOpacity>
                 </View>

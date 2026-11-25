@@ -1,5 +1,5 @@
 import { Picker } from '@react-native-picker/picker';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -18,6 +18,7 @@ import { launchImageLibrary } from 'react-native-image-picker';
 import RNBlobUtil from 'react-native-blob-util';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { font } from '../../../theme/typography';
+import { useThemeColors } from '../../../theme/colors';
 import { useAppSelector } from '../../../store/hooks';
 import {
   createAdminBlogPost,
@@ -73,43 +74,49 @@ const getBodyText = blocks =>
     .filter(Boolean)
     .join('\n\n');
 
-const ImageField = ({ label, hint, value, onChange, onUpload, uploading }) => (
-  <View style={styles.imageField}>
-    <Text style={styles.label}>{label}</Text>
-    <View style={styles.imageFieldRow}>
-      <TextInput
-        value={value}
-        onChangeText={onChange}
-        autoCapitalize="none"
-        placeholder="https://... or upload"
-        placeholderTextColor="#94A3B8"
-        style={[styles.input, styles.imageUrlInput]}
-      />
-      <TouchableOpacity
-        accessibilityRole="button"
-        disabled={Boolean(uploading)}
-        onPress={onUpload}
-        style={styles.uploadButton}>
-        {uploading ? (
-          <ActivityIndicator size="small" color="#4F46E5" />
-        ) : (
-          <Text style={styles.uploadButtonText}>Upload</Text>
-        )}
-      </TouchableOpacity>
-    </View>
-    {value ? (
-      <Image source={{ uri: value }} style={styles.imagePreview} />
-    ) : (
-      <View style={styles.imagePlaceholder}>
-        <Text style={styles.imagePlaceholderText}>No image yet</Text>
+const ImageField = ({ label, hint, value, onChange, onUpload, uploading }) => {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
+  return (
+    <View style={styles.imageField}>
+      <Text style={styles.label}>{label}</Text>
+      <View style={styles.imageFieldRow}>
+        <TextInput
+          value={value}
+          onChangeText={onChange}
+          autoCapitalize="none"
+          placeholder="https://... or upload"
+          placeholderTextColor={colors.inputPlaceholder}
+          style={[styles.input, styles.imageUrlInput]}
+        />
+        <TouchableOpacity
+          accessibilityRole="button"
+          disabled={Boolean(uploading)}
+          onPress={onUpload}
+          style={styles.uploadButton}>
+          {uploading ? (
+            <ActivityIndicator size="small" color={colors.accent} />
+          ) : (
+            <Text style={styles.uploadButtonText}>Upload</Text>
+          )}
+        </TouchableOpacity>
       </View>
-    )}
-    <Text style={styles.fieldHint}>{hint}</Text>
-  </View>
-);
+      {value ? (
+        <Image source={{ uri: value }} style={styles.imagePreview} />
+      ) : (
+        <View style={styles.imagePlaceholder}>
+          <Text style={styles.imagePlaceholderText}>No image yet</Text>
+        </View>
+      )}
+      <Text style={styles.fieldHint}>{hint}</Text>
+    </View>
+  );
+};
 
 const AdminCreateBlogForm = ({ onCancel, onCreated, post = null }) => {
   const insets = useSafeAreaInsets();
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const token = useAppSelector(state => state.auth.token);
   const [saving, setSaving] = useState(false);
   const [title, setTitle] = useState('');
@@ -333,7 +340,7 @@ const AdminCreateBlogForm = ({ onCancel, onCreated, post = null }) => {
             onPress={handleImportHtml}
             style={styles.importButton}>
             {importing ? (
-              <ActivityIndicator size="small" color="#0F766E" />
+              <ActivityIndicator size="small" color={colors.accent} />
             ) : (
               <Text style={styles.importButtonText}>Choose HTML file</Text>
             )}
@@ -353,7 +360,7 @@ const AdminCreateBlogForm = ({ onCancel, onCreated, post = null }) => {
               if (!slugEdited) setSlug(slugify(value));
             }}
             placeholder="Blog post title"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={colors.inputPlaceholder}
             style={styles.input}
           />
           <Text style={styles.label}>Slug</Text>
@@ -365,7 +372,7 @@ const AdminCreateBlogForm = ({ onCancel, onCreated, post = null }) => {
             }}
             autoCapitalize="none"
             placeholder="blog-post-url"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={colors.inputPlaceholder}
             style={styles.input}
           />
           <Text style={styles.fieldHint}>
@@ -376,7 +383,7 @@ const AdminCreateBlogForm = ({ onCancel, onCreated, post = null }) => {
             value={metaDescription}
             onChangeText={setMetaDescription}
             placeholder="Short description for search engines"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={colors.inputPlaceholder}
             multiline
             style={[styles.input, styles.multilineSmall]}
           />
@@ -385,7 +392,7 @@ const AdminCreateBlogForm = ({ onCancel, onCreated, post = null }) => {
             value={keywords}
             onChangeText={setKeywords}
             placeholder="Keywords"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={colors.inputPlaceholder}
             style={styles.input}
           />
           <Text style={styles.label}>Category *</Text>
@@ -399,6 +406,7 @@ const AdminCreateBlogForm = ({ onCancel, onCreated, post = null }) => {
                   key={item.value}
                   label={item.label}
                   value={item.value}
+                  color={colors.inputText}
                 />
               ))}
             </Picker>
@@ -408,7 +416,7 @@ const AdminCreateBlogForm = ({ onCancel, onCreated, post = null }) => {
             value={author}
             onChangeText={setAuthor}
             placeholder="Author name"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={colors.inputPlaceholder}
             style={styles.input}
           />
           <ImageField
@@ -439,7 +447,7 @@ const AdminCreateBlogForm = ({ onCancel, onCreated, post = null }) => {
             value={standfirst}
             onChangeText={setStandfirst}
             placeholder="A short introduction to your blog post"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={colors.inputPlaceholder}
             multiline
             style={[styles.input, styles.multilineSmall]}
           />
@@ -454,7 +462,7 @@ const AdminCreateBlogForm = ({ onCancel, onCreated, post = null }) => {
               setImportedBodyBlocks(null);
             }}
             placeholder="Write your blog post content"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={colors.inputPlaceholder}
             multiline
             textAlignVertical="top"
             style={[styles.input, styles.contentInput]}
@@ -466,7 +474,7 @@ const AdminCreateBlogForm = ({ onCancel, onCreated, post = null }) => {
             onPress={() => handleSave('draft')}
             style={[styles.saveButton, styles.draftButton]}>
             {saving ? (
-              <ActivityIndicator color="#334155" />
+              <ActivityIndicator color={colors.text} />
             ) : (
               <Text style={styles.draftButtonText}>Save draft</Text>
             )}
@@ -476,7 +484,7 @@ const AdminCreateBlogForm = ({ onCancel, onCreated, post = null }) => {
             onPress={() => handleSave('published')}
             style={[styles.saveButton, styles.publishButton]}>
             {saving ? (
-              <ActivityIndicator color="#FFFFFF" />
+              <ActivityIndicator color={colors.buttonText} />
             ) : (
               <Text style={styles.publishButtonText}>Publish</Text>
             )}
@@ -496,119 +504,120 @@ const AdminCreateBlogForm = ({ onCancel, onCreated, post = null }) => {
 
 export default AdminCreateBlogForm;
 
-const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  formContent: { padding: 16, gap: 14 },
-  sectionCard: {
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    borderRadius: 14,
-    padding: 16,
-    gap: 8,
-  },
-  sectionTitle: {
-    color: '#0F172A',
-    fontSize: font.base,
-    fontWeight: '700',
-    marginBottom: 4,
-  },
-  formIntro: { color: '#64748B', fontSize: font.sm, marginBottom: 8 },
-  label: {
-    color: '#334155',
-    fontSize: font.sm,
-    fontWeight: '700',
-    marginTop: 8,
-  },
-  input: {
-    minHeight: 46,
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 11,
-    backgroundColor: '#FFFFFF',
-    color: '#0F172A',
-    fontSize: font.sm,
-  },
-  multilineSmall: { minHeight: 82, textAlignVertical: 'top' },
-  contentInput: { minHeight: 180, textAlignVertical: 'top' },
-  pickerWrap: {
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
-    borderRadius: 10,
-    backgroundColor: '#FFFFFF',
-    overflow: 'hidden',
-  },
-  picker: { color: '#0F172A' },
-  importButton: {
-    alignSelf: 'flex-start',
-    minHeight: 40,
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: '#99F6E4',
-    backgroundColor: '#F0FDFA',
-    borderRadius: 9,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-  },
-  importButtonText: {
-    color: '#0F766E',
-    fontSize: font.sm,
-    fontWeight: '700',
-  },
-  fieldHint: { color: '#64748B', fontSize: font.xs, marginTop: 2 },
-  imageField: { gap: 7, marginTop: 8 },
-  imageFieldRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  imageUrlInput: { flex: 1 },
-  uploadButton: {
-    minWidth: 72,
-    height: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: '#C7D2FE',
-    borderRadius: 9,
-    backgroundColor: '#EEF2FF',
-    paddingHorizontal: 10,
-  },
-  uploadButtonText: {
-    color: '#4338CA',
-    fontSize: font.sm,
-    fontWeight: '700',
-  },
-  imagePreview: {
-    width: 76,
-    height: 54,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
-    resizeMode: 'cover',
-  },
-  imagePlaceholder: {
-    width: 76,
-    height: 54,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: '#CBD5E1',
-    borderRadius: 8,
-    backgroundColor: '#F8FAFC',
-  },
-  imagePlaceholderText: { color: '#94A3B8', fontSize: font.tiny },
-  saveActions: { flexDirection: 'row', gap: 10, marginTop: 18 },
-  saveButton: {
-    flex: 1,
-    minHeight: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 10,
-  },
-  draftButton: { backgroundColor: '#E2E8F0' },
-  publishButton: { backgroundColor: '#4F46E5' },
-  draftButtonText: { color: '#334155', fontSize: font.sm, fontWeight: '700' },
-  publishButtonText: { color: '#FFFFFF', fontSize: font.sm, fontWeight: '700' },
-  cancelButton: { alignItems: 'center', paddingVertical: 12 },
-  cancelButtonText: { color: '#64748B', fontSize: font.sm, fontWeight: '600' },
-});
+const makeStyles = colors =>
+  StyleSheet.create({
+    flex: { flex: 1 },
+    formContent: { padding: 16, gap: 14 },
+    sectionCard: {
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 14,
+      padding: 16,
+      gap: 8,
+    },
+    sectionTitle: {
+      color: colors.text,
+      fontSize: font.base,
+      fontWeight: '700',
+      marginBottom: 4,
+    },
+    formIntro: { color: colors.muted, fontSize: font.sm, marginBottom: 8 },
+    label: {
+      color: colors.text,
+      fontSize: font.sm,
+      fontWeight: '700',
+      marginTop: 8,
+    },
+    input: {
+      minHeight: 46,
+      borderWidth: 1,
+      borderColor: colors.inputBorder,
+      borderRadius: 10,
+      paddingHorizontal: 12,
+      paddingVertical: 11,
+      backgroundColor: colors.inputBackground,
+      color: colors.inputText,
+      fontSize: font.sm,
+    },
+    multilineSmall: { minHeight: 82, textAlignVertical: 'top' },
+    contentInput: { minHeight: 180, textAlignVertical: 'top' },
+    pickerWrap: {
+      borderWidth: 1,
+      borderColor: colors.inputBorder,
+      borderRadius: 10,
+      backgroundColor: colors.inputBackground,
+      overflow: 'hidden',
+    },
+    picker: { color: colors.inputText },
+    importButton: {
+      alignSelf: 'flex-start',
+      minHeight: 40,
+      justifyContent: 'center',
+      borderWidth: 1,
+      borderColor: colors.accent,
+      backgroundColor: colors.accentSoft,
+      borderRadius: 9,
+      paddingHorizontal: 14,
+      paddingVertical: 8,
+    },
+    importButtonText: {
+      color: colors.accent,
+      fontSize: font.sm,
+      fontWeight: '700',
+    },
+    fieldHint: { color: colors.muted, fontSize: font.xs, marginTop: 2 },
+    imageField: { gap: 7, marginTop: 8 },
+    imageFieldRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    imageUrlInput: { flex: 1 },
+    uploadButton: {
+      minWidth: 72,
+      height: 44,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 1,
+      borderColor: colors.accent,
+      borderRadius: 9,
+      backgroundColor: colors.accentSoft,
+      paddingHorizontal: 10,
+    },
+    uploadButtonText: {
+      color: colors.accent,
+      fontSize: font.sm,
+      fontWeight: '700',
+    },
+    imagePreview: {
+      width: 76,
+      height: 54,
+      borderRadius: 8,
+      borderWidth: 1,
+      borderColor: colors.inputBorder,
+      resizeMode: 'cover',
+    },
+    imagePlaceholder: {
+      width: 76,
+      height: 54,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 1,
+      borderStyle: 'dashed',
+      borderColor: colors.inputBorder,
+      borderRadius: 8,
+      backgroundColor: colors.sheet,
+    },
+    imagePlaceholderText: { color: colors.subtle, fontSize: font.tiny },
+    saveActions: { flexDirection: 'row', gap: 10, marginTop: 18 },
+    saveButton: {
+      flex: 1,
+      minHeight: 48,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: 10,
+    },
+    draftButton: { backgroundColor: colors.sheet },
+    publishButton: { backgroundColor: colors.buttonBackground },
+    draftButtonText: { color: colors.text, fontSize: font.sm, fontWeight: '700' },
+    publishButtonText: { color: colors.buttonText, fontSize: font.sm, fontWeight: '700' },
+    cancelButton: { alignItems: 'center', paddingVertical: 12 },
+    cancelButtonText: { color: colors.muted, fontSize: font.sm, fontWeight: '600' },
+  });

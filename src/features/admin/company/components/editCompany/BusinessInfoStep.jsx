@@ -1,11 +1,19 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View } from 'react-native';
+import { useThemeColors } from '../../../../../theme/colors';
 import FormField from './FormField';
 import SectionCard from './SectionCard';
-import { sharedStyles } from './editCompanyStyles';
+import { makeEditCompanyStyles } from './editCompanyStyles';
 
-const BusinessInfoStep = ({ form, errors, onChange }) => (
-  <>
+const BusinessInfoStep = ({ form, errors, onChange }) => {
+  const colors = useThemeColors();
+  const { sharedStyles } = useMemo(
+    () => makeEditCompanyStyles(colors),
+    [colors],
+  );
+
+  return (
+    <>
     <SectionCard
       icon="globe-outline"
       title="Online Presence"
@@ -68,7 +76,8 @@ const BusinessInfoStep = ({ form, errors, onChange }) => (
         <View style={sharedStyles.fieldHalf} />
       </View>
     </SectionCard>
-  </>
-);
+    </>
+  );
+};
 
 export default BusinessInfoStep;

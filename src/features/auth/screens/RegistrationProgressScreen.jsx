@@ -55,8 +55,14 @@ const RegistrationProgressScreen = ({ navigation, route, onActive }) => {
 
   // Poll backend registrationStatus until active
   const pollRef = useRef(null);
+  const navigationRef = useRef(navigation);
+  navigationRef.current = navigation;
+  const onActiveRef = useRef(onActive);
+  onActiveRef.current = onActive;
   useEffect(() => {
     if (!companyId || !token) return;
+    const currentNavigation = navigationRef.current;
+    const currentOnActive = onActiveRef.current;
     let mounted = true;
     const fetchStatus = async () => {
       try {
@@ -72,11 +78,11 @@ const RegistrationProgressScreen = ({ navigation, route, onActive }) => {
         if (['active', 'completed', 'delivered'].includes(normalized)) {
           if (pollRef.current) clearInterval(pollRef.current);
           Toast.show({ type: 'success', text1: 'Registration active!', text2: `Status: ${status}` });
-          if (onActive) onActive();
+          if (currentOnActive) currentOnActive();
           else {
             // Auto-close after 1.5s so user sees success
             setTimeout(() => {
-              if (navigation?.goBack) navigation.goBack();
+              if (currentNavigation?.goBack) currentNavigation.goBack();
             }, 1500);
           }
         }

@@ -1,5 +1,5 @@
 import { font } from '../../../../theme/typography';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Animated, FlatList, Image, Keyboard, Linking, Modal, Platform, Pressable, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { pick, types } from '@react-native-documents/picker';
@@ -7,6 +7,7 @@ import { launchCamera } from 'react-native-image-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useAppSelector } from '../../../../store/hooks';
+import { useThemeColors } from '../../../../theme/colors';
 import {
   fetchAdminConversationThread,
   getAdminMessageMediaUrl,
@@ -45,6 +46,8 @@ const getAttachmentMimeType = file => {
 };
 
 const MessageImage = ({ item, conversationId, token }) => {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const [viewerVisible, setViewerVisible] = useState(false);
   const isLocalImage =
     typeof item.mediaUrl === 'string' &&
@@ -66,7 +69,7 @@ const MessageImage = ({ item, conversationId, token }) => {
   if (hasLoadError) {
     return (
       <View style={styles.messageImageFallback}>
-        <Ionicons name="image-outline" size={22} color="#BFDBFE" />
+        <Ionicons name="image-outline" size={22} color={colors.accent} />
         <Text style={styles.messageImageFallbackText}>
           Image unavailable
         </Text>
@@ -100,7 +103,7 @@ const MessageImage = ({ item, conversationId, token }) => {
           <Ionicons
             name="close-circle"
             size={34}
-            color="#FFFFFF"
+            color={colors.palette.hex_ffffff}
             style={styles.imageViewerClose}
           />
         </Pressable>
@@ -133,31 +136,12 @@ const getMessageText = item => {
   return mediaLabels[item.mediaType] || '';
 };
 
-const renderFormattedMessage = text => {
-  const parts = String(text).split(/(\*[^*\n]+\*|_[^_\n]+_)/g);
-  return parts.map((part, index) => {
-    if (part.startsWith('*') && part.endsWith('*')) {
-      return (
-        <Text key={index} style={styles.msgTextBold}>
-          {part.slice(1, -1)}
-        </Text>
-      );
-    }
-    if (part.startsWith('_') && part.endsWith('_')) {
-      return (
-        <Text key={index} style={styles.msgTextItalic}>
-          {part.slice(1, -1)}
-        </Text>
-      );
-    }
-    return <Text key={index}>{part}</Text>;
-  });
-};
-
 const AdminMessageScreen = () => {
   const navigation = useNavigation();
   const route = useRoute();
   const insets = useSafeAreaInsets();
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const conversation = route.params?.conversation || route.params?.user || {};
   const conversationId = conversation.id || conversation.clientId;
   const conversationName =
@@ -174,6 +158,27 @@ const AdminMessageScreen = () => {
   const keyboardOffset = useRef(new Animated.Value(0)).current;
   const threadListRef = useRef(null);
   const shouldScrollToLatest = useRef(true);
+
+  const renderFormattedMessage = text => {
+    const parts = String(text).split(/(\*[^*\n]+\*|_[^_\n]+_)/g);
+    return parts.map((part, index) => {
+      if (part.startsWith('*') && part.endsWith('*')) {
+        return (
+          <Text key={index} style={styles.msgTextBold}>
+            {part.slice(1, -1)}
+          </Text>
+        );
+      }
+      if (part.startsWith('_') && part.endsWith('_')) {
+        return (
+          <Text key={index} style={styles.msgTextItalic}>
+            {part.slice(1, -1)}
+          </Text>
+        );
+      }
+      return <Text key={index}>{part}</Text>;
+    });
+  };
 
   useEffect(() => {
     let isActive = true;
@@ -398,7 +403,7 @@ const AdminMessageScreen = () => {
         </TouchableOpacity>
         <View style={styles.headerInfo}>
           <View style={styles.avatarSmall}>
-            <Text style={styles.avatarSmallText}>{conversationName.charAt(0).toUpperCase()}</Text>
+            <Text style={styles.avatarSmallText}>{[conversationName.charAt(0).toUpperCase(), conversationName.charAt(1).toUpperCase()]}</Text>
           </View>
           <Text style={styles.headerName} numberOfLines={1}>
             {conversationName}
@@ -408,7 +413,7 @@ const AdminMessageScreen = () => {
       <View style={styles.keyboardWrap}>
         {loading ? (
           <View style={styles.state}>
-            <ActivityIndicator color="#1E3A8A" />
+            <ActivityIndicator color={colors.accent} />
             <Text style={styles.stateText}>Loading messages...</Text>
           </View>
         ) : error && messages.length === 0 ? (
@@ -441,6 +446,8 @@ const AdminMessageScreen = () => {
               {
                 paddingBottom: Math.max(insets.bottom - 4, 0),
                 marginBottom: keyboardOffset,
+                backgroundColor: colors.surface,
+                borderTopColor: colors.border,
               },
             ]}>
           <View style={styles.inputRow}>
@@ -450,11 +457,11 @@ const AdminMessageScreen = () => {
               disabled={sending || !conversationId}
               accessibilityRole="button"
               accessibilityLabel="Open attachment options">
-              <Ionicons name="attach" size={22} color="#1E3A8A" />
+              <Ionicons name="attach" size={22} color={colors.accent} />
             </TouchableOpacity>
             <TextInput
               placeholder="Type a message..."
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={colors.inputPlaceholder}
               value={message}
               onChangeText={value => {
                 if (sending) return;
@@ -471,7 +478,15 @@ const AdminMessageScreen = () => {
               returnKeyType="default"
               textAlignVertical="top"
               scrollEnabled={false}
-              style={[styles.input, { height: inputHeight }]}
+              style={[
+                styles.input,
+                {
+                  height: inputHeight,
+                  backgroundColor: colors.inputBackground,
+                  borderColor: colors.inputBorder,
+                  color: colors.inputText,
+                },
+              ]}
             />
             {message.trim() ? (
               <TouchableOpacity
@@ -483,7 +498,7 @@ const AdminMessageScreen = () => {
                 disabled={sending || !conversationId}
                 accessibilityRole="button"
                 accessibilityLabel="Send message">
-                <Ionicons name="send" size={20} color="#FFFFFF" />
+                <Ionicons name="send" size={20} color={colors.buttonText} />
               </TouchableOpacity>
             ) : (
               <View
@@ -491,7 +506,7 @@ const AdminMessageScreen = () => {
                 accessible
                 accessibilityRole="image"
                 accessibilityLabel="Microphone">
-                <Ionicons name="mic" size={20} color="#1E3A8A" />
+                <Ionicons name="mic" size={20} color={colors.accent} />
               </View>
             )}
           </View>
@@ -507,7 +522,7 @@ const AdminMessageScreen = () => {
         onRequestClose={() => setAttachmentSheetVisible(false)}>
         <View style={styles.attachmentModal}>
           <Pressable
-            style={styles.attachmentBackdrop}
+            style={[styles.attachmentBackdrop, { backgroundColor: colors.backdrop }]}
             onPress={() => setAttachmentSheetVisible(false)}
             accessibilityRole="button"
             accessibilityLabel="Close attachment options"
@@ -515,9 +530,13 @@ const AdminMessageScreen = () => {
           <View
             style={[
               styles.attachmentSheet,
-              { paddingBottom: Math.max(insets.bottom, 16) },
+              {
+                paddingBottom: Math.max(insets.bottom, 16),
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+              },
             ]}>
-            <View style={styles.sheetHandle} />
+            <View style={[styles.sheetHandle, { backgroundColor: colors.border }]} />
             <Text style={styles.sheetTitle}>Share</Text>
             <View style={styles.attachmentOptions}>
               <TouchableOpacity
@@ -528,8 +547,8 @@ const AdminMessageScreen = () => {
                 }}
                 accessibilityRole="button"
                 accessibilityLabel="Choose a file">
-                <View style={styles.attachmentOptionIcon}>
-                  <Ionicons name="document-outline" size={24} color="#1E3A8A" />
+                <View style={[styles.attachmentOptionIcon, { backgroundColor: colors.accentSoft, borderColor: colors.border }]}>
+                  <Ionicons name="document-outline" size={24} color={colors.accent} />
                 </View>
                 <Text style={styles.attachmentOptionLabel}>Files</Text>
               </TouchableOpacity>
@@ -539,8 +558,8 @@ const AdminMessageScreen = () => {
                 disabled={sending}
                 accessibilityRole="button"
                 accessibilityLabel="Take and send a photo">
-                <View style={styles.attachmentOptionIcon}>
-                  <Ionicons name="camera-outline" size={24} color="#1E3A8A" />
+                <View style={[styles.attachmentOptionIcon, { backgroundColor: colors.accentSoft, borderColor: colors.border }]}>
+                  <Ionicons name="camera-outline" size={24} color={colors.accent} />
                 </View>
                 <Text style={styles.attachmentOptionLabel}>Camera</Text>
               </TouchableOpacity>
@@ -554,10 +573,10 @@ const AdminMessageScreen = () => {
 
 export default AdminMessageScreen;
 
-const styles = StyleSheet.create({
+const makeStyles = colors => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#d5d9dd',
+    backgroundColor: colors.background,
   },
   keyboardWrap: {
     flex: 1,
@@ -574,21 +593,21 @@ const styles = StyleSheet.create({
   stateText: {
     marginTop: 10,
     fontSize: font.bodySmall,
-    color: '#64748B',
+    color: colors.muted,
   },
   errorText: {
     fontSize: font.bodySmall,
-    color: '#B91C1C',
+    color: colors.danger,
     textAlign: 'center',
   },
   retryText: {
     marginTop: 12,
-    color: '#1E3A8A',
+    color: colors.accent,
     fontSize: font.bodySmall,
     fontWeight: '600',
   },
   emptyText: {
-    color: '#64748B',
+    color: colors.muted,
     textAlign: 'center',
     fontSize: font.bodySmall,
     marginTop: 16,
@@ -598,9 +617,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 12,
     paddingBottom: 10,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: colors.border,
   },
   backBtn: {
     padding: 6,
@@ -608,7 +627,7 @@ const styles = StyleSheet.create({
   },
   backText: {
     fontSize: font.xxl,
-    color: '#1E293B',
+    color: colors.text,
   },
   headerInfo: {
     flexDirection: 'row',
@@ -619,7 +638,7 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: '#DBEAFE',
+    backgroundColor: colors.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 10,
@@ -627,12 +646,12 @@ const styles = StyleSheet.create({
   avatarSmallText: {
     fontSize: font.base,
     fontWeight: '700',
-    color: '#1E3A8A',
+    color: colors.accent,
   },
   headerName: {
     fontSize: font.md,
     fontWeight: '600',
-    color: '#1E293B',
+    color: colors.text,
     flex: 1,
   },
   chatList: {
@@ -657,22 +676,23 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   bubbleUser: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     borderTopLeftRadius: 4,
   },
   bubbleAdmin: {
-    backgroundColor: '#E3F2FD',
+    backgroundColor: colors.accentSoft,
+    borderWidth: 1,
+    borderColor: colors.border,
     borderTopRightRadius: 4,
-    color: '#111111',
   },
   messageImage: {
     width: 200,
     height: 160,
     borderRadius: 8,
     marginBottom: 4,
-    backgroundColor: '#E3F2FD',
+    backgroundColor: colors.surfaceAlt,
   },
   messageImageFallback: {
     width: 200,
@@ -682,10 +702,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: 'rgba(255,255,255,0.12)',
+    backgroundColor: colors.surfaceAlt,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   messageImageFallbackText: {
-    color: '#111111',
+    color: colors.muted,
     fontSize: font.caption,
     textAlign: 'center',
   },
@@ -693,7 +715,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(0,0,0,0.94)',
+    backgroundColor: colors.palette.hex_000000,
   },
   imageViewerImage: {
     width: '100%',
@@ -705,7 +727,7 @@ const styles = StyleSheet.create({
     right: 20,
   },
   mediaLink: {
-    color: '#1D4ED8',
+    color: colors.accent,
     textDecorationLine: 'underline',
     marginBottom: 4,
   },
@@ -714,10 +736,10 @@ const styles = StyleSheet.create({
     fontWeight: '400',
   },
   msgTextUser: {
-    color: '#1E293B',
+    color: colors.text,
   },
   msgTextAdmin: {
-    color: '#111111',
+    color: colors.text,
   },
   msgTime: {
     fontSize: font.caption,
@@ -725,17 +747,17 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-end',
   },
   msgTimeUser: {
-    color: '#94A3B8',
+    color: colors.subtle,
   },
   msgTimeAdmin: {
-    color: '#111111',
+    color: colors.muted,
   },
   inputPanel: {
     paddingHorizontal: 12,
-    paddingTop: 0,
-    // backgroundColor: '#FFFFFF',
-    // borderTopWidth: 1,
-    // borderTopColor: '#E2E8F0',
+    paddingTop: 8,
+    backgroundColor: colors.surface,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
   },
   inputRow: {
     flexDirection: 'row',
@@ -744,24 +766,24 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    backgroundColor: '#F0F2F5',
+    backgroundColor: colors.inputBackground,
     borderRadius: 34,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.inputBorder,
     paddingHorizontal: 14,
     paddingVertical: 14,
-    fontSize: font.bodySmall,
-    color: '#1E293B',
+    fontSize: font.lg,
+    color: colors.inputText,
   },
   formatHint: {
     marginTop: 2,
     marginBottom: 4,
     marginLeft: 48,
     fontSize: font.caption,
-    color: '#64748B',
+    color: colors.muted,
   },
   msgTextBold: {
-    fontWeight: '800',
+    fontWeight: '900',
   },
   msgTextItalic: {
     fontStyle: 'italic',
@@ -772,19 +794,23 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.sheet,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   sendBtn: {
     width: 40,
     height: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#1E3A8A',
+    backgroundColor: colors.buttonBackground,
     borderRadius: 28,
     transform: [{ rotate: '-23deg' }],
   },
   micBtn: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.sheet,
+    borderWidth: 1,
+    borderColor: colors.border,
     transform: [{ rotate: '0deg' }],
   },
   attachmentModal: {
@@ -793,25 +819,27 @@ const styles = StyleSheet.create({
   },
   attachmentBackdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(15, 23, 42, 0.4)',
+    backgroundColor: colors.backdrop,
   },
   attachmentSheet: {
     paddingTop: 10,
     paddingHorizontal: 20,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   sheetHandle: {
     alignSelf: 'center',
     width: 40,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#CBD5E1',
+    backgroundColor: colors.border,
     marginBottom: 16,
   },
   sheetTitle: {
-    color: '#1E293B',
+    color: colors.text,
     fontSize: font.md,
     fontWeight: '600',
     marginBottom: 20,
@@ -831,18 +859,20 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#EFF6FF',
+    backgroundColor: colors.accentSoft,
+    borderWidth: 1,
+    borderColor: colors.border,
     marginBottom: 8,
   },
   attachmentOptionLabel: {
-    color: '#334155',
+    color: colors.text,
     fontSize: font.caption,
   },
   sendBtnDisabled: {
     opacity: 0.5,
   },
   sendText: {
-    color: '#FFFFFF',
+    color: colors.buttonText,
     fontSize: font.bodySmall,
     fontWeight: '600',
   },

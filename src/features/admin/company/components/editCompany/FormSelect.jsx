@@ -8,7 +8,8 @@ import {
   View,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import { editColors, sharedStyles } from './editCompanyStyles';
+import { useThemeColors } from '../../../../../theme/colors';
+import { makeEditCompanyStyles } from './editCompanyStyles';
 
 const FormSelect = ({
   label,
@@ -20,6 +21,11 @@ const FormSelect = ({
   error,
 }) => {
   const [open, setOpen] = useState(false);
+  const colors = useThemeColors();
+  const { editColors, sharedStyles } = useMemo(
+    () => makeEditCompanyStyles(colors),
+    [colors],
+  );
 
   const resolvedOptions = useMemo(() => {
     if (!value || options.some(option => option.value === value)) {
@@ -39,7 +45,14 @@ const FormSelect = ({
         </Text>
       ) : null}
       <TouchableOpacity
-        style={[sharedStyles.select, error && sharedStyles.inputError]}
+        style={[
+          sharedStyles.select,
+          {
+            backgroundColor: colors.inputBackground,
+            borderColor: colors.border,
+          },
+          error && sharedStyles.inputError,
+        ]}
         onPress={() => setOpen(true)}
         activeOpacity={0.7}
         accessibilityRole="button">
@@ -69,14 +82,17 @@ const FormSelect = ({
         animationType="slide"
         onRequestClose={() => setOpen(false)}>
         <Pressable
-          style={sharedStyles.modalBackdrop}
+          style={[sharedStyles.modalBackdrop, { backgroundColor: colors.backdrop }]}
           onPress={() => setOpen(false)}>
-          <Pressable style={sharedStyles.modalSheet} onPress={() => {}}>
+          <Pressable
+            style={[sharedStyles.modalSheet, { backgroundColor: colors.surface }]}
+            onPress={() => {}}>
             <View style={sharedStyles.modalHandle} />
             <Text style={sharedStyles.modalTitle}>
               {label || 'Select an option'}
             </Text>
             <ScrollView
+              style={{ backgroundColor: colors.surface }}
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}>
               {resolvedOptions.map(option => {
@@ -86,6 +102,11 @@ const FormSelect = ({
                     key={`${option.value}-${option.label}`}
                     style={[
                       sharedStyles.modalOption,
+                      {
+                        backgroundColor: active
+                          ? colors.accentSoft
+                          : colors.surface,
+                      },
                       active && sharedStyles.modalOptionActive,
                     ]}
                     onPress={() => {

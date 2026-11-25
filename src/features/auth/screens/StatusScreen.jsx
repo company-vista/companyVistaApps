@@ -22,8 +22,9 @@ import { font } from '../../../theme/typography';
 const StatusScreen = ({ navigation, route }) => {
   const params = route?.params || {};
   const isAddCompanyFlow = params.isAddCompanyFlow === true;
+  const initialParamsRef = React.useRef(route?.params);
   React.useEffect(() => {
-    console.log('=== PAYMENT CONFIRM SCREEN DATA (Status) ===', JSON.stringify(route?.params, null, 2));
+    console.log('=== PAYMENT CONFIRM SCREEN DATA (Status) ===', JSON.stringify(initialParamsRef.current, null, 2));
   }, []);
   const isPaid = true;
   const companyName = params.companyName || 'Meridian Global Ventures GmbH';

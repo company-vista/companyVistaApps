@@ -131,7 +131,10 @@ export async function registerClientDeviceToken({ token, deviceToken, platform =
             token: deviceToken,
             platform,
         }, {
-            headers: { Authorization: `Bearer ${token}` },
+            headers: {
+                Authorization: `Bearer ${token}`,
+                'x-auth-token': token,
+            },
             timeout: API_REQUEST_TIMEOUT_MS,
         });
         return { isSuccess: true };
@@ -144,6 +147,7 @@ export async function registerClientDeviceToken({ token, deviceToken, platform =
         });
         return {
             isSuccess: false,
+            status: axiosError.response?.status,
             error: axiosError.response?.data?.message ?? 'Failed to register this device for notifications.',
         };
     }
@@ -153,7 +157,10 @@ export async function unregisterClientDeviceToken({ token, deviceToken }) {
     try {
         await axios.delete(`${NOTIFICATIONS_ROUTE}/device-token`, {
             data: { token: deviceToken },
-            headers: { Authorization: `Bearer ${token}` },
+            headers: {
+                Authorization: `Bearer ${token}`,
+                'x-auth-token': token,
+            },
             timeout: API_REQUEST_TIMEOUT_MS,
         });
         return { isSuccess: true };
@@ -166,6 +173,7 @@ export async function unregisterClientDeviceToken({ token, deviceToken }) {
         });
         return {
             isSuccess: false,
+            status: axiosError.response?.status,
             error: axiosError.response?.data?.message ?? 'Failed to unregister this device for notifications.',
         };
     }

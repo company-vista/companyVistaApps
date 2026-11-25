@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  BackHandler,
   StyleSheet,
   Text,
   View,
@@ -97,6 +98,13 @@ const QuoteScreen = ({ onBackPress, onViewBreakdown, amount = 0, selectedCompany
     return diffDays >= 0 ? diffDays : 0;
   };
   const daysRemaining = getDaysRemaining(effectiveQuote?.validUntil, effectiveQuote?.daysRemaining);
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      onBackPress?.();
+      return true;
+    });
+    return () => subscription.remove();
+  }, [onBackPress]);
   return (
     <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom, backgroundColor: colors.background }]}>
       <StatusBar barStyle={isLight ? 'dark-content' : 'light-content'} backgroundColor={colors.background} />
@@ -221,13 +229,13 @@ const QuoteScreen = ({ onBackPress, onViewBreakdown, amount = 0, selectedCompany
         {/* CTA Button - disabled till admin adds amount */}
         <TouchableOpacity
           disabled={!hasAmount || loadingQuote}
-          style={[styles.button, { backgroundColor: hasAmount ? colors.buttonBackground : colors.border, opacity: hasAmount && !loadingQuote ? 1 : 0.6 }]}
+          style={[styles.button, { backgroundColor: hasAmount && !loadingQuote ? colors.buttonBackground : colors.border, opacity: hasAmount && !loadingQuote ? 1 : 0.6 }]}
           activeOpacity={0.8}
-          onPress={hasAmount ? () => onViewBreakdown?.(effectiveQuote) : undefined}
+          onPress={hasAmount && !loadingQuote ? () => onViewBreakdown?.(effectiveQuote) : undefined}
         >
           {loadingQuote ? <ActivityIndicator size="small" color={colors.muted} /> : null}
-          <Text style={[styles.buttonText, (!hasAmount || loadingQuote) && { color: colors.muted }]}>{loadingQuote ? 'Loading quote...' : hasAmount ? 'View Full Breakdown' : 'Awaiting Quote Amount'}</Text>
-          {!loadingQuote && <ArrowRight color={hasAmount ? themePalette.hex_000000 : colors.muted} size={18} style={{ marginLeft: s(8) }} />}
+          <Text style={[styles.buttonText, { color: hasAmount && !loadingQuote ? colors.buttonText : colors.muted }]}>{loadingQuote ? 'Loading quote...' : hasAmount ? 'View Full Breakdown' : 'Awaiting Quote Amount'}</Text>
+          {!loadingQuote && <ArrowRight color={hasAmount && !loadingQuote ? colors.buttonText : colors.muted} size={18} style={{ marginLeft: s(8) }} />}
         </TouchableOpacity>
 
       </ScrollView>
@@ -272,7 +280,7 @@ const styles = makeThemeStyles(() => StyleSheet.create({
   mainTitle: {
     fontSize: font.display,
     color: themePalette.hex_ffffff,
-    fontWeight: '300',
+    fontWeight: '400',
   },
   italicTitle: {
     fontStyle: 'italic',
@@ -455,17 +463,17 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     lineHeight: 18,
   },
   button: {
+    width: '100%',
     backgroundColor: themePalette.hex_eab308,
     borderRadius: 24,
-    height: 50,
+    minHeight: s(50),
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: s(20),
   },
   buttonText: {
-    color: themePalette.hex_000000,
     fontSize: font.md,
-    fontWeight: 'bold',
+    fontWeight: '700',
   },
 }));

@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Text, View } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import { styles } from './companyDetailsStyles';
+import { useThemeColors } from '../../../../theme/colors';
+import { makeStyles } from './companyDetailsStyles';
 import {
   getShareholderEmail,
   getShareholderName,
@@ -9,12 +10,14 @@ import {
 } from '../utils/companyDetails';
 
 const CompanyShareholdersTab = ({ company }) => {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const shareholders = company.shareholders || [];
 
   if (!shareholders.length) {
     return (
       <View style={styles.emptyBox}>
-        <Ionicons name="people-outline" size={32} color="#94A3B8" />
+        <Ionicons name="people-outline" size={32} color={colors.subtle} />
         <Text style={styles.emptyText}>No shareholders added yet</Text>
       </View>
     );
@@ -58,7 +61,7 @@ const CompanyShareholdersTab = ({ company }) => {
               </View>
             </View>
             <View style={styles.shareholderFooter}>
-              <Ionicons name="briefcase-outline" size={12} color="#64748B" />
+              <Ionicons name="briefcase-outline" size={12} color={colors.muted} />
               <Text style={styles.shareholderDesignation}>
                 {shareholder.designation || 'Shareholder'}
               </Text>

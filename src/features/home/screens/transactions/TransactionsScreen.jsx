@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View, } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, BackHandler, FlatList, Pressable, StyleSheet, Text, TextInput, View, } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
@@ -245,6 +245,22 @@ export default function TransactionsScreen() {
     const [selectedTransaction, setSelectedTransaction] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
     const [errorMessage, setErrorMessage] = useState('');
+
+    // Detail screen is local state, not a stack route. Hardware back would
+    // otherwise pop "Transactions" entirely and drop the user on Home.
+    const closeTransactionDetail = useCallback(() => {
+        setSelectedTransaction(null);
+        navigation.setOptions({ headerShown: true });
+    }, [navigation]);
+
+    useEffect(() => {
+        if (!selectedTransaction) return undefined;
+        const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+            closeTransactionDetail();
+            return true;
+        });
+        return () => subscription.remove();
+    }, [selectedTransaction, closeTransactionDetail]);
     // Company registration status ka index - payment pending wali company ka transaction
     // Success nahi dikhna chahiye, chahe backend payment record me aisa bhej de
     const companyStatusIndex = useMemo(() => buildCompanyStatusIndex(userCompanies), [userCompanies]);
@@ -411,10 +427,7 @@ export default function TransactionsScreen() {
     if (selectedTransaction && selectedTransaction.details) {
         const details = selectedTransaction.details;
         const companyTotal = getCompanyTotal(details);
-        return (<TransactionDetailScreen transaction={details} companyTotalAmount={companyTotal?.totalAmount ?? 0} companyCurrency={companyTotal?.currency} onBackPress={() => {
-            setSelectedTransaction(null);
-            navigation.setOptions({ headerShown: true });
-        }} />);
+        return (<TransactionDetailScreen transaction={details} companyTotalAmount={companyTotal?.totalAmount ?? 0} companyCurrency={companyTotal?.currency} onBackPress={closeTransactionDetail} />);
     }
     return (<View style={styles.screen}>
         {/* Summary Cards (one per currency) */}

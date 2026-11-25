@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  BackHandler,
   StyleSheet,
   Text,
   View,
@@ -10,7 +11,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Clock, Check, RefreshCw } from 'lucide-react-native';
+import { ArrowRight, Clock, Check, RefreshCw } from 'lucide-react-native';
 import BackButton from '../../../../../components/buttons/BackButton';
 import logoR from '../../../../../assets/images/logoR.png';
 import { font } from '../../../../../theme/typography';
@@ -157,6 +158,13 @@ const OrderDetailsScreen = ({
   // price define nahi hai toh back band - quote + payment pura karke hi homepage
   const isNoPriceOrder = Number(pendingOrder?.selectedCountryPrice ?? 0) === 0 && Number(pendingOrder?.selectedStatePrice ?? 0) === 0 && Number(pendingOrder?.bestStatePrice ?? 0) === 0 && pendingOrder?.orderId;
   const handleBack = onBackPress;
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      handleBack?.();
+      return true;
+    });
+    return () => subscription.remove();
+  }, [handleBack]);
   return (
     <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom, backgroundColor: colors.background }]}>
       <StatusBar barStyle={isLight ? 'dark-content' : 'light-content'} backgroundColor={colors.background} />
@@ -305,9 +313,9 @@ const OrderDetailsScreen = ({
           activeOpacity={0.85}
           onPress={isNextEnabled ? () => (onNextPress ? onNextPress(effectiveQuote) : onMessagePress?.(effectiveQuote)) : undefined}
         >
-          {loadingQuote ? <ActivityIndicator size="small" color={colors.muted} style={{ marginRight: 8 }} /> : null}
-          <Text style={[styles.nextButtonText, !isNextEnabled && { color: colors.muted }]}>{loadingQuote ? 'Loading quote...' : isNextEnabled ? 'View Quote' : 'Awaiting Quote'}</Text>
-          {!loadingQuote && <Text style={[styles.nextArrow, !isNextEnabled && { color: colors.muted }]}>→</Text>}
+          {loadingQuote ? <ActivityIndicator size="small" color={isNextEnabled ? colors.buttonText : colors.muted} style={{ marginRight: s(8) }} /> : null}
+          <Text style={[styles.nextButtonText, { color: isNextEnabled ? colors.buttonText : colors.muted }]}>{loadingQuote ? 'Loading quote...' : isNextEnabled ? 'View Quote' : 'Awaiting Quote'}</Text>
+          {!loadingQuote && <ArrowRight color={isNextEnabled ? colors.buttonText : colors.muted} size={18} style={{ marginLeft: s(8) }} />}
         </TouchableOpacity>
         {!isNextEnabled && !loadingQuote && (
           <Text style={[styles.footerText, { color: colors.muted, marginTop: 8 }]}>
@@ -360,11 +368,12 @@ const styles = makeThemeStyles(() => StyleSheet.create({
   mainTitle: {
     color: themePalette.hex_ffffff,
     fontSize: font.display,
-    fontWeight: '600',
+    fontWeight: '400',
   },
   italicTitle: {
     fontStyle: 'italic',
-    fontWeight: '300',
+    color: themePalette.hex_eab308,
+    fontWeight: 'normal',
   },
   subTitle: {
     color: themePalette.hex_94a3b8,
@@ -570,25 +579,20 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     fontSize: font.sm,
   },
   nextButton: {
+    width: '100%',
+    minHeight: s(48),
     flexDirection: 'row',
     backgroundColor: themePalette.hex_eab308,
     borderRadius: 24,
     paddingVertical: s(14),
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: s(8),
     marginBottom: s(15),
   },
   nextButtonText: {
-    color: themePalette.hex_0a0a0a,
     fontSize: font.md,
     fontWeight: '700',
-  },
-  nextArrow: {
-    color: themePalette.hex_0a0a0a,
-    fontSize: font.xxl,
-    fontWeight: '700',
-    marginTop: -2,
   },
   footerText: {
     color: themePalette.hex_64748b,

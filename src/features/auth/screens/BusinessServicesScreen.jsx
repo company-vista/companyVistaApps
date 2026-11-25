@@ -55,7 +55,7 @@ const BusinessServicesScreen = ({ navigation }) => {
         Animated.timing(float3, { toValue: 5, duration: 2600, useNativeDriver: true }),
       ])
     ).start();
-  }, []);
+  }, [fadeAnim, slideAnim, float1, float2, float3]);
 
   return (
     <View style={[styles.container, { paddingTop: insets.top, backgroundColor: colors.background }]}>

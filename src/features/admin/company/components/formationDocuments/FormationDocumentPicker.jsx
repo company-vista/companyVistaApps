@@ -1,7 +1,8 @@
-﻿import React from 'react';
+﻿import React, { useMemo } from 'react';
 import { Modal, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import { styles } from './formationDocumentsStyles';
+import { useThemeColors } from '../../../../../theme/colors';
+import { makeStyles } from './formationDocumentsStyles';
 
 const DOCUMENT_TYPES = [
   {
@@ -104,53 +105,57 @@ const getDocumentTypesForCompany = company => {
   );
 };
 
-const FormationDocumentPicker = ({ company, visible, onClose, onSelect }) => (
-  <Modal
-    visible={visible}
-    transparent
-    animationType="fade"
-    onRequestClose={onClose}
-  >
-    <View style={styles.backdrop}>
-      <View style={styles.pickerCard}>
-        <View style={styles.pickerHeader}>
-          <View>
-            <Text style={styles.pickerTitle}>Which document?</Text>
-            <Text style={styles.pickerSubtitle}>
-              Choose a formation document to generate
-            </Text>
-          </View>
-          <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-            <Ionicons name="close" size={20} color="#475569" />
-          </TouchableOpacity>
-        </View>
-        <ScrollView
-          style={styles.pickerList}
-          showsVerticalScrollIndicator={false}
-        >
-          {getDocumentTypesForCompany(company).map(docType => (
-            <TouchableOpacity
-              key={docType.key}
-              style={styles.pickerItem}
-              onPress={() => onSelect(docType.key)}
-              activeOpacity={0.8}
-            >
-              <View style={styles.pickerIconWrap}>
-                <Ionicons name={docType.icon} size={18} color="#4F46E5" />
-              </View>
-              <View style={styles.pickerTextWrap}>
-                <Text style={styles.pickerItemTitle}>{docType.label}</Text>
-                <Text style={styles.pickerItemDesc} numberOfLines={2}>
-                  {docType.description}
-                </Text>
-              </View>
-              <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+const FormationDocumentPicker = ({ company, visible, onClose, onSelect }) => {
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      onRequestClose={onClose}
+    >
+      <View style={styles.backdrop}>
+        <View style={styles.pickerCard}>
+          <View style={styles.pickerHeader}>
+            <View>
+              <Text style={styles.pickerTitle}>Which document?</Text>
+              <Text style={styles.pickerSubtitle}>
+                Choose a formation document to generate
+              </Text>
+            </View>
+            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+              <Ionicons name="close" size={20} color={colors.muted} />
             </TouchableOpacity>
-          ))}
-        </ScrollView>
+          </View>
+          <ScrollView
+            style={styles.pickerList}
+            showsVerticalScrollIndicator={false}
+          >
+            {getDocumentTypesForCompany(company).map(docType => (
+              <TouchableOpacity
+                key={docType.key}
+                style={styles.pickerItem}
+                onPress={() => onSelect(docType.key)}
+                activeOpacity={0.8}
+              >
+                <View style={styles.pickerIconWrap}>
+                  <Ionicons name={docType.icon} size={18} color={colors.accent} />
+                </View>
+                <View style={styles.pickerTextWrap}>
+                  <Text style={styles.pickerItemTitle}>{docType.label}</Text>
+                  <Text style={styles.pickerItemDesc} numberOfLines={2}>
+                    {docType.description}
+                  </Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={colors.subtle} />
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
       </View>
-    </View>
-  </Modal>
-);
+    </Modal>
+  );
+};
 
 export default FormationDocumentPicker;

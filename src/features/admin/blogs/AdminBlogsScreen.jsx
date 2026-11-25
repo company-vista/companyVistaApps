@@ -1,5 +1,5 @@
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -15,6 +15,7 @@ import {
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { font } from '../../../theme/typography';
+import { useThemeColors, useResolvedThemeMode } from '../../../theme/colors';
 import { useAppSelector } from '../../../store/hooks';
 import AdminCreateBlogForm from './AdminCreateBlogForm';
 import {
@@ -38,6 +39,9 @@ const getDateLabel = value => {
 const AdminBlogsScreen = () => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
+  const colors = useThemeColors();
+  const isDark = useResolvedThemeMode() === 'dark';
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const token = useAppSelector(state => state.auth.token);
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -128,7 +132,7 @@ const AdminBlogsScreen = () => {
   const renderPost = ({ item }) => {
     const published = item.status === 'published';
     return (
-      <View style={styles.postCard}>
+      <View style={[styles.postCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <View style={styles.postHeading}>
           <View style={styles.postTitleWrap}>
             <Text style={styles.postTitle} numberOfLines={2}>
@@ -141,12 +145,15 @@ const AdminBlogsScreen = () => {
           <View
             style={[
               styles.statusBadge,
-              published ? styles.publishedBadge : styles.draftBadge,
+              {
+                backgroundColor: published ? colors.accentSoft : colors.sheet,
+                borderColor: published ? colors.accent : colors.border,
+              },
             ]}>
             <Text
               style={[
                 styles.statusText,
-                published ? styles.publishedText : styles.draftText,
+                { color: published ? colors.accent : colors.muted },
               ]}>
               {item.status || 'draft'}
             </Text>
@@ -164,8 +171,8 @@ const AdminBlogsScreen = () => {
               accessibilityRole="button"
               accessibilityLabel={`View live ${item.title || 'blog post'}`}
               onPress={() => handleViewLive(item)}
-              style={styles.viewLiveButton}>
-              <Ionicons name="globe-outline" size={18} color="#4F46E5" />
+              style={[styles.viewLiveButton, { backgroundColor: colors.accentSoft }]}>
+              <Ionicons name="globe-outline" size={18} color={colors.accent} />
             </TouchableOpacity>
           ) : null}
           <TouchableOpacity
@@ -173,19 +180,19 @@ const AdminBlogsScreen = () => {
             accessibilityLabel={`Edit ${item.title || 'blog post'}`}
             onPress={() => openEditForm(item)}
             disabled={Boolean(loadingEditSlug)}
-            style={styles.editButton}>
+            style={[styles.editButton, { backgroundColor: colors.accentSoft }]}>
             {loadingEditSlug === item.slug ? (
-              <ActivityIndicator size="small" color="#2563EB" />
+              <ActivityIndicator size="small" color={colors.accent} />
             ) : (
-              <Ionicons name="create-outline" size={18} color="#2563EB" />
+              <Ionicons name="create-outline" size={18} color={colors.accent} />
             )}
           </TouchableOpacity>
           <TouchableOpacity
             accessibilityRole="button"
             accessibilityLabel={`Delete ${item.title || 'blog post'}`}
             onPress={() => confirmDelete(item)}
-            style={styles.deleteButton}>
-            <Ionicons name="trash-outline" size={18} color="#DC2626" />
+            style={[styles.deleteButton, { backgroundColor: colors.alertBackground }]}>
+            <Ionicons name="trash-outline" size={18} color={colors.danger} />
           </TouchableOpacity>
         </View>
       </View>
@@ -194,8 +201,11 @@ const AdminBlogsScreen = () => {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F8FAFC" />
-      <View style={styles.header}>
+      <StatusBar
+        barStyle={isDark ? 'light-content' : 'dark-content'}
+        backgroundColor={colors.background}
+      />
+      <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
         <TouchableOpacity
           accessibilityRole="button"
           accessibilityLabel="Go back"
@@ -204,7 +214,7 @@ const AdminBlogsScreen = () => {
             else navigation.goBack();
           }}
           style={styles.backButton}>
-          <Ionicons name="arrow-back" size={22} color="#0F172A" />
+          <Ionicons name="arrow-back" size={22} color={colors.text} />
         </TouchableOpacity>
         <View style={styles.headerTextWrap}>
           <Text style={styles.headerTitle}>
@@ -225,7 +235,7 @@ const AdminBlogsScreen = () => {
             accessibilityRole="button"
             onPress={openCreateForm}
             style={styles.newPostButton}>
-            <Ionicons name="add" size={20} color="#FFFFFF" />
+            <Ionicons name="add" size={20} color={colors.buttonText} />
             <Text style={styles.newPostText}>New</Text>
           </TouchableOpacity>
         )}
@@ -243,7 +253,7 @@ const AdminBlogsScreen = () => {
         />
       ) : loading ? (
         <View style={styles.centered}>
-          <ActivityIndicator size="large" color="#4F46E5" />
+          <ActivityIndicator size="large" color={colors.accent} />
           <Text style={styles.helperText}>Loading blog posts...</Text>
         </View>
       ) : (
@@ -260,13 +270,14 @@ const AdminBlogsScreen = () => {
             <RefreshControl
               refreshing={refreshing}
               onRefresh={() => loadPosts(true)}
-              tintColor="#4F46E5"
+              tintColor={colors.accent}
+              colors={[colors.accent]}
             />
           }
           ListEmptyComponent={
             <View style={styles.emptyState}>
-              <View style={styles.emptyIcon}>
-                <Ionicons name="document-text-outline" size={30} color="#64748B" />
+              <View style={[styles.emptyIcon, { backgroundColor: colors.sheet }]}>
+                <Ionicons name="document-text-outline" size={30} color={colors.muted} />
               </View>
               <Text style={styles.emptyTitle}>No blog posts yet</Text>
               <Text style={styles.emptyDescription}>
@@ -285,154 +296,145 @@ const AdminBlogsScreen = () => {
 
 export default AdminBlogsScreen;
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F8FAFC',
-  },
-  header: {
-    minHeight: 68,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
-    backgroundColor: '#FFFFFF',
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 8,
-  },
-  headerTextWrap: { flex: 1 },
-  headerTitle: {
-    color: '#0F172A',
-    fontSize: font.lg,
-    fontWeight: '700',
-  },
-  headerSubtitle: {
-    color: '#64748B',
-    fontSize: font.xs,
-    marginTop: 2,
-  },
-  newPostButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: '#4F46E5',
-    paddingHorizontal: 12,
-    paddingVertical: 9,
-    borderRadius: 10,
-  },
-  newPostText: {
-    color: '#FFFFFF',
-    fontSize: font.sm,
-    fontWeight: '700',
-  },
-  listContent: {
-    paddingHorizontal: 16,
-    paddingTop: 16,
-    gap: 12,
-  },
-  emptyList: { flexGrow: 1 },
-  postCard: {
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    borderRadius: 14,
-    padding: 16,
-  },
-  postHeading: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 10,
-  },
-  postTitleWrap: { flex: 1 },
-  postTitle: {
-    color: '#0F172A',
-    fontSize: font.base,
-    fontWeight: '700',
-  },
-  postSlug: {
-    color: '#94A3B8',
-    fontSize: font.xs,
-    marginTop: 4,
-  },
-  statusBadge: {
-    paddingHorizontal: 9,
-    paddingVertical: 5,
-    borderRadius: 20,
-    borderWidth: 1,
-  },
-  publishedBadge: { backgroundColor: '#ECFDF5', borderColor: '#A7F3D0' },
-  draftBadge: { backgroundColor: '#F1F5F9', borderColor: '#CBD5E1' },
-  statusText: {
-    fontSize: font.xs,
-    fontWeight: '700',
-    textTransform: 'capitalize',
-  },
-  publishedText: { color: '#047857' },
-  draftText: { color: '#475569' },
-  postFooter: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
-    marginTop: 14,
-    paddingTop: 12,
-  },
-  postMeta: { flex: 1, gap: 4, marginRight: 8 },
-  categoryText: { color: '#334155', fontSize: font.xs, fontWeight: '600' },
-  dateText: { color: '#94A3B8', fontSize: font.xs },
-  viewLiveButton: {
-    width: 38,
-    height: 38,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 10,
-    backgroundColor: '#EEF2FF',
-    marginRight: 8,
-  },
-  editButton: {
-    width: 38,
-    height: 38,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 10,
-    backgroundColor: '#EFF6FF',
-    marginRight: 8,
-  },
-  deleteButton: {
-    width: 38,
-    height: 38,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 10,
-    backgroundColor: '#FEF2F2',
-  },
-  centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10 },
-  helperText: { color: '#64748B', fontSize: font.sm },
-  emptyState: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  emptyIcon: {
-    width: 60,
-    height: 60,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#E2E8F0',
-    marginBottom: 14,
-  },
-  emptyTitle: { color: '#0F172A', fontSize: font.base, fontWeight: '700' },
-  emptyDescription: { color: '#64748B', fontSize: font.sm, marginTop: 5 },
-  emptyButton: {
-    marginTop: 18,
-    backgroundColor: '#4F46E5',
-    paddingHorizontal: 16,
-    paddingVertical: 11,
-    borderRadius: 10,
-  },
-  emptyButtonText: { color: '#FFFFFF', fontSize: font.sm, fontWeight: '700' },
-});
+const makeStyles = colors =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    header: {
+      minHeight: 68,
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: 16,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+      backgroundColor: colors.surface,
+    },
+    backButton: {
+      width: 40,
+      height: 40,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: 8,
+    },
+    headerTextWrap: { flex: 1 },
+    headerTitle: {
+      color: colors.text,
+      fontSize: font.lg,
+      fontWeight: '700',
+    },
+    headerSubtitle: {
+      color: colors.muted,
+      fontSize: font.xs,
+      marginTop: 2,
+    },
+    newPostButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      backgroundColor: colors.buttonBackground,
+      paddingHorizontal: 12,
+      paddingVertical: 9,
+      borderRadius: 10,
+    },
+    newPostText: {
+      color: colors.buttonText,
+      fontSize: font.sm,
+      fontWeight: '700',
+    },
+    listContent: {
+      paddingHorizontal: 16,
+      paddingTop: 16,
+      gap: 12,
+    },
+    emptyList: { flexGrow: 1 },
+    postCard: {
+      borderWidth: 1,
+      borderRadius: 14,
+      padding: 16,
+    },
+    postHeading: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: 10,
+    },
+    postTitleWrap: { flex: 1 },
+    postTitle: {
+      color: colors.text,
+      fontSize: font.base,
+      fontWeight: '700',
+    },
+    postSlug: {
+      color: colors.subtle,
+      fontSize: font.xs,
+      marginTop: 4,
+    },
+    statusBadge: {
+      paddingHorizontal: 9,
+      paddingVertical: 5,
+      borderRadius: 20,
+      borderWidth: 1,
+    },
+    statusText: {
+      fontSize: font.xs,
+      fontWeight: '700',
+      textTransform: 'capitalize',
+    },
+    postFooter: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+      marginTop: 14,
+      paddingTop: 12,
+    },
+    postMeta: { flex: 1, gap: 4, marginRight: 8 },
+    categoryText: { color: colors.muted, fontSize: font.xs, fontWeight: '600' },
+    dateText: { color: colors.subtle, fontSize: font.xs },
+    viewLiveButton: {
+      width: 38,
+      height: 38,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: 10,
+      marginRight: 8,
+    },
+    editButton: {
+      width: 38,
+      height: 38,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: 10,
+      marginRight: 8,
+    },
+    deleteButton: {
+      width: 38,
+      height: 38,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: 10,
+    },
+    centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10 },
+    helperText: { color: colors.muted, fontSize: font.sm },
+    emptyState: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
+    emptyIcon: {
+      width: 60,
+      height: 60,
+      borderRadius: 18,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: 14,
+    },
+    emptyTitle: { color: colors.text, fontSize: font.base, fontWeight: '700' },
+    emptyDescription: { color: colors.muted, fontSize: font.sm, marginTop: 5 },
+    emptyButton: {
+      marginTop: 18,
+      backgroundColor: colors.buttonBackground,
+      paddingHorizontal: 16,
+      paddingVertical: 11,
+      borderRadius: 10,
+    },
+    emptyButtonText: { color: colors.buttonText, fontSize: font.sm, fontWeight: '700' },
+  });

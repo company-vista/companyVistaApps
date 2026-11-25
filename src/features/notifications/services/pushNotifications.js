@@ -1,6 +1,7 @@
-import notifee, { AndroidImportance, AuthorizationStatus } from '@notifee/react-native';
+import notifee, { AndroidImportance, AuthorizationStatus, EventType } from '@notifee/react-native';
 import { getMessaging, getToken } from '@react-native-firebase/messaging';
 import { Platform } from 'react-native';
+import { navigateToNotification } from '../../../navigation/navigationRef';
 
 export const COMPANY_NOTIFICATION_CHANNEL_ID = 'companyvista_notifications';
 
@@ -36,6 +37,14 @@ export async function displayPushNotification(remoteMessage) {
             pressAction: { id: 'default' },
         },
     });
+}
+
+export function registerBackgroundNotificationHandlers() {
+  notifee.onBackgroundEvent(async ({ type, detail }) => {
+    if (type === EventType.PRESS) {
+      navigateToNotification(detail?.notification?.data || {});
+    }
+  });
 }
 
 export { getMessaging };

@@ -20,6 +20,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppSelector } from '../../../../store/hooks';
+import { useThemeColors, useResolvedThemeMode } from '../../../../theme/colors';
 import {
   createExpenseHead,
   deleteExpenseHead,
@@ -59,6 +60,9 @@ const formatDate = value => {
 const AdminExpenseHeadsScreen = () => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
+  const colors = useThemeColors();
+  const isDark = useResolvedThemeMode() === 'dark';
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const token = useAppSelector(state => state.auth.token);
   const [expenseHeads, setExpenseHeads] = useState([]);
   const [search, setSearch] = useState('');
@@ -203,7 +207,7 @@ const AdminExpenseHeadsScreen = () => {
       <View style={styles.headCard}>
         <View style={styles.cardHeader}>
           <View style={styles.headIcon}>
-            <Ionicons name="pricetag-outline" size={18} color="#2563EB" />
+            <Ionicons name="pricetag-outline" size={18} color={colors.accent} />
           </View>
           <View style={styles.headMain}>
             <Text style={styles.headTitle} numberOfLines={1}>
@@ -231,19 +235,19 @@ const AdminExpenseHeadsScreen = () => {
         <View style={styles.divider} />
         <View style={styles.metaRow}>
           <View style={styles.metaItem}>
-            <Ionicons name="folder-outline" size={13} color="#64748B" />
+            <Ionicons name="folder-outline" size={13} color={colors.muted} />
             <Text style={styles.metaText} numberOfLines={1}>
               {item.category || 'Uncategorized'}
             </Text>
           </View>
           <View style={styles.metaItem}>
-            <Ionicons name="globe-outline" size={13} color="#64748B" />
+            <Ionicons name="globe-outline" size={13} color={colors.muted} />
             <Text style={styles.metaText}>{item.country || '—'}</Text>
           </View>
         </View>
         <View style={styles.metaRow}>
           <View style={styles.metaItem}>
-            <Ionicons name="calendar-outline" size={13} color="#64748B" />
+            <Ionicons name="calendar-outline" size={13} color={colors.muted} />
             <Text style={styles.metaText}>Created {formatDate(item.createdAt)}</Text>
           </View>
         </View>
@@ -254,7 +258,7 @@ const AdminExpenseHeadsScreen = () => {
             onPress={() => openEdit(item)}
             accessibilityRole="button"
             accessibilityLabel="Edit expense head">
-            <Ionicons name="create-outline" size={16} color="#2563EB" />
+            <Ionicons name="create-outline" size={16} color={colors.accent} />
             <Text style={styles.editButtonText}>Edit</Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -264,10 +268,10 @@ const AdminExpenseHeadsScreen = () => {
             accessibilityRole="button"
             accessibilityLabel="Delete expense head">
             {deletingId === item._id ? (
-              <ActivityIndicator size="small" color="#DC2626" />
+              <ActivityIndicator size="small" color={colors.danger} />
             ) : (
               <>
-                <Ionicons name="trash-outline" size={15} color="#DC2626" />
+                <Ionicons name="trash-outline" size={15} color={colors.danger} />
                 <Text style={styles.deleteButtonText}>Delete</Text>
               </>
             )}
@@ -279,14 +283,17 @@ const AdminExpenseHeadsScreen = () => {
 
   return (
     <View style={styles.screen}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+      <StatusBar
+        barStyle={isDark ? 'light-content' : 'dark-content'}
+        backgroundColor={colors.background}
+      />
       <View style={[styles.header, { paddingTop: Math.max(insets.top, 10) + 8 }]}>
         <TouchableOpacity
           style={styles.backButton}
           onPress={() => navigation.goBack()}
           accessibilityRole="button"
           accessibilityLabel="Go back">
-          <Ionicons name="arrow-back" size={21} color="#1E293B" />
+          <Ionicons name="arrow-back" size={21} color={colors.text} />
         </TouchableOpacity>
         <View style={styles.headerText}>
           <Text style={styles.headerTitle}>Expense Heads</Text>
@@ -297,7 +304,7 @@ const AdminExpenseHeadsScreen = () => {
           onPress={openCreate}
           accessibilityRole="button"
           accessibilityLabel="Add expense head">
-          <Ionicons name="add" size={23} color="#FFFFFF" />
+          <Ionicons name="add" size={23} color={colors.buttonText} />
         </TouchableOpacity>
       </View>
 
@@ -318,17 +325,17 @@ const AdminExpenseHeadsScreen = () => {
 
       <View style={styles.toolbar}>
         <View style={styles.searchBox}>
-          <Ionicons name="search-outline" size={17} color="#94A3B8" />
+          <Ionicons name="search-outline" size={17} color={colors.subtle} />
           <TextInput
             style={styles.searchInput}
             value={search}
             onChangeText={setSearch}
             placeholder="Search expense heads..."
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={colors.inputPlaceholder}
           />
           {search ? (
             <TouchableOpacity onPress={() => setSearch('')}>
-              <Ionicons name="close-circle" size={17} color="#94A3B8" />
+              <Ionicons name="close-circle" size={17} color={colors.subtle} />
             </TouchableOpacity>
           ) : null}
         </View>
@@ -345,7 +352,7 @@ const AdminExpenseHeadsScreen = () => {
 
       {loading && expenseHeads.length === 0 ? (
         <View style={styles.centerState}>
-          <ActivityIndicator size="large" color="#2563EB" />
+          <ActivityIndicator size="large" color={colors.accent} />
           <Text style={styles.stateText}>Loading expense heads...</Text>
         </View>
       ) : (
@@ -362,21 +369,21 @@ const AdminExpenseHeadsScreen = () => {
             <RefreshControl
               refreshing={refreshing}
               onRefresh={() => loadHeads({ refresh: true })}
-              tintColor="#2563EB"
-              colors={['#2563EB']}
+              tintColor={colors.accent}
+              colors={[colors.accent]}
             />
           }
           ListEmptyComponent={
             <View style={styles.emptyState}>
               <View style={styles.emptyIcon}>
-                <Ionicons name="pricetags-outline" size={28} color="#94A3B8" />
+                <Ionicons name="pricetags-outline" size={28} color={colors.subtle} />
               </View>
               <Text style={styles.emptyTitle}>No expense heads found</Text>
               <Text style={styles.emptyMessage}>
                 Create your first expense head to start recording expenses.
               </Text>
               <TouchableOpacity style={styles.emptyAction} onPress={openCreate}>
-                <Ionicons name="add" size={17} color="#FFFFFF" />
+                <Ionicons name="add" size={17} color={colors.buttonText} />
                 <Text style={styles.emptyActionText}>Add expense head</Text>
               </TouchableOpacity>
             </View>
@@ -402,7 +409,7 @@ const AdminExpenseHeadsScreen = () => {
                   onPress={closeModal}
                   accessibilityRole="button"
                   accessibilityLabel="Close dialog">
-                  <Ionicons name="close" size={22} color="#64748B" />
+                  <Ionicons name="close" size={22} color={colors.text} />
                 </TouchableOpacity>
               </View>
 
@@ -416,7 +423,7 @@ const AdminExpenseHeadsScreen = () => {
                     value={form.name}
                     onChangeText={value => updateForm('name', value)}
                     placeholder="Enter expense head name"
-                    placeholderTextColor="#94A3B8"
+                    placeholderTextColor={colors.inputPlaceholder}
                   />
                   {errors.name ? (
                     <Text style={styles.fieldError}>{errors.name}</Text>
@@ -514,12 +521,12 @@ const AdminExpenseHeadsScreen = () => {
                   onPress={save}
                   disabled={saving}>
                   {saving ? (
-                    <ActivityIndicator size="small" color="#FFFFFF" />
+                    <ActivityIndicator size="small" color={colors.buttonText} />
                   ) : (
                     <Ionicons
                       name="checkmark-circle-outline"
                       size={18}
-                      color="#FFFFFF"
+                      color={colors.buttonText}
                     />
                   )}
                   <Text style={styles.saveButtonText}>
@@ -537,16 +544,16 @@ const AdminExpenseHeadsScreen = () => {
 
 export default AdminExpenseHeadsScreen;
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F8FAFC' },
+const makeStyles = colors => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingBottom: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: colors.border,
   },
   backButton: {
     width: 36,
@@ -554,16 +561,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     borderRadius: 10,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.sheet,
     marginRight: 10,
   },
   headerText: { flex: 1 },
-  headerTitle: { color: '#0F172A', fontSize: font.xl, fontWeight: '800' },
-  headerSubtitle: { color: '#64748B', fontSize: font.xs, marginTop: 3 },
+  headerTitle: { color: colors.text, fontSize: font.xl, fontWeight: '800' },
+  headerSubtitle: { color: colors.muted, fontSize: font.xs, marginTop: 3 },
   addButton: {
     width: 38,
     height: 38,
-    backgroundColor: '#2563EB',
+    backgroundColor: colors.buttonBackground,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
@@ -572,15 +579,15 @@ const styles = StyleSheet.create({
   summaryCard: {
     flex: 1,
     minWidth: 0,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 11,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     padding: 9,
   },
-  summaryLabel: { color: '#64748B', fontSize: font.caption, fontWeight: '700' },
-  summaryValue: { color: '#0F172A', fontSize: font.lg, fontWeight: '800', marginTop: 3 },
-  summaryHint: { color: '#94A3B8', fontSize: font.tiny, marginTop: 2 },
+  summaryLabel: { color: colors.muted, fontSize: font.caption, fontWeight: '700' },
+  summaryValue: { color: colors.text, fontSize: font.lg, fontWeight: '800', marginTop: 3 },
+  summaryHint: { color: colors.subtle, fontSize: font.tiny, marginTop: 2 },
   toolbar: {
     flexDirection: 'row',
     gap: 7,
@@ -591,8 +598,8 @@ const styles = StyleSheet.create({
   searchBox: {
     flex: 1,
     minHeight: 42,
-    backgroundColor: '#FFFFFF',
-    borderColor: '#E2E8F0',
+    backgroundColor: colors.inputBackground,
+    borderColor: colors.inputBorder,
     borderWidth: 1,
     borderRadius: 11,
     flexDirection: 'row',
@@ -600,14 +607,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     gap: 7,
   },
-  searchInput: { flex: 1, color: '#0F172A', fontSize: font.small, paddingVertical: 8 },
+  searchInput: { flex: 1, color: colors.text, fontSize: font.small, paddingVertical: 8 },
   headList: { flex: 1 },
   listContent: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 20 },
   emptyContent: { flexGrow: 1 },
   headCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     borderRadius: 14,
     padding: 13,
     marginBottom: 10,
@@ -617,23 +624,35 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 11,
-    backgroundColor: '#DBEAFE',
+    backgroundColor: colors.accentSoft,
     justifyContent: 'center',
     alignItems: 'center',
   },
   headMain: { flex: 1, minWidth: 0 },
-  headTitle: { color: '#0F172A', fontSize: font.sm, fontWeight: '800' },
-  headMeta: { color: '#64748B', fontSize: font.caption, marginTop: 3 },
+  headTitle: { color: colors.text, fontSize: font.sm, fontWeight: '800' },
+  headMeta: { color: colors.muted, fontSize: font.caption, marginTop: 3 },
   statusBadge: { borderRadius: 20, paddingHorizontal: 8, paddingVertical: 4 },
-  activeBadge: { backgroundColor: '#DCFCE7' },
-  inactiveBadge: { backgroundColor: '#FEE2E2' },
+  activeBadge: {
+    backgroundColor:
+      colors.mode === 'dark' ? 'rgba(34,197,94,0.18)' : colors.palette.hex_dcfce7,
+  },
+  inactiveBadge: {
+    backgroundColor:
+      colors.mode === 'dark' ? 'rgba(220,38,38,0.2)' : colors.palette.hex_fee2e2,
+  },
   statusText: { fontSize: font.tiny, fontWeight: '800' },
-  activeText: { color: '#15803D' },
-  inactiveText: { color: '#B91C1C' },
-  divider: { height: 1, backgroundColor: '#F1F5F9', marginVertical: 10 },
+  activeText: {
+    color:
+      colors.mode === 'dark' ? colors.palette.hex_4ade80 : colors.palette.hex_166534,
+  },
+  inactiveText: {
+    color:
+      colors.mode === 'dark' ? colors.palette.hex_fca5a5 : colors.palette.hex_b91c1c,
+  },
+  divider: { height: 1, backgroundColor: colors.border, marginVertical: 10 },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 5 },
   metaItem: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 5 },
-  metaText: { color: '#64748B', fontSize: font.caption, flexShrink: 1 },
+  metaText: { color: colors.muted, fontSize: font.caption, flexShrink: 1 },
   actionsRow: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
@@ -641,7 +660,7 @@ const styles = StyleSheet.create({
     marginTop: 11,
     paddingTop: 9,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: colors.border,
   },
   editButton: {
     flexDirection: 'row',
@@ -650,9 +669,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: colors.accentSoft,
   },
-  editButtonText: { color: '#2563EB', fontSize: font.caption, fontWeight: '700' },
+  editButtonText: { color: colors.accent, fontSize: font.caption, fontWeight: '700' },
   deleteButton: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -662,34 +681,35 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 6,
     borderRadius: 8,
-    backgroundColor: '#FEF2F2',
+    backgroundColor:
+      colors.mode === 'dark' ? 'rgba(220,38,38,0.16)' : colors.alertBackground,
   },
-  deleteButtonText: { color: '#DC2626', fontSize: font.caption, fontWeight: '700' },
+  deleteButtonText: { color: colors.danger, fontSize: font.caption, fontWeight: '700' },
   emptyState: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 28 },
   emptyIcon: {
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 13,
   },
-  emptyTitle: { color: '#1E293B', fontSize: font.md, fontWeight: '700' },
-  emptyMessage: { color: '#64748B', fontSize: font.small, textAlign: 'center', marginTop: 6 },
+  emptyTitle: { color: colors.text, fontSize: font.md, fontWeight: '700' },
+  emptyMessage: { color: colors.muted, fontSize: font.small, textAlign: 'center', marginTop: 6 },
   emptyAction: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#2563EB',
+    backgroundColor: colors.buttonBackground,
     borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 9,
     marginTop: 16,
   },
-  emptyActionText: { color: '#FFFFFF', fontSize: font.small, fontWeight: '700' },
+  emptyActionText: { color: colors.buttonText, fontSize: font.small, fontWeight: '700' },
   centerState: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28 },
-  stateText: { color: '#64748B', fontSize: font.sm, marginTop: 10 },
+  stateText: { color: colors.muted, fontSize: font.sm, marginTop: 10 },
   errorBanner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -697,19 +717,20 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginBottom: 7,
     padding: 10,
-    backgroundColor: '#FEF2F2',
+    backgroundColor:
+      colors.mode === 'dark' ? 'rgba(220,38,38,0.16)' : colors.alertBackground,
     borderRadius: 9,
   },
-  errorText: { color: '#B91C1C', fontSize: font.xs, flex: 1, marginRight: 8 },
-  retryText: { color: '#B91C1C', fontSize: font.xs, fontWeight: '700' },
+  errorText: { color: colors.danger, fontSize: font.xs, flex: 1, marginRight: 8 },
+  retryText: { color: colors.danger, fontSize: font.xs, fontWeight: '700' },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.45)',
+    backgroundColor: colors.backdrop,
     justifyContent: 'flex-end',
   },
   modalKeyboard: { width: '100%', maxHeight: '92%' },
   modalCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderTopLeftRadius: 18,
     borderTopRightRadius: 18,
     maxHeight: '100%',
@@ -721,24 +742,24 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: colors.border,
   },
-  modalTitle: { color: '#0F172A', fontSize: font.md, fontWeight: '800' },
+  modalTitle: { color: colors.text, fontSize: font.md, fontWeight: '800' },
   modalContent: { padding: 16 },
   field: { marginBottom: 16 },
-  label: { color: '#334155', fontSize: font.xs, fontWeight: '700', marginBottom: 6 },
+  label: { color: colors.muted, fontSize: font.xs, fontWeight: '700', marginBottom: 6 },
   input: {
     minHeight: 42,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.inputBorder,
     borderRadius: 9,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.inputBackground,
     paddingHorizontal: 11,
-    color: '#1E293B',
+    color: colors.text,
     fontSize: font.sm,
   },
-  inputError: { borderColor: '#DC2626' },
-  fieldError: { color: '#DC2626', fontSize: font.caption, marginTop: 4 },
+  inputError: { borderColor: colors.danger },
+  fieldError: { color: colors.danger, fontSize: font.caption, marginTop: 4 },
   choiceRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   choice: {
     minHeight: 32,
@@ -746,39 +767,39 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
-  choiceActive: { borderColor: '#3B82F6', backgroundColor: '#EFF6FF' },
-  choiceText: { color: '#64748B', fontSize: font.caption },
-  choiceTextActive: { color: '#1D4ED8', fontWeight: '700' },
+  choiceActive: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
+  choiceText: { color: colors.muted, fontSize: font.caption },
+  choiceTextActive: { color: colors.accent, fontWeight: '700' },
   modalActions: {
     flexDirection: 'row',
     gap: 10,
     paddingHorizontal: 16,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: colors.border,
   },
   cancelModalButton: {
     flex: 1,
     minHeight: 46,
     borderRadius: 11,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: colors.sheet,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  cancelModalText: { color: '#64748B', fontSize: font.sm, fontWeight: '700' },
+  cancelModalText: { color: colors.muted, fontSize: font.sm, fontWeight: '700' },
   saveButton: {
     flex: 1,
     minHeight: 46,
     borderRadius: 11,
-    backgroundColor: '#2563EB',
+    backgroundColor: colors.buttonBackground,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 7,
   },
   disabledButton: { opacity: 0.6 },
-  saveButtonText: { color: '#FFFFFF', fontSize: font.sm, fontWeight: '800' },
+  saveButtonText: { color: colors.buttonText, fontSize: font.sm, fontWeight: '800' },
 });

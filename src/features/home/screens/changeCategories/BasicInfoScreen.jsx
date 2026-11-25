@@ -30,6 +30,12 @@ const FIELDS = [
     { key: 'addr', label: 'Local address', shortLabel: 'Address' },
     { key: 'rep', label: 'Local representative', shortLabel: 'Representative' },
 ];
+const CATEGORY_FIELDS = {
+    'Company info': ['name', 'web', 'act', 'intro'],
+    'Shareholder/Director': ['sh'],
+    'Local address': ['addr'],
+    'Local Rep.': ['rep'],
+};
 const INITIAL_SHAREHOLDER = {
     firstName: '',
     lastName: '',
@@ -78,12 +84,6 @@ const FormField = ({ label, value, placeholder, onChangeText, multiline = false,
 const BasicInfoScreen = ({ onBackPress, companyId, clientId, urgency, selectedCategory }) => {
     const colors = useThemeColors();
     const token = useAppSelector(state => state.auth.token);
-    const CATEGORY_FIELDS = {
-        'Company info': ['name', 'web', 'act', 'intro'],
-        'Shareholder/Director': ['sh'],
-        'Local address': ['addr'],
-        'Local Rep.': ['rep'],
-    };
     const initialFields = selectedCategory ? CATEGORY_FIELDS[selectedCategory] : undefined;
     const [selected, setSelected] = useState(() => initialFields ? new Set(initialFields) : new Set());
     const [formValues, setFormValues] = useState(INITIAL_FORM);

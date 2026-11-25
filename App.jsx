@@ -27,6 +27,8 @@ import { Settings } from 'react-native-fbsdk-next';
 import styles from './App.styles';
 
 import RootStack from './src/navigation/RootStack';
+import { AdminNotificationsProvider } from './src/features/admin/notifications/context/AdminNotificationsContext';
+import PushNotificationsProvider from './src/features/notifications/context/PushNotificationsProvider';
 // import logoImage from './src/assets/images/Logo1.png';
 import companyLogo from './src/assets/images/newSplashScreens.gif';
 import logoR from './src/assets/images/logoR.png';
@@ -120,7 +122,11 @@ function AppContent() {
         {showSplash || isRestoring ? (
           <SplashScreen />
         ) : (
-          <RootStack />
+          <PushNotificationsProvider>
+            <AdminNotificationsProvider>
+              <RootStack />
+            </AdminNotificationsProvider>
+          </PushNotificationsProvider>
         )}
         <View style={{ position: 'absolute', bottom: 0, left: 0, right: 0, zIndex: 9999, elevation: 9999 }}>
           <Toast config={toastConfig} position="bottom" bottomOffset={80} />

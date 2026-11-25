@@ -12,7 +12,8 @@ import {
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import RNHTMLtoPDF from 'react-native-html-to-pdf';
-import { styles } from './formationDocumentsStyles';
+import { useThemeColors } from '../../../../../theme/colors';
+import { makeStyles } from './formationDocumentsStyles';
 
 const getClientDisplayName = client => {
   if (!client || typeof client !== 'object') return '';
@@ -73,6 +74,8 @@ const esc = s =>
 
 const FormationDocumentModal = ({ company, visible, onClose }) => {
   const insets = useSafeAreaInsets();
+  const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const [fields, setFields] = useState(() =>
     buildInitialFormationFields(company),
   );
@@ -118,7 +121,7 @@ const FormationDocumentModal = ({ company, visible, onClose }) => {
       .join('');
     return [
       '<!DOCTYPE html><html><head><meta charset="utf-8" />',
-      '<style>body{font-family:Times New Roman,serif;font-size:12pt;line-height:1.6;color:#111}.header{text-align:center;margin-bottom:40px}.company{font-size:18pt;font-weight:bold;text-transform:uppercase}.section{margin-bottom:24px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #ccc;padding:8px;text-align:left}.sign{margin-top:60px}.line{border-bottom:1px solid #111;width:260px;margin-top:40px}</style>',
+      '<style>body{font-family:Times New Roman,serif;font-size:12pt;line-height:1.6;color:rgb(17,17,17)}.header{text-align:center;margin-bottom:40px}.company{font-size:18pt;font-weight:bold;text-transform:uppercase}.section{margin-bottom:24px}table{width:100%;border-collapse:collapse}td,th{border:1px solid rgb(204,204,204);padding:8px;text-align:left}.sign{margin-top:60px}.line{border-bottom:1px solid rgb(17,17,17);width:260px;margin-top:40px}</style>',
       '</head><body>',
       '<div class="header"><div class="company">' +
         esc(fields.companyName) +
@@ -190,7 +193,7 @@ const FormationDocumentModal = ({ company, visible, onClose }) => {
             </Text>
           </View>
           <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-            <Ionicons name="close" size={20} color="#475569" />
+            <Ionicons name="close" size={20} color={colors.muted} />
           </TouchableOpacity>
         </View>
         <ScrollView
@@ -272,7 +275,7 @@ const FormationDocumentModal = ({ company, visible, onClose }) => {
           >
             <Text style={styles.sectionTitle}>Officers</Text>
             <TouchableOpacity style={styles.addBtn} onPress={addOfficer}>
-              <Ionicons name="add" size={14} color="#4F46E5" />
+              <Ionicons name="add" size={14} color={colors.accent} />
               <Text style={styles.addBtnText}>Add Officer</Text>
             </TouchableOpacity>
           </View>
@@ -294,7 +297,7 @@ const FormationDocumentModal = ({ company, visible, onClose }) => {
                 style={styles.removeBtn}
                 onPress={() => removeOfficer(o.id)}
               >
-                <Ionicons name="trash-outline" size={18} color="#DC2626" />
+                <Ionicons name="trash-outline" size={18} color={colors.danger} />
               </TouchableOpacity>
             </View>
           ))}
@@ -310,7 +313,7 @@ const FormationDocumentModal = ({ company, visible, onClose }) => {
           >
             <Text style={styles.sectionTitle}>Directors</Text>
             <TouchableOpacity style={styles.addBtn} onPress={addDirector}>
-              <Ionicons name="add" size={14} color="#4F46E5" />
+              <Ionicons name="add" size={14} color={colors.accent} />
               <Text style={styles.addBtnText}>Add Director</Text>
             </TouchableOpacity>
           </View>
@@ -326,7 +329,7 @@ const FormationDocumentModal = ({ company, visible, onClose }) => {
                 style={styles.removeBtn}
                 onPress={() => removeDirector(d.id)}
               >
-                <Ionicons name="trash-outline" size={18} color="#DC2626" />
+                <Ionicons name="trash-outline" size={18} color={colors.danger} />
               </TouchableOpacity>
             </View>
           ))}
@@ -345,7 +348,7 @@ const FormationDocumentModal = ({ company, visible, onClose }) => {
             <Text style={styles.primaryBtnText}>
               {generating ? 'Generating...' : 'Generate PDF'}
             </Text>
-            <Ionicons name="download-outline" size={16} color="#FFFFFF" />
+            <Ionicons name="download-outline" size={16} color={colors.buttonText} />
           </TouchableOpacity>
         </View>
       </View>

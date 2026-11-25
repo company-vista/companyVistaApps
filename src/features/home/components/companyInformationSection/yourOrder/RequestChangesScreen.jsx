@@ -202,7 +202,7 @@ const RequestChangesScreen = ({ onBackPress, companyId: companyIdProp = null, qu
               activeOpacity={0.8}
               onPress={handleSend}
             >
-              {sending ? <ActivityIndicator size="small" color={themePalette.hex_0a0c16} /> : <Ionicons name="arrow-forward" size={18} color={themePalette.hex_0a0c16} />}
+              {sending ? <ActivityIndicator size="small" color={colors.buttonText} /> : <Ionicons name="arrow-forward" size={18} color={colors.buttonText} />}
             </TouchableOpacity>
           </View>
           <Text style={[styles.disclaimerText, { color: colors.muted }]}>Quote stays valid while under revision</Text>
@@ -217,8 +217,8 @@ const styles = makeThemeStyles(() => StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: s(16), paddingVertical: s(12) },
   iconButton: { width: 36, height: 36, borderRadius: 10, backgroundColor: themePalette.hex_161928, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: themePalette.hex_1c2035 },
   scrollContent: { paddingHorizontal: s(16), paddingBottom: s(20) },
-  title: { fontSize: font.displayLarge, fontWeight: '600', color: themePalette.hex_ffffff, marginTop: s(8) },
-  titleItalic: { fontStyle: 'italic', color: themePalette.hex_d0a85c, fontWeight: '300' },
+  title: { fontSize: font.display, fontWeight: '400', color: themePalette.hex_ffffff, marginTop: s(8) },
+  titleItalic: { fontStyle: 'italic', color: themePalette.hex_d0a85c, fontWeight: 'normal' },
   subtitle: { fontSize: font.bodySmall, color: themePalette.hex_7b8cb2, marginTop: s(4), marginBottom: s(20) },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', marginVertical: s(14) },
   sectionTitle: { fontSize: font.small, fontWeight: '700', color: themePalette.hex_555c77, letterSpacing: 0.8 },
