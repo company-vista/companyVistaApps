@@ -62,6 +62,7 @@ const LoginScreen = ({ navigation, route }) => {
   const { isLoading, loginErrors: errors } = useAppSelector(state => state.auth);
   const colors = useThemeColors();
   const isDark = colors.mode === 'dark';
+  const inputBorderColor = isDark ? themePalette.rgba_255_255_255_0_25 : themePalette.hex_94a3b8;
 
   async function handleLogin() {
     if (isLoading) return;
@@ -78,7 +79,7 @@ const LoginScreen = ({ navigation, route }) => {
           // Silent - no error toast, dashboard is blocked via RootStack
           // User will be taken to complete registration flow
         } else {
-          Toast.show({ type: 'success', text1: 'Login successful', text2: 'Welcome back!' });
+          Toast.show({ type: 'success', text1: 'Login successful' });
         }
       }
     } else {
@@ -125,7 +126,7 @@ const LoginScreen = ({ navigation, route }) => {
         if (user?.isCompleteRegistration === false) {
           // Silent - for incomplete users
         } else {
-          Toast.show({ type: 'success', text1: 'Login successful', text2: 'Welcome back!' });
+          Toast.show({ type: 'success', text1: 'Login successful' });
         }
       }
     } catch (error) {
@@ -149,12 +150,8 @@ const LoginScreen = ({ navigation, route }) => {
           <Image source={logoR} style={styles.topLogo} />
         </View>
 
-        {/* Main Title */}
-        <Text style={[styles.mainTitle, { color: colors.text }]}>
-          Welcome <Text style={styles.italicTitle}>back</Text>
-        </Text>
         <Text style={[styles.subtitle, { color: colors.muted }]}>
-          Log in to manage your companies, compliance and invoices.
+          Sign in to manage companies, compliance, and invoices.
         </Text>
 
         {/* Account Type Toggle */}
@@ -188,7 +185,7 @@ const LoginScreen = ({ navigation, route }) => {
         {loginMethod === 'email' ? (
           <>
             <Text style={[styles.inputLabel, { color: colors.subtle }]}>EMAIL ADDRESS</Text>
-            <View style={[styles.inputContainer, { backgroundColor: colors.inputBackground, borderColor: colors.inputBorder }, errors.email && styles.inputContainerError]}>
+            <View style={[styles.inputContainer, { backgroundColor: colors.inputBackground, borderColor: inputBorderColor }, errors.email && styles.inputContainerError]}>
               <Ionicons name="mail" size={16} color={colors.subtle} />
               <TextInput
                 style={[styles.textInput, { color: colors.inputText }]}
@@ -207,12 +204,12 @@ const LoginScreen = ({ navigation, route }) => {
           <>
             <Text style={[styles.inputLabel, { color: colors.subtle }]}>MOBILE NUMBER</Text>
             <View style={styles.phoneRow}>
-              <TouchableOpacity style={[styles.countryCodePicker, { backgroundColor: colors.inputBackground, borderColor: colors.inputBorder }]} activeOpacity={0.8} onPress={() => setShowCodePicker(true)}>
+              <TouchableOpacity style={[styles.countryCodePicker, { backgroundColor: colors.inputBackground, borderColor: inputBorderColor }]} activeOpacity={0.8} onPress={() => setShowCodePicker(true)}>
                 <Text style={[styles.flagText, { color: colors.subtle }]}>{countryIso}</Text>
                 <Text style={[styles.codeText, { color: colors.inputText }]}>{countryCode}</Text>
                 <Ionicons name="chevron-down" size={12} color={colors.subtle} />
               </TouchableOpacity>
-              <View style={[styles.phoneInputContainer, { backgroundColor: colors.inputBackground, borderColor: colors.inputBorder }, errors.phone && styles.inputContainerError]}>
+              <View style={[styles.phoneInputContainer, { backgroundColor: colors.inputBackground, borderColor: inputBorderColor }, errors.phone && styles.inputContainerError]}>
                 <TextInput
                   style={[styles.textInput, { color: colors.inputText }]}
                   value={phone}
@@ -229,7 +226,7 @@ const LoginScreen = ({ navigation, route }) => {
 
         {/* Password Input */}
         <Text style={[styles.inputLabel, { color: colors.subtle }]}>PASSWORD</Text>
-        <View style={[styles.inputContainer, { backgroundColor: colors.inputBackground, borderColor: colors.inputBorder }, errors.password && styles.inputContainerError]}>
+        <View style={[styles.inputContainer, { backgroundColor: colors.inputBackground, borderColor: inputBorderColor }, errors.password && styles.inputContainerError]}>
           <Ionicons name="lock-closed" size={16} color={colors.subtle} />
           <TextInput
             style={[styles.textInput, { color: colors.inputText }]}

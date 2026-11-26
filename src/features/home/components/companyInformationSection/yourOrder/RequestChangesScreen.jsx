@@ -27,6 +27,7 @@ import { requestQuoteChange } from './api/quoteApi';
 const RequestChangesScreen = ({ onBackPress, companyId: companyIdProp = null, quote = null }) => {
   const colors = useThemeColors();
   const isLight = colors.mode === 'light';
+  const bottomButtonBg = colors.bottomButtonBackground;
   const insets = useSafeAreaInsets();
   const scrollRef = useRef(null);
   const user = useAppSelector(s => s.auth.user);
@@ -198,7 +199,7 @@ const RequestChangesScreen = ({ onBackPress, companyId: companyIdProp = null, qu
             </View>
             <TouchableOpacity
               disabled={sending || !inputText.trim()}
-              style={[styles.sendButtonSmall, { backgroundColor: colors.buttonBackground, opacity: sending || !inputText.trim() ? 0.6 : 1 }]}
+              style={[styles.sendButtonSmall, { backgroundColor: bottomButtonBg, opacity: sending || !inputText.trim() ? 0.6 : 1 }]}
               activeOpacity={0.8}
               onPress={handleSend}
             >

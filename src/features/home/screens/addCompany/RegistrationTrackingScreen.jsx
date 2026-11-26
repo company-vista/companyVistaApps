@@ -277,6 +277,7 @@ const PACKAGE_TIMES = {
 export default function RegistrationTrackingScreen({ onBackPress, onAddCompany, onEditPress, onContactSupport, onPayPress, onSetupPress, companyId, onRefreshCompanies }) {
   const safeAreaInsets = useSafeAreaInsets();
   const colors = useThemeColors();
+  const isLight = colors.mode === 'light';
   const token = useAppSelector(state => state.auth.token);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -583,9 +584,9 @@ export default function RegistrationTrackingScreen({ onBackPress, onAddCompany, 
         )}
 
         {isPaymentPending && (
-          <TouchableOpacity style={[styles.actionButton, { backgroundColor: colors.primary }]} onPress={onPayPress}>
-            <FontAwesome name="credit-card" size={16} color={colors.primaryText} />
-            <Text style={[styles.actionButtonText, { color: colors.primaryText }]}>Pay now to continue registration</Text>
+          <TouchableOpacity style={[styles.actionButton, { backgroundColor: isLight ? colors.bottomButtonBackground : colors.primary }]} onPress={onPayPress}>
+            <FontAwesome name="credit-card" size={16} color={isLight ? colors.buttonText : colors.primaryText} />
+            <Text style={[styles.actionButtonText, { color: isLight ? colors.buttonText : colors.primaryText }]}>Pay now to continue registration</Text>
           </TouchableOpacity>
         )}
 

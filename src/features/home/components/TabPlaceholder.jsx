@@ -338,7 +338,7 @@ function TabPlaceholder({ icon = 'exclamation-circle', title = 'Address Complian
         ) : loadError ? (
             <View style={[styles.mainCard, mainCardStyle]}>
                 <Text style={[styles.sectionSubtitle, { color: colors.muted }]}>Compliance data could not be loaded.</Text>
-                <Pressable onPress={() => setRefreshKey(value => value + 1)} style={[styles.renewButton, { backgroundColor: colors.buttonBackground }]}>
+                <Pressable onPress={() => setRefreshKey(value => value + 1)} style={[styles.renewButton, { backgroundColor: colors.bottomButtonBackground }]}>
                     <Text style={[styles.renewButtonText, { color: colors.buttonText }]}>Retry</Text>
                 </Pressable>
             </View>
@@ -383,7 +383,7 @@ function TabPlaceholder({ icon = 'exclamation-circle', title = 'Address Complian
                         {shouldShowRenewButton(action) ? (<Pressable onPress={(event) => {
                             event.stopPropagation();
                             handleRenewPress(action);
-                        }} style={[styles.renewButton, { backgroundColor: colors.buttonBackground }]}>
+                        }} style={[styles.renewButton, { backgroundColor: colors.bottomButtonBackground }]}>
                             <Text style={[styles.renewButtonText, { color: colors.buttonText }]}>Renew Now</Text>
                             {/* <FontAwesome name="chevron-right" size={14} color={colors.muted} style={styles.arrowIcon}/> */}
                         </Pressable>) : null}

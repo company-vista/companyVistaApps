@@ -2,6 +2,7 @@ import axios from 'axios';
 import { API_BASE_URL } from '../../../../config/api';
 
 const NOTIFICATIONS_ROUTE = `${API_BASE_URL}/api/admin/notifications`;
+const DEVICE_TOKEN_ROUTE = `${NOTIFICATIONS_ROUTE}/device-token`;
 const REQUEST_TIMEOUT_MS = 20000;
 
 const getHeaders = token => {
@@ -69,8 +70,43 @@ export async function markAllAdminNotificationsAsRead({ token }) {
 export async function deleteAdminNotification({ token, id }) {
   if (!id) throw new Error('Notification ID is missing.');
   const response = await request(
-    { method: 'delete', url: `${NOTIFICATIONS_ROUTE}/${encodeURIComponent(id)}` },
+    {
+      method: 'delete',
+      url: `${NOTIFICATIONS_ROUTE}/${encodeURIComponent(id)}`,
+    },
     token,
   );
   return response.data;
+}
+
+export async function registerAdminDeviceToken({ token, deviceToken, platform = 'android' }) {
+  try {
+    await request(
+      {
+        method: 'post',
+        url: DEVICE_TOKEN_ROUTE,
+        data: { token: deviceToken, platform },
+      },
+      token,
+    );
+    return { isSuccess: true };
+  } catch (error) {
+    return { isSuccess: false, error: error?.message || 'Failed to register admin device.' };
+  }
+}
+
+export async function unregisterAdminDeviceToken({ token, deviceToken }) {
+  try {
+    await request(
+      {
+        method: 'delete',
+        url: DEVICE_TOKEN_ROUTE,
+        data: { token: deviceToken },
+      },
+      token,
+    );
+    return { isSuccess: true };
+  } catch (error) {
+    return { isSuccess: false, error: error?.message || 'Failed to unregister admin device.' };
+  }
 }

@@ -275,7 +275,7 @@ const ComplianceHistoryScreen = () => {
                             <Text style={[styles.summaryValue, { color: colors.text }]}>{capitalizeCompanyName(selectedAction.status)}</Text>
                         </View>
                     </View>
-                    {showRenewButton ? (<Pressable style={[styles.renewButton, { backgroundColor: colors.buttonBackground }]} onPress={() => {
+                    {showRenewButton ? (<Pressable style={[styles.renewButton, { backgroundColor: colors.bottomButtonBackground }]} onPress={() => {
                         if (selectedAction.id === 'address')
                             navigation.navigate('AddressRenewal', { selectedAction });
                         else if (selectedAction.id === 'resident')

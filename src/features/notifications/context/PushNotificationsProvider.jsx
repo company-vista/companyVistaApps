@@ -17,29 +17,46 @@ import {
   registerClientDeviceToken,
   unregisterClientDeviceToken,
 } from '../api/notificationsApi';
+import {
+  registerAdminDeviceToken,
+  unregisterAdminDeviceToken,
+} from '../../admin/notifications/api/adminNotificationsApi';
 import { navigateToNotification } from '../../../navigation/navigationRef';
+
+const registerDeviceToken = ({ token, deviceToken, isAdmin }) =>
+  isAdmin
+    ? registerAdminDeviceToken({ token, deviceToken })
+    : registerClientDeviceToken({ token, deviceToken });
+
+const unregisterDeviceToken = ({ token, deviceToken, isAdmin }) =>
+  isAdmin
+    ? unregisterAdminDeviceToken({ token, deviceToken })
+    : unregisterClientDeviceToken({ token, deviceToken });
 
 const PushNotificationsProvider = ({ children }) => {
   const { token, isAuthenticated, isRestoring, isAdmin } = useAppSelector(state => state.auth);
   const isDemoToken = typeof token === 'string' && token.startsWith('demo-token');
-  // Push sirf client ke liye — admin side push hataya gaya hai.
-  const canRegister =
-    !isRestoring && isAuthenticated && Boolean(token) && !isDemoToken && !isAdmin;
+  // Push client aur admin dono ke liye — role ke hisaab se alag endpoint par register karte hain.
+  const canRegister = !isRestoring && isAuthenticated && Boolean(token) && !isDemoToken;
   const registeredTokenRef = useRef('');
   const registeredAuthTokenRef = useRef('');
+  const registeredRoleRef = useRef(null);
   const failedRegistrationKeyRef = useRef('');
+  const inFlightRegistrationRef = useRef('');
   const seenIdsRef = useRef(new Set());
 
   useEffect(() => {
     if (!canRegister) {
       if (registeredTokenRef.current && registeredAuthTokenRef.current) {
-        unregisterClientDeviceToken({
+        unregisterDeviceToken({
           token: registeredAuthTokenRef.current,
           deviceToken: registeredTokenRef.current,
+          isAdmin: registeredRoleRef.current,
         }).catch(() => {});
       }
       registeredTokenRef.current = '';
       registeredAuthTokenRef.current = '';
+      registeredRoleRef.current = null;
       return undefined;
     }
 
@@ -47,11 +64,21 @@ const PushNotificationsProvider = ({ children }) => {
     const registrationKey = token;
 
     const register = async deviceToken => {
-      if (!deviceToken || cancelled || registeredTokenRef.current === deviceToken) return;
+      if (!deviceToken || cancelled) return;
       if (failedRegistrationKeyRef.current === registrationKey) return;
+      const registrationInFlight = `${token}:${deviceToken}:${isAdmin}`;
+      if (inFlightRegistrationRef.current === registrationInFlight) return;
+      inFlightRegistrationRef.current = registrationInFlight;
+      const sameRegistration =
+        registeredTokenRef.current === deviceToken &&
+        registeredAuthTokenRef.current === token &&
+        registeredRoleRef.current === isAdmin;
+      if (sameRegistration) return;
       const previousToken = registeredTokenRef.current;
+      const previousAuthToken = registeredAuthTokenRef.current;
+      const previousRole = registeredRoleRef.current;
       try {
-        const result = await registerClientDeviceToken({ token, deviceToken });
+        const result = await registerDeviceToken({ token, deviceToken, isAdmin });
         if (cancelled) return;
         if (result && result.isSuccess === false) {
           // Ek baar fail ho gaya to usi auth token ke liye dobara API hit nahi
@@ -62,18 +89,29 @@ const PushNotificationsProvider = ({ children }) => {
         }
         registeredTokenRef.current = deviceToken;
         registeredAuthTokenRef.current = token;
-        if (previousToken && previousToken !== deviceToken) {
-          await unregisterClientDeviceToken({ token, deviceToken: previousToken }).catch(() => {});
+        registeredRoleRef.current = isAdmin;
+        if (previousToken && !sameRegistration) {
+          await unregisterDeviceToken({
+            token: previousAuthToken,
+            deviceToken: previousToken,
+            isAdmin: previousRole,
+          }).catch(() => {});
         }
       } catch (error) {
         failedRegistrationKeyRef.current = registrationKey;
         console.warn('[push] Device token registration failed:', error?.message || String(error));
+      } finally {
+        inFlightRegistrationRef.current = '';
       }
     };
 
     const setup = async () => {
       if (cancelled) return;
-      if (registeredTokenRef.current && registeredAuthTokenRef.current === token) return;
+      if (
+        registeredTokenRef.current &&
+        registeredAuthTokenRef.current === token &&
+        registeredRoleRef.current === isAdmin
+      ) return;
       if (failedRegistrationKeyRef.current === registrationKey) return;
       try {
         const deviceToken = await initializePushNotifications();
@@ -134,7 +172,7 @@ const PushNotificationsProvider = ({ children }) => {
       unsubscribeForeground();
       appStateSubscription.remove();
     };
-  }, [canRegister, token]);
+  }, [canRegister, token, isAdmin]);
 
   return children;
 };

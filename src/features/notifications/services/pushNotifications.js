@@ -1,9 +1,9 @@
-import notifee, { AndroidImportance, AuthorizationStatus, EventType } from '@notifee/react-native';
+import notifee, { AndroidCategory, AndroidImportance, AuthorizationStatus, EventType } from '@notifee/react-native';
 import { getMessaging, getToken } from '@react-native-firebase/messaging';
 import { Platform } from 'react-native';
 import { navigateToNotification } from '../../../navigation/navigationRef';
 
-export const COMPANY_NOTIFICATION_CHANNEL_ID = 'companyvista_notifications';
+export const COMPANY_NOTIFICATION_CHANNEL_ID = 'companyvista_notifications_v2';
 
 export async function initializePushNotifications() {
     if (Platform.OS !== 'android') return null;
@@ -34,6 +34,10 @@ export async function displayPushNotification(remoteMessage) {
         data,
         android: {
             channelId: COMPANY_NOTIFICATION_CHANNEL_ID,
+            importance: AndroidImportance.HIGH,
+            category: AndroidCategory.MESSAGE,
+            sound: 'default',
+            vibration: true,
             pressAction: { id: 'default' },
         },
     });

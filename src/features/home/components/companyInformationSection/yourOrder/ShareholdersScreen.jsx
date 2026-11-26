@@ -18,6 +18,7 @@ import { ArrowRight } from 'lucide-react-native';
 
 const ShareholdersScreen2 = ({ onBackPress, onContinue }) => {
   const colors = useThemeColors(); const isLight = colors.mode === 'light';
+  const bottomButtonBg = colors.bottomButtonBackground;
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.container, { paddingTop: insets.top, backgroundColor: colors.background }]}>
@@ -130,7 +131,7 @@ const ShareholdersScreen2 = ({ onBackPress, onContinue }) => {
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + s(12), backgroundColor: colors.background, borderTopColor: colors.border }]}>
-        <TouchableOpacity style={[styles.continueButton, { backgroundColor: colors.buttonBackground }]} onPress={onContinue}>
+        <TouchableOpacity style={[styles.continueButton, { backgroundColor: bottomButtonBg }]} onPress={onContinue}>
           <Text style={[styles.continueButtonText, { color: colors.buttonText }]}>Continue to KYC</Text>
           <ArrowRight color={colors.buttonText} size={18} style={{ marginLeft: s(8) }} />
         </TouchableOpacity>

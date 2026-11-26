@@ -31,6 +31,7 @@ const OrderDetailsScreen = ({
 }) => {
   const colors = useThemeColors();
   const isLight = colors.mode === 'light';
+  const bottomButtonBg = colors.bottomButtonBackground;
   const insets = useSafeAreaInsets();
   const registration = useAppSelector((state) => state.companyRegistration);
   const fallbackCompany = useAppSelector((state) => state.auth.user?.companies?.[0]);
@@ -309,7 +310,7 @@ const OrderDetailsScreen = ({
         {/* Action Button - enable only when admin quote amount filled */}
         <TouchableOpacity
           disabled={!isNextEnabled}
-          style={[styles.nextButton, { backgroundColor: isNextEnabled ? colors.buttonBackground : colors.border, opacity: isNextEnabled ? 1 : 0.6 }]}
+          style={[styles.nextButton, { backgroundColor: isNextEnabled ? bottomButtonBg : colors.border, opacity: isNextEnabled ? 1 : 0.6 }]}
           activeOpacity={0.85}
           onPress={isNextEnabled ? () => (onNextPress ? onNextPress(effectiveQuote) : onMessagePress?.(effectiveQuote)) : undefined}
         >

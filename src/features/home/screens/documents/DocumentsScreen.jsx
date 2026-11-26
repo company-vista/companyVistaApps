@@ -19,7 +19,7 @@ export default function DocumentsScreen({ selectedCompany, onBackPress, onDocume
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{
-            paddingHorizontal: s(12),
+            paddingHorizontal: s(8),
             paddingBottom: safeAreaInsets.bottom + 24,
         }}>
         <DocumentsTabContent selectedCompany={selectedCompany} onDocumentViewPress={onDocumentViewPress}/>
@@ -30,7 +30,7 @@ export default function DocumentsScreen({ selectedCompany, onBackPress, onDocume
 const styles = StyleSheet.create({
     screen: { flex: 1 },
     headerArea: {
-        paddingHorizontal: s(12),
+        paddingHorizontal: s(8),
         paddingBottom: 12,
         marginBottom: 8,
     },

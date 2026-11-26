@@ -572,7 +572,7 @@ export const appThemes = {
         // Surfaces & Cards
         surface: '#FFFFFF',
         surfaceAlt: '#ECFEFF',
-        cardHighlight: '#EFF6FF',
+        cardHighlight: '#FFF',
         cardElevated: '#FFFFFF', // Translucency remove karke solid rakha hai cleaner look ke liye
         sheet: '#F1F5F9',
 
@@ -593,11 +593,12 @@ export const appThemes = {
         primary: '#0F6B5E',       // Main Brand / Action Color (teal-500)
         primaryText: '#042F2E',   // Text on soft primary surfaces
         accent: '#2563EB',        // Solid Deep Accent (teal-700)
-        accentSoft: '#CCFBF1',    // Light Teal Background (teal-100)
+        accentSoft: '#E0F2FE',    // Light Teal Background (teal-100)
 
         // Buttons (Aligned with Teal Primary Palette)
-        buttonBackground: '#0D9488', // Primary Teal Action Button (teal-600)
+        buttonBackground: '#0F766E', // Primary Teal Action Button (teal-600)
         buttonText: '#FFFFFF',       // Clean White Text on Teal Button
+        bottomButtonBackground: '#2563EB',
         // Agar Gold/Yellow button intentionally rakhna tha, to ye try karein:
         // buttonBackground: '#EAB308',
         // buttonText: '#0F172A',
@@ -646,6 +647,7 @@ export const appThemes = {
         primaryText: '#042f2e',
         buttonBackground: '#D4AF37',
         buttonText: '#2A2108',
+        bottomButtonBackground: '#D4AF37',
         accent: '#5eead5e1',
         accentSoft: '#134e4a',
         activeNav: '#134e4a',

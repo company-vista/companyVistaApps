@@ -23,6 +23,7 @@ import { s } from '../../../../../theme/responsive';
 
 const PaymentMethodScreen = ({ onBackPress, onSelectPayment, invoice, amount = 3090, companyId, onPaymentSuccess }) => {
   const colors = useThemeColors(); const isLight = colors.mode === 'light';
+  const bottomButtonBg = colors.bottomButtonBackground;
   const insets = useSafeAreaInsets();
   const [selected, setSelected] = useState(null);
   const [upiExpanded, setUpiExpanded] = useState(false);
@@ -116,6 +117,7 @@ const PaymentMethodScreen = ({ onBackPress, onSelectPayment, invoice, amount = 3
         <StripeOneTimePayment
           invoice={paymentInvoice}
           label="Pay with Stripe"
+          buttonStyle={{ backgroundColor: bottomButtonBg }}
           onInitiated={() => {
             setIsPaymentPending(true);
           }}
@@ -136,6 +138,7 @@ const PaymentMethodScreen = ({ onBackPress, onSelectPayment, invoice, amount = 3
         <RazorpayOneTimePayment
           invoice={paymentInvoice}
           label={selected === 'upi' ? 'Pay with UPI' : 'Pay with Razorpay'}
+          buttonStyle={{ backgroundColor: bottomButtonBg }}
           onInitiated={() => {
             setIsPaymentPending(true);
           }}

@@ -154,6 +154,7 @@ const QuoteBreakdownScreen = ({ onBackPress, onAccept, onDecline, quote }) => {
   const price = (amount) => fmt(amount, selectedCurrency);
 
   const isLight = colors.mode === 'light';
+  const bottomButtonBg = colors.bottomButtonBackground;
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
       if (showRequestChanges) {
@@ -329,7 +330,7 @@ const QuoteBreakdownScreen = ({ onBackPress, onAccept, onDecline, quote }) => {
 
           <TouchableOpacity
             disabled={acceptDisabled}
-            style={[styles.acceptButton, { backgroundColor: colors.buttonBackground, opacity: acceptDisabled ? 0.6 : 1 }]}
+            style={[styles.acceptButton, { backgroundColor: bottomButtonBg, opacity: acceptDisabled ? 0.6 : 1 }]}
             onPress={handleAccept}
           >
             {accepting ? (

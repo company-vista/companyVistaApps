@@ -15,6 +15,7 @@ import { ArrowRight } from 'lucide-react-native';
 
 const SuccessScreen = ({ onTrackPress }) => {
   const colors = useThemeColors(); const isLight = colors.mode === 'light';
+  const bottomButtonBg = colors.bottomButtonBackground;
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <StatusBar barStyle={isLight ? 'dark-content' : 'light-content'} backgroundColor={colors.background} />
@@ -87,7 +88,7 @@ const SuccessScreen = ({ onTrackPress }) => {
         </View>
 
         {/* Track Progress Button */}
-        <TouchableOpacity style={[styles.trackButton, { backgroundColor: colors.buttonBackground }]} onPress={onTrackPress}>
+        <TouchableOpacity style={[styles.trackButton, { backgroundColor: bottomButtonBg }]} onPress={onTrackPress}>
           <Text style={[styles.trackButtonText, { color: colors.buttonText }]}>Track Progress</Text>
           <ArrowRight color={colors.buttonText} size={18} style={{ marginLeft: s(8) }} />
         </TouchableOpacity>

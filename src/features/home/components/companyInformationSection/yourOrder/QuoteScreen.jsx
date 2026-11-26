@@ -30,6 +30,7 @@ const QuoteScreen = ({ onBackPress, onViewBreakdown, amount = 0, selectedCompany
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
   const isLight = colors.mode === 'light';
+  const bottomButtonBg = colors.bottomButtonBackground;
   const token = useAppSelector((state) => state.auth.token);
   const pendingOrder = useAppSelector((state) => state.auth.pendingOrderData);
   const authUser = useAppSelector((state) => state.auth.user);
@@ -229,7 +230,7 @@ const QuoteScreen = ({ onBackPress, onViewBreakdown, amount = 0, selectedCompany
         {/* CTA Button - disabled till admin adds amount */}
         <TouchableOpacity
           disabled={!hasAmount || loadingQuote}
-          style={[styles.button, { backgroundColor: hasAmount && !loadingQuote ? colors.buttonBackground : colors.border, opacity: hasAmount && !loadingQuote ? 1 : 0.6 }]}
+          style={[styles.button, { backgroundColor: hasAmount && !loadingQuote ? bottomButtonBg : colors.border, opacity: hasAmount && !loadingQuote ? 1 : 0.6 }]}
           activeOpacity={0.8}
           onPress={hasAmount && !loadingQuote ? () => onViewBreakdown?.(effectiveQuote) : undefined}
         >

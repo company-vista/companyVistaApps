@@ -103,13 +103,13 @@ function OverviewCard({ title, icon, accent, onPress, colors, children }) {
         <View style={styles.cardHeader}>
             <Text style={[styles.cardTitle, { color: colors.muted }]}>{title}</Text>
             <View style={[styles.iconWrap, { backgroundColor: accent.background }]}>
-                <FontAwesome name={icon} size={s(13)} color={accent.color} />
+                <FontAwesome name={icon} size={s(15)} color={accent.color} />
             </View>
         </View>
         {children}
         <View style={styles.cardLinkRow}>
             <Text style={[styles.cardLink, { color: accent.color }]}>View details</Text>
-            <FontAwesome name="chevron-right" size={s(9)} color={accent.color} />
+            <FontAwesome name="chevron-right" size={s(11)} color={accent.color} />
         </View>
     </Pressable>);
 }
@@ -229,70 +229,70 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     },
     card: {
         width: '48.5%',
-        minHeight: s(188),
+        minHeight: s(206),
         borderRadius: s(16),
         borderWidth: 1,
-        paddingHorizontal: s(11),
-        paddingTop: s(11),
-        paddingBottom: s(10),
+        paddingHorizontal: s(13),
+        paddingTop: s(13),
+        paddingBottom: s(12),
         marginBottom: s(10),
     },
     cardHeader: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        marginBottom: s(8),
+        marginBottom: s(10),
     },
     cardTitle: {
-        fontSize: font.xs,
+        fontSize: font.sm,
         fontWeight: '700',
         letterSpacing: 0.5,
         textTransform: 'uppercase',
     },
     iconWrap: {
-        width: s(26),
-        height: s(26),
-        borderRadius: s(8),
+        width: s(30),
+        height: s(30),
+        borderRadius: s(10),
         alignItems: 'center',
         justifyContent: 'center',
     },
     cardValue: {
-        fontSize: s(15),
+        fontSize: s(17),
         fontWeight: '700',
-        lineHeight: s(19),
-        marginBottom: s(5),
+        lineHeight: s(22),
+        marginBottom: s(6),
     },
     summaryRow: {
         flexDirection: 'row',
         alignItems: 'center',
         flexWrap: 'wrap',
-        gap: s(5),
-        marginBottom: s(4),
+        gap: s(6),
+        marginBottom: s(5),
     },
     jurisdiction: {
         flexShrink: 1,
-        fontSize: font.xs,
+        fontSize: font.small,
         fontWeight: '500',
     },
     detailList: {
-        marginTop: s(4),
-        gap: s(4),
+        marginTop: s(6),
+        gap: s(6),
         flex: 1,
     },
     detailRow: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        gap: s(5),
+        gap: s(6),
     },
     detailLabel: {
         flexShrink: 1,
-        fontSize: font.xs,
+        fontSize: font.small,
         fontWeight: '500',
     },
     detailValue: {
         flexShrink: 1,
-        fontSize: font.xs,
+        fontSize: font.small,
         fontWeight: '700',
         textAlign: 'right',
     },
@@ -300,23 +300,23 @@ const styles = makeThemeStyles(() => StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        gap: s(4),
+        gap: s(5),
     },
     pill: {
         alignSelf: 'flex-start',
         borderRadius: s(20),
-        paddingHorizontal: s(6),
-        paddingVertical: s(2),
+        paddingHorizontal: s(8),
+        paddingVertical: s(3),
     },
     pillText: {
-        fontSize: s(9),
+        fontSize: s(10),
         fontWeight: '700',
     },
     progressTrack: {
         height: s(4),
         borderRadius: s(4),
         overflow: 'hidden',
-        marginTop: s(5),
+        marginTop: s(6),
     },
     progressFill: {
         height: '100%',
@@ -326,11 +326,11 @@ const styles = makeThemeStyles(() => StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'flex-end',
-        gap: s(3),
-        marginTop: s(7),
+        gap: s(4),
+        marginTop: s(9),
     },
     cardLink: {
-        fontSize: s(9),
+        fontSize: s(11),
         fontWeight: '700',
     },
 }));
