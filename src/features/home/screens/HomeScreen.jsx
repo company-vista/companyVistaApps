@@ -483,25 +483,6 @@ export default function HomeScreen() {
         });
         return () => sub.remove();
     }, [isAddCompanyMandatory, dispatch]);
-    useFocusEffect(useCallback(() => {
-        if (!selectedDocumentForView && !isDocumentsScreenOpen && !isInvoicesScreenOpen) return undefined;
-        const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-            if (selectedDocumentForView) {
-                setSelectedDocumentForView(null);
-                return true;
-            }
-            if (isDocumentsScreenOpen) {
-                setIsDocumentsScreenOpen(false);
-                return true;
-            }
-            if (isInvoicesScreenOpen) {
-                setIsInvoicesScreenOpen(false);
-                return true;
-            }
-            return false;
-        });
-        return () => sub.remove();
-    }, [selectedDocumentForView, isDocumentsScreenOpen, isInvoicesScreenOpen]));
     useEffect(() => {
         Animated.loop(Animated.sequence([
             Animated.timing(bellAnim, {
@@ -957,6 +938,121 @@ export default function HomeScreen() {
         setTrackingCompanyId(null);
         refreshCompanies();
     }
+    useFocusEffect(useCallback(() => {
+        const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+            if (isVerifyIdentityOpen) {
+                setIsVerifyIdentityOpen(false);
+                setIsShareholdersOpen(true);
+                return true;
+            }
+            if (isShareholdersOpen) {
+                setIsShareholdersOpen(false);
+                return true;
+            }
+            if (isPaymentMethodOpen) {
+                setIsPaymentMethodOpen(false);
+                setIsQuoteBreakdownOpen(true);
+                return true;
+            }
+            if (isQuoteBreakdownOpen) {
+                setIsQuoteBreakdownOpen(false);
+                setIsQuoteOpen(true);
+                return true;
+            }
+            if (isQuoteOpen) {
+                setIsQuoteOpen(false);
+                setIsOrderDetailsOpen(true);
+                return true;
+            }
+            if (isOrderDetailsOpen) {
+                setIsOrderDetailsOpen(false);
+                return true;
+            }
+            if (activeCompanySection) {
+                setActiveCompanySection(null);
+                return true;
+            }
+            if (isManageOptionsOpen) {
+                setIsManageOptionsOpen(false);
+                return true;
+            }
+            if (isManageScreenOpen) {
+                setIsManageScreenOpen(false);
+                return true;
+            }
+            if (selectedDocumentForView) {
+                setSelectedDocumentForView(null);
+                return true;
+            }
+            if (isDocumentsScreenOpen) {
+                setIsDocumentsScreenOpen(false);
+                return true;
+            }
+            if (isInvoicesScreenOpen) {
+                setIsInvoicesScreenOpen(false);
+                return true;
+            }
+            if (isServicesOpen) {
+                closeServicesScreen();
+                return true;
+            }
+            if (isExploreServicesOpen) {
+                closeExploreServicesScreen();
+                return true;
+            }
+            if (isServicesHistoryOpen) {
+                closeServicesHistoryScreen();
+                return true;
+            }
+            if (isSubscriptionOpen) {
+                closeSubscriptionScreen();
+                return true;
+            }
+            if (isRegistrationProgressOpen) {
+                setIsRegistrationProgressOpen(false);
+                return true;
+            }
+            if (isRegistrationTrackingOpen) {
+                closeRegistrationTrackingScreen();
+                return true;
+            }
+            if (isSupportOpen) {
+                setIsSupportOpen(false);
+                if (supportFromRegistrationTracking) {
+                    setSupportFromRegistrationTracking(false);
+                    setIsRegistrationTrackingOpen(true);
+                }
+                return true;
+            }
+            if (isMoreOpen) {
+                closeMoreSheet();
+                return true;
+            }
+            if (isFabMenuOpen) {
+                closeFabMenu();
+                return true;
+            }
+            if (isPlusCardOpen) {
+                setIsPlusCardOpen(false);
+                return true;
+            }
+            if (isCompanySwitcherOpen) {
+                closeCompanySwitcher();
+                return true;
+            }
+            return false;
+        });
+        return () => sub.remove();
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- close helpers are render-local wrappers; unki state dependencies neeche already hain.
+    }, [
+        isVerifyIdentityOpen, isShareholdersOpen, isPaymentMethodOpen, isQuoteBreakdownOpen,
+        isQuoteOpen, isOrderDetailsOpen, activeCompanySection, isManageOptionsOpen,
+        isManageScreenOpen, selectedDocumentForView, isDocumentsScreenOpen, isInvoicesScreenOpen,
+        isServicesOpen, isExploreServicesOpen, isServicesHistoryOpen, isSubscriptionOpen,
+        isRegistrationProgressOpen, isRegistrationTrackingOpen, isSupportOpen,
+        supportFromRegistrationTracking, searchOpenedScreen, selectedCompany?.id, navigation,
+        refreshCompanies, isMoreOpen, isFabMenuOpen, isPlusCardOpen, isCompanySwitcherOpen,
+    ]));
     function openSubscriptionScreen() {
         setIsServicesOpen(false);
         setIsSubscriptionOpen(true);

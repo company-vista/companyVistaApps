@@ -1,6 +1,5 @@
 import { StyleSheet, View } from 'react-native';
 import { s } from '../../../theme/responsive';
-import AnimatedAppear from '../../../components/AnimatedAppear';
 import HomeHeroSection from './home/HomeHeroSection';
 import ServicesButton from '../screens/hero2card/ServicesButton';
 import DashboardOverviewCards from './home/DashboardOverviewCards';
@@ -15,25 +14,15 @@ function HomeTabContent({ isLoadingCompanies = false, onCompanySwitcherPress, on
   const { invoices } = useCompanyInvoices(selectedCompany?.id);
 
   return (<View style={styles.container}>
-    <AnimatedAppear index={0}>
-      <HomeHeroSection isLoadingCompanies={isLoadingCompanies} onCompanySwitcherPress={onCompanySwitcherPress} onAddToCompanyPress={onAddToCompanyPress} onOrderPress={onOrderPress ?? onRegistrationTrackingPress} onRegistrationTrackingPress={onRegistrationTrackingPress} onCompanyProfilePress={onCompanyProfilePress} selectedCompany={selectedCompany} />
-    </AnimatedAppear>
+    <HomeHeroSection isLoadingCompanies={isLoadingCompanies} onCompanySwitcherPress={onCompanySwitcherPress} onAddToCompanyPress={onAddToCompanyPress} onOrderPress={onOrderPress ?? onRegistrationTrackingPress} onRegistrationTrackingPress={onRegistrationTrackingPress} onCompanyProfilePress={onCompanyProfilePress} selectedCompany={selectedCompany} />
 
-    <AnimatedAppear index={1}>
-      <ServicesButton onPress={onServicesPress} onAddCompanyPress={onAddToCompanyPress} />
-    </AnimatedAppear>
+    <ServicesButton onPress={onServicesPress} onAddCompanyPress={onAddToCompanyPress} />
 
-    <AnimatedAppear index={2}>
-      <DashboardOverviewCards selectedCompany={selectedCompany} compliance={compliance} invoices={invoices} onCompanyPress={onCompanyOverviewPress} onCompliancePress={onComplianceOverviewPress} onDocumentsPress={onDocumentsOverviewPress} onBillingPress={onBillingOverviewPress} />
-    </AnimatedAppear>
+    <DashboardOverviewCards selectedCompany={selectedCompany} compliance={compliance} invoices={invoices} onCompanyPress={onCompanyOverviewPress} onCompliancePress={onComplianceOverviewPress} onDocumentsPress={onDocumentsOverviewPress} onBillingPress={onBillingOverviewPress} />
 
-    <AnimatedAppear index={3}>
-      <RecentInvoicesSection selectedCompany={selectedCompany} invoices={invoices} onViewAllPress={onBillingOverviewPress} onInvoicePress={onInvoicePress} />
-    </AnimatedAppear>
+    <RecentInvoicesSection selectedCompany={selectedCompany} invoices={invoices} onViewAllPress={onBillingOverviewPress} onInvoicePress={onInvoicePress} />
 
-    <AnimatedAppear index={4}>
-      <CompanyVistaReferral />
-    </AnimatedAppear>
+    <CompanyVistaReferral />
   </View>);
 }
 const styles = StyleSheet.create({

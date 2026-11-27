@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Pressable, ScrollView, Text, View, ActivityIndicator } from 'react-native';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import axios from 'axios';
-import AnimatedAppear from '../../../components/AnimatedAppear';
 import { useThemeColors, themePalette } from '../../../theme/colors';
 import { API_BASE_URL } from '../../../config/api';
 import { useAppSelector } from '../../../store/hooks';
@@ -306,8 +305,7 @@ function TabPlaceholder({ icon = 'exclamation-circle', title = 'Address Complian
     const totalCount = derivedActions.length;
     const healthPercentage = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
     return (<ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
-        {!loadError && hasCompany && !loading ? (<AnimatedAppear index={3}>
-            <View style={[styles.healthCard, {
+        {!loadError && hasCompany && !loading ? (<View style={[styles.healthCard, {
                 backgroundColor: colors.mode === 'dark' ? colors.cardElevated : colors.cardHighlight,
                 borderColor: colors.mode === 'dark' ? themePalette.rgba_255_255_255_0_08 : colors.border,
             }]}>
@@ -324,8 +322,7 @@ function TabPlaceholder({ icon = 'exclamation-circle', title = 'Address Complian
                 <Text style={[styles.healthSubtext, { color: colors.muted }]}>
                     {doneCount} of {totalCount} Actions Complete
                 </Text>
-            </View>
-        </AnimatedAppear>) : null}
+            </View>) : null}
 
         {!loadError && hasCompany && !loading ? (<View style={styles.sectionHeader}>
             <Text style={[styles.sectionTitleText, { color: colors.text }]}>Compliance Actions</Text>
@@ -345,14 +342,13 @@ function TabPlaceholder({ icon = 'exclamation-circle', title = 'Address Complian
         ) : (derivedActions.map((action, idx) => {
             const theme = getStatusTheme(action.status);
             const year = action.details.find(detail => detail.label === 'Applicable Year')?.value;
-            return (<AnimatedAppear key={action.id} index={4 + idx}>
-                <Pressable style={[
+            return (<Pressable key={action.id} style={[
                     styles.mainCard,
                     mainCardStyle,
                 ]} onPress={() => handleOpenHistory(action)}>
                     <View style={styles.headerRow}>
                         <View style={[styles.iconWrap, { backgroundColor: theme.bg }]}>
-                            <FontAwesome name={action.icon} size={20} color={theme.text} />
+                            <FontAwesome name={action.icon} size={18} color={theme.text} />
                         </View>
 
                         <View style={styles.headerTextBlock}>
@@ -371,7 +367,7 @@ function TabPlaceholder({ icon = 'exclamation-circle', title = 'Address Complian
                             </View>
                         </View>
 
-                        <FontAwesome name="chevron-right" size={16} color={colors.muted} style={styles.arrowIcon} />
+                        <FontAwesome name="chevron-right" size={14} color={colors.muted} style={styles.arrowIcon} />
                     </View>
 
                     <View style={[styles.divider, { backgroundColor: colors.border }]} />
@@ -388,8 +384,7 @@ function TabPlaceholder({ icon = 'exclamation-circle', title = 'Address Complian
                             {/* <FontAwesome name="chevron-right" size={14} color={colors.muted} style={styles.arrowIcon}/> */}
                         </Pressable>) : null}
                     </View>
-                </Pressable>
-            </AnimatedAppear>);
+                </Pressable>);
         }))}
     </ScrollView>);
 }

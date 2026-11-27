@@ -3,28 +3,13 @@ import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import { useThemeColors, themePalette, makeThemeStyles } from '../../../../theme/colors';
 import { font } from '../../../../theme/typography';
 import { s } from '../../../../theme/responsive';
-import { computeBillingTotals, filterInvoicesForCompany, formatCurrency, getStringValue, } from '../../utils/dashboardInvoices';
+import { computeInvoiceGrandTotal, filterInvoicesForCompany, formatCurrency, getInvoiceCurrency, getStringValue, sortInvoicesForDashboard, } from '../../utils/dashboardInvoices';
 
 const COMPLIANCE_ITEMS = [
     { key: 'Agent & Address', label: 'Agent & Address' },
     { key: 'State Filing', label: 'State Filing' },
     { key: 'Federal Filing', label: 'Federal Filing' },
 ];
-
-function formatCompanyDate(value) {
-    if (!value) {
-        return 'N/A';
-    }
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) {
-        return 'N/A';
-    }
-    return date.toLocaleDateString('en-US', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-    });
-}
 
 function getComplianceStatusMeta(value) {
     const status = getStringValue(value).toLowerCase();
@@ -66,13 +51,6 @@ function getCompanyStatusMeta(company) {
     return { label: 'In Progress', tone: 'amber' };
 }
 
-function DetailRow({ label, value, valueColor, colors }) {
-    return (<View style={styles.detailRow}>
-        <Text style={[styles.detailLabel, { color: colors.muted }]} numberOfLines={1}>{label}</Text>
-        <Text style={[styles.detailValue, { color: valueColor ?? colors.text }]} numberOfLines={1}>{value}</Text>
-    </View>);
-}
-
 function StatusPill({ label, tone, colors, isLight }) {
     const toneStyles = {
         green: {
@@ -98,8 +76,8 @@ function StatusPill({ label, tone, colors, isLight }) {
     </View>);
 }
 
-function OverviewCard({ title, icon, accent, onPress, colors, children }) {
-    return (<Pressable onPress={onPress} style={[styles.card, { backgroundColor: colors.cardHighlight ?? colors.surface, borderColor: colors.border }]}>
+function OverviewCard({ title, icon, accent, onPress, colors, style, children }) {
+    return (<Pressable onPress={onPress} style={[styles.card, style, { backgroundColor: colors.cardHighlight ?? colors.surface, borderColor: colors.border }]}>
         <View style={styles.cardHeader}>
             <Text style={[styles.cardTitle, { color: colors.muted }]}>{title}</Text>
             <View style={[styles.iconWrap, { backgroundColor: accent.background }]}>
@@ -138,59 +116,31 @@ function DashboardOverviewCards({ selectedCompany, compliance, invoices, onCompa
     };
 
     const companyStatus = getCompanyStatusMeta(selectedCompany);
-    const ein = selectedCompany?.ein && selectedCompany.ein !== 'XX-XXXXXXX' ? selectedCompany.ein : 'N/A';
-    const registrationNumber = selectedCompany?.registrationNumber || 'N/A';
-    const registrationDate = selectedCompany?.registrationDate || selectedCompany?.formationDate || 'N/A';
-    const jurisdiction = [selectedCompany?.state, selectedCompany?.countryOfIncorporation]
-        .filter(value => value && value !== 'N/A')
-        .join(', ') || 'N/A';
 
     const complianceRows = COMPLIANCE_ITEMS.map(item => ({
         ...item,
-        meta: getComplianceStatusMeta(compliance?.statusesByTitle?.[item.key]),
+        meta: compliance?.isLoading
+            ? { label: 'Loading', tone: 'neutral' }
+            : getComplianceStatusMeta(compliance?.statusesByTitle?.[item.key]),
     }));
-    const availableComplianceRows = complianceRows.filter(row => row.meta.tone !== 'neutral');
-    const allComplianceClear = availableComplianceRows.length === COMPLIANCE_ITEMS.length &&
-        availableComplianceRows.every(row => row.meta.tone === 'green');
-    const complianceSummary = compliance?.isLoading
-        ? { label: 'Loading', tone: 'neutral' }
-        : availableComplianceRows.length === 0
-            ? { label: 'No Data', tone: 'neutral' }
-            : allComplianceClear
-                ? { label: 'All Clear', tone: 'green' }
-                : { label: 'Attention', tone: 'amber' };
 
-    const subscription = selectedCompany?.subscription ?? selectedCompany?.raw?.subscription ?? {};
-    const freeUsed = Number(subscription.freeUsed) || 0;
-    const documentsUsed = Number(subscription.documentsUsed) || 0;
-    const planQuota = subscription.plan === 'unlimited' ? 'Unlimited' : Number(subscription.plan) || 0;
-    const paidRemaining = planQuota === 'Unlimited' ? 'Unlimited' : Math.max(planQuota - documentsUsed, 0);
-    const paidUsagePercent = planQuota === 'Unlimited' || !planQuota
-        ? 0
-        : Math.min(100, Math.round((documentsUsed / planQuota) * 100));
+    const documentsUsed = Number(selectedCompany?.subscription?.documentsUsed ?? selectedCompany?.raw?.subscription?.documentsUsed) || 0;
 
-    const companyInvoices = filterInvoicesForCompany(invoices, selectedCompany?.id);
-    const billingTotals = computeBillingTotals(companyInvoices);
+    const latestInvoice = sortInvoicesForDashboard(filterInvoicesForCompany(invoices, selectedCompany?.id))[0];
+    const latestInvoiceAmount = latestInvoice
+        ? formatCurrency(computeInvoiceGrandTotal(latestInvoice), getInvoiceCurrency(latestInvoice))
+        : 'No invoices';
 
     return (<View style={styles.grid}>
         <OverviewCard title="Company" icon="building-o" accent={accents.blue} onPress={onCompanyPress} colors={colors}>
-            <Text style={[styles.cardValue, { color: colors.text }]} numberOfLines={2}>{selectedCompany?.name ?? 'No company'}</Text>
-            <View style={styles.summaryRow}>
-                <StatusPill label={companyStatus.label} tone={companyStatus.tone} colors={colors} isLight={isLight} />
-                <Text style={[styles.jurisdiction, { color: colors.muted }]} numberOfLines={1}>{jurisdiction}</Text>
-            </View>
-            <View style={styles.detailList}>
-                <DetailRow label="Reg. Date" value={formatCompanyDate(registrationDate)} colors={colors} />
-                <DetailRow label="Company ID" value={registrationNumber} colors={colors} />
-                <DetailRow label="EIN / Tax ID" value={ein} colors={colors} />
-            </View>
+            <Text style={[styles.cardValue, { color: colors.text }]} numberOfLines={1}>{selectedCompany?.name ?? 'No company'}</Text>
+            <StatusPill label={companyStatus.label} tone={companyStatus.tone} colors={colors} isLight={isLight} />
         </OverviewCard>
 
-        <OverviewCard title="Compliance" icon="shield" accent={accents.cyan} onPress={onCompliancePress} colors={colors}>
-            <Text style={[styles.cardValue, { color: colors.text }]}>{complianceSummary.label}</Text>
-            <View style={styles.detailList}>
+        <OverviewCard title="Compliance" icon="shield" accent={accents.cyan} onPress={onCompliancePress} colors={colors} style={styles.complianceCard}>
+            <View style={styles.complianceList}>
                 {complianceRows.map(row => (<View key={row.key} style={styles.complianceRow}>
-                    <Text style={[styles.detailLabel, { color: colors.muted }]} numberOfLines={1}>{row.label}</Text>
+                    <Text style={[styles.complianceLabel, { color: colors.muted }]} numberOfLines={1}>{row.label}</Text>
                     <StatusPill label={row.meta.label} tone={row.meta.tone} colors={colors} isLight={isLight} />
                 </View>))}
             </View>
@@ -198,24 +148,10 @@ function DashboardOverviewCards({ selectedCompany, compliance, invoices, onCompa
 
         <OverviewCard title="Documents" icon="file-text-o" accent={accents.violet} onPress={onDocumentsPress} colors={colors}>
             <Text style={[styles.cardValue, { color: colors.text }]}>{documentsUsed} docs used</Text>
-            <View style={styles.detailList}>
-                <DetailRow label="Govt & Free" value={`${freeUsed} used / Unlimited`} colors={colors} />
-                <DetailRow label="Paid plan" value={`${documentsUsed} / ${planQuota}`} colors={colors} />
-                <DetailRow label="Remaining" value={`${paidRemaining}`} colors={colors} />
-            </View>
-            <View style={[styles.progressTrack, { backgroundColor: isLight ? themePalette.hex_e2e8f0 : themePalette.rgba_255_255_255_0_08 }]}>
-                <View style={[styles.progressFill, { width: `${paidUsagePercent}%`, backgroundColor: accents.violet.color }]} />
-            </View>
         </OverviewCard>
 
         <OverviewCard title="Invoices" icon="credit-card" accent={accents.amber} onPress={onBillingPress} colors={colors}>
-            <Text style={[styles.cardValue, { color: colors.text }]}>{formatCurrency(billingTotals.totalUSD, 'USD')}</Text>
-            <View style={styles.detailList}>
-                <DetailRow label="USD paid" value={formatCurrency(billingTotals.paidUSD, 'USD')} colors={colors} />
-                <DetailRow label="USD unpaid" value={formatCurrency(billingTotals.unpaidUSD, 'USD')} valueColor={billingTotals.unpaidUSD > 0 ? themePalette.hex_dc2626 : colors.text} colors={colors} />
-                <DetailRow label="INR paid" value={formatCurrency(billingTotals.paidINR, 'INR')} colors={colors} />
-                <DetailRow label="INR unpaid" value={formatCurrency(billingTotals.unpaidINR, 'INR')} valueColor={billingTotals.unpaidINR > 0 ? themePalette.hex_dc2626 : colors.text} colors={colors} />
-            </View>
+            <Text style={[styles.cardValue, { color: colors.text }]} numberOfLines={1}>{latestInvoiceAmount}</Text>
         </OverviewCard>
     </View>);
 }
@@ -228,14 +164,17 @@ const styles = makeThemeStyles(() => StyleSheet.create({
         marginTop: s(14),
     },
     card: {
-        width: '48.5%',
-        minHeight: s(206),
+        width: '100%',
+        minHeight: s(104),
         borderRadius: s(16),
         borderWidth: 1,
-        paddingHorizontal: s(13),
-        paddingTop: s(13),
+        paddingHorizontal: s(14),
+        paddingTop: s(12),
         paddingBottom: s(12),
         marginBottom: s(10),
+    },
+    complianceCard: {
+        minHeight: s(156),
     },
     cardHeader: {
         flexDirection: 'row',
@@ -262,45 +201,19 @@ const styles = makeThemeStyles(() => StyleSheet.create({
         lineHeight: s(22),
         marginBottom: s(6),
     },
-    summaryRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        flexWrap: 'wrap',
-        gap: s(6),
-        marginBottom: s(5),
-    },
-    jurisdiction: {
-        flexShrink: 1,
-        fontSize: font.small,
-        fontWeight: '500',
-    },
-    detailList: {
-        marginTop: s(6),
-        gap: s(6),
-        flex: 1,
-    },
-    detailRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: s(6),
-    },
-    detailLabel: {
-        flexShrink: 1,
-        fontSize: font.small,
-        fontWeight: '500',
-    },
-    detailValue: {
-        flexShrink: 1,
-        fontSize: font.small,
-        fontWeight: '700',
-        textAlign: 'right',
+    complianceList: {
+        gap: s(7),
     },
     complianceRow: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        gap: s(5),
+        gap: s(8),
+    },
+    complianceLabel: {
+        flexShrink: 1,
+        fontSize: font.small,
+        fontWeight: '500',
     },
     pill: {
         alignSelf: 'flex-start',
@@ -311,16 +224,6 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     pillText: {
         fontSize: s(10),
         fontWeight: '700',
-    },
-    progressTrack: {
-        height: s(4),
-        borderRadius: s(4),
-        overflow: 'hidden',
-        marginTop: s(6),
-    },
-    progressFill: {
-        height: '100%',
-        borderRadius: s(4),
     },
     cardLinkRow: {
         flexDirection: 'row',

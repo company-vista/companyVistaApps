@@ -56,9 +56,9 @@ const styles = makeThemeStyles(() => StyleSheet.create({
         flex: 1,
         flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'center',
+        justifyContent: 'flex-start',
         gap: s(8),
-        paddingHorizontal: s(8),
+        paddingHorizontal: s(12),
         paddingVertical: s(14),
     },
     divider: {

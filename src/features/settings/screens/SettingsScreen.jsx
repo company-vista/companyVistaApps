@@ -1,4 +1,5 @@
-import { Linking, Pressable, ScrollView, Share, Text, View, } from 'react-native';
+import { Linking, Platform, Pressable, ScrollView, Share, Text, View, } from 'react-native';
+import notifee from '@notifee/react-native';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import { useNavigation } from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
@@ -35,6 +36,22 @@ function SettingsScreen() {
       dialogTitle: 'Invite Friends',
       subject: `Company Vista - ${COMPANY_URL}`,
     });
+  }
+  async function handleBatteryOptimization() {
+    if (Platform.OS !== 'android') {
+      Toast.show({ type: 'info', text1: 'Battery optimization is Android only' });
+      return;
+    }
+    try {
+      const info = await notifee.getPowerManagerInfo();
+      if (!info?.activity) {
+        Toast.show({ type: 'info', text1: 'No battery settings available on this device' });
+        return;
+      }
+      await notifee.openPowerManagerSettings();
+    } catch (error) {
+      Toast.show({ type: 'error', text1: 'Unable to open battery settings', text2: error?.message });
+    }
   }
   return (<ScrollView style={styles.scrollView} contentContainerStyle={styles.container}>
     <View style={styles.group}>
@@ -157,6 +174,21 @@ function SettingsScreen() {
           <Text style={[styles.title, { color: colors.text }]}>Notifications</Text>
           <Text style={[styles.subtitle, { color: colors.muted }]}>
             Manage notification preferences
+          </Text>
+        </View>
+
+        <FontAwesome name="angle-right" size={22} color={colors.subtle} />
+      </Pressable>
+
+      <Pressable onPress={handleBatteryOptimization} style={styles.menuItem}>
+        <View style={[styles.iconWrap, { backgroundColor: colors.accentSoft }]}>
+          <FontAwesome name="bolt" size={17} color={colors.accent} />
+        </View>
+
+        <View style={styles.copy}>
+          <Text style={[styles.title, { color: colors.text }]}>Battery optimization</Text>
+          <Text style={[styles.subtitle, { color: colors.muted }]}>
+            Allow notifications when app is closed
           </Text>
         </View>
 
