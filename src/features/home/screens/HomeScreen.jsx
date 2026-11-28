@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, BackHandler, Easing, StyleSheet, View, } from 'react-native';
+import { ActivityIndicator, Animated, BackHandler, Easing, StatusBar, StyleSheet, View, } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native';
@@ -9,7 +9,6 @@ import { logoutUser, setPendingAddCompany, setPendingOpenOrderDetails, setPendin
 import { useThemeColors } from '../../../theme/colors';
 // Import subcomponents
 import { BottomNavBar } from './homeScreenComponent/BottomNavBar';
-import { QuickActionFab } from './homeScreenComponent/QuickActionFab';
 import { CompanySwitcherModal } from './homeScreenComponent/CompanySwitcherModal';
 import { HomeOverlayScreens } from './homeScreenComponent/HomeOverlayScreens';
 import { PendingPaymentBanner } from './homeScreenComponent/PendingPaymentBanner';
@@ -28,8 +27,6 @@ import PullToRefresh from './homeScreenComponent/PullToRefresh';
 import CompanyTabContent from '../components/CompanyTabContent';
 import HomeTabContent from '../components/HomeTabContent';
 import ReportsTabContent from './compliances/ReportsTabContent';
-import FloatingPlusButton from '../../../components/floatingPlusButton/FloatingPlusButton';
-import FloatingPlusButtonCard from '../../../components/floatingPlusButton/FloatingPlusButtonCard';
 const emptyCompanies = [];
 const centeredLoadingStyle = StyleSheet.create({
     container: {
@@ -57,8 +54,6 @@ export default function HomeScreen() {
     const pendingAddCompany = useAppSelector(state => state.auth.pendingAddCompany);
     const [activeTab, setActiveTab] = useState(initialTab ?? 'home');
     const [isMoreOpen, setIsMoreOpen] = useState(false);
-    const [isFabMenuOpen, setIsFabMenuOpen] = useState(false);
-    const [isPlusCardOpen, setIsPlusCardOpen] = useState(false);
     const [notificationCount, setNotificationCount] = useState(0);
     const [selectedCompany, setSelectedCompany] = useState(null);
     const [activeCompanySection, setActiveCompanySection] = useState(null);
@@ -106,13 +101,11 @@ export default function HomeScreen() {
     // DB me pending + success dono reh jaate hain, isliye subscription payments
     // se cross-check kar ke paidCompanyIdsSet banate hain.)
     const [paidCompanyIdsSet, setPaidCompanyIdsSet] = useState(() => new Set());
-    const fabMenuAnim = useRef(new Animated.Value(0)).current;
     const companySwitcherAnim = useRef(new Animated.Value(0)).current;
     const moreSlideAnim = useRef(new Animated.Value(320)).current;
     const bellAnim = useRef(new Animated.Value(0)).current;
-    const fabMenuOpacity = fabMenuAnim;
 
-    
+
     useEffect(() => {
         if (routePendingCompanySection) {
             setIsOrderDetailsOpen(false);
@@ -517,18 +510,6 @@ export default function HomeScreen() {
         inputRange: [-1, 1],
         outputRange: ['-15deg', '15deg'],
     });
-    const fabMenuScale = fabMenuAnim.interpolate({
-        inputRange: [0, 1],
-        outputRange: [0.2, 1],
-    });
-    const fabMenuTranslateY = fabMenuAnim.interpolate({
-        inputRange: [0, 1],
-        outputRange: [22, 0],
-    });
-    const fabIconRotate = fabMenuAnim.interpolate({
-        inputRange: [0, 1],
-        outputRange: ['0deg', '45deg'],
-    });
     const companySwitcherOpacity = companySwitcherAnim;
     const companySwitcherTranslateY = companySwitcherAnim.interpolate({
         inputRange: [0, 1],
@@ -761,7 +742,6 @@ export default function HomeScreen() {
         };
     }, [selectedCompany?.id, token, isDemoToken]);
     function openMoreSheet() {
-        closeFabMenu();
         moreSlideAnim.setValue(320);
         setIsMoreOpen(true);
         requestAnimationFrame(() => {
@@ -793,7 +773,6 @@ export default function HomeScreen() {
         });
     }
     function handleTabPress(tabId) {
-        closeFabMenu();
         if (tabId === 'transactions') {
             openTransactionsScreen();
             return;
@@ -820,32 +799,6 @@ export default function HomeScreen() {
     function openSupport() {
         closeMoreSheet(() => navigation.navigate('Support'));
     }
-    function openFabMenu() {
-        setIsFabMenuOpen(true);
-        Animated.timing(fabMenuAnim, {
-            toValue: 1,
-            duration: 220,
-            easing: Easing.out(Easing.cubic),
-            useNativeDriver: true,
-        }).start();
-    }
-    function closeFabMenu() {
-        Animated.timing(fabMenuAnim, {
-            toValue: 0,
-            duration: 170,
-            easing: Easing.in(Easing.cubic),
-            useNativeDriver: true,
-        }).start(() => {
-            setIsFabMenuOpen(false);
-        });
-    }
-    function toggleFabMenu() {
-        if (isFabMenuOpen) {
-            closeFabMenu();
-            return;
-        }
-        openFabMenu();
-    }
     function openCompanySwitcher() {
         setIsCompanySwitcherOpen(true);
         companySwitcherAnim.setValue(0);
@@ -869,11 +822,9 @@ export default function HomeScreen() {
         });
     }
     function openTransactionsScreen() {
-        closeFabMenu();
         navigation.navigate('Transactions', { companyId: selectedCompany?.id });
     }
     function openServicesScreen() {
-        closeFabMenu();
         setIsServicesOpen(true);
     }
     function closeServicesScreen() {
@@ -1028,14 +979,6 @@ export default function HomeScreen() {
                 closeMoreSheet();
                 return true;
             }
-            if (isFabMenuOpen) {
-                closeFabMenu();
-                return true;
-            }
-            if (isPlusCardOpen) {
-                setIsPlusCardOpen(false);
-                return true;
-            }
             if (isCompanySwitcherOpen) {
                 closeCompanySwitcher();
                 return true;
@@ -1051,7 +994,7 @@ export default function HomeScreen() {
         isServicesOpen, isExploreServicesOpen, isServicesHistoryOpen, isSubscriptionOpen,
         isRegistrationProgressOpen, isRegistrationTrackingOpen, isSupportOpen,
         supportFromRegistrationTracking, searchOpenedScreen, selectedCompany?.id, navigation,
-        refreshCompanies, isMoreOpen, isFabMenuOpen, isPlusCardOpen, isCompanySwitcherOpen,
+        refreshCompanies, isMoreOpen, isCompanySwitcherOpen,
     ]));
     function openSubscriptionScreen() {
         setIsServicesOpen(false);
@@ -1160,7 +1103,8 @@ export default function HomeScreen() {
         />;
     }
     const HEADER_CONTENT_HEIGHT = 72;
-    return (<View style={styles.screen}>
+    return (<View style={[styles.screen, { backgroundColor: colors.background }]}>
+        <StatusBar barStyle={colors.mode === 'dark' ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
         {/* Full-screen skeleton overlay (covers fixed header too) */}
         {isLoadingCompanies ? <DashboardOverlay insets={safeAreaInsets} colors={colors} /> : null}
 
@@ -1204,16 +1148,7 @@ export default function HomeScreen() {
             }} onOpenComplianceHistory={(action) => navigation.navigate('ComplianceHistory', { selectedAction: action })} />) : null}
         </PullToRefresh>
 
-        {activeTab === 'home' ? <QuickActionFab isFabMenuOpen={isFabMenuOpen} fabMenuOpacity={fabMenuOpacity} fabMenuScale={fabMenuScale} fabMenuTranslateY={fabMenuTranslateY} fabIconRotate={fabIconRotate} onToggleMenu={toggleFabMenu} onCloseMenu={closeFabMenu} colors={colors} safeAreaInsets={safeAreaInsets} onTransactionsPress={openTransactionsScreen} onAddCompanyPress={() => {
-            closeFabMenu();
-            openAddCompanyFlow();
-        }} onRegistrationTrackingPress={openRegistrationTrackingScreen} /> : null}
-
         <BottomNavBar activeTab={activeTab} isMoreOpen={isMoreOpen} onTabPress={handleTabPress} colors={colors} safeAreaInsets={safeAreaInsets} />
-
-        {activeTab === 'home' ? <FloatingPlusButton bottomOffset={safeAreaInsets.bottom + 85} onPress={() => setIsPlusCardOpen(v => !v)} /> : null}
-
-        <FloatingPlusButtonCard visible={isPlusCardOpen} onClose={() => setIsPlusCardOpen(false)} bottomOffset={safeAreaInsets.bottom + 85} onChatSupportPress={() => { setIsPlusCardOpen(false); navigation.navigate('ChatSupport'); }} />
 
         {isMoreOpen ? <MoreTabSheet colors={colors} insets={safeAreaInsets} slideAnim={moreSlideAnim} onClose={() => closeMoreSheet()} onFollowUsPress={openFollowUs} onHelpFeedbackPress={openHelpFeedback} onSupportPress={openSupport} onProfilePress={() => navigation.navigate('Profile')} onSettingsPress={() => { closeMoreSheet(); navigation.navigate('Settings'); }} /> : null}
 

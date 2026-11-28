@@ -9,13 +9,11 @@ import {
   ScrollView,
   Animated,
   StatusBar,
-  Image,
   SafeAreaView,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import BackButton from '../../../components/buttons/BackButton';
-import logoR from '../../../assets/images/logoR.png';
+import AuthHeader from '../../../components/AuthHeader';
 import { s } from '../../../theme/responsive';
 import { getStateData, getEntityTypes, getEntityMeta } from '../../../utils/jurisdictionData';
 import { getCountryData, getCountryEntities } from '../../../constants/countries';
@@ -90,10 +88,7 @@ const CompanyNamingScreen = ({ navigation, route }) => {
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
 
-        <View style={styles.headerRow}>
-          <BackButton onPress={() => navigation.goBack()} />
-          <Image source={logoR} style={styles.topLogo} />
-        </View>
+        <AuthHeader onBack={() => navigation.goBack()} style={styles.headerRow} logoStyle={styles.topLogo} />
 
         <Animated.View style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}>
 

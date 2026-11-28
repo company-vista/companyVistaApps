@@ -9,7 +9,6 @@ import {
   StatusBar,
   TextInput,
   Modal,
-  Image,
   SafeAreaView,
 } from 'react-native';
 import {
@@ -22,8 +21,7 @@ import {
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import Toast from 'react-native-toast-message';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
-import BackButton from '../../../components/buttons/BackButton';
-import logoR from '../../../assets/images/logoR.png';
+import AuthHeader from '../../../components/AuthHeader';
 import { s } from '../../../theme/responsive';
 import axios from 'axios';
 import { API_BASE_URL } from '../../../config/api';
@@ -258,10 +256,7 @@ const ShareholdersScreen = ({ navigation, route }) => {
       <StatusBar barStyle="light-content" backgroundColor={themePalette.hex_070c15} />
 
       {/* CompanyNaming jaisa Back + Logo header - top se bahar nahi jayega */}
-      <View style={styles.headerRow}>
-        <BackButton onPress={() => navigation?.goBack?.()} />
-        <Image source={logoR} style={styles.topLogo} />
-      </View>
+      <AuthHeader onBack={() => navigation?.goBack?.()} style={styles.headerRow} logoStyle={styles.topLogo} />
 
       {/* Step Progress Line */}
       <View style={styles.stepProgressBar}>

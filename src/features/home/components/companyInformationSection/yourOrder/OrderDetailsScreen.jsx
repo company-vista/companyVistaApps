@@ -7,13 +7,12 @@ import {
   ScrollView,
   TouchableOpacity,
   StatusBar,
-  Image,
   ActivityIndicator,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowRight, Clock, Check, RefreshCw } from 'lucide-react-native';
 import BackButton from '../../../../../components/buttons/BackButton';
-import logoR from '../../../../../assets/images/logoR.png';
+import { AppLogo } from '../../../../../components/AppLogo';
 import { font } from '../../../../../theme/typography';
 import { useThemeColors, themePalette, makeThemeStyles } from '../../../../../theme/colors';
 import { s } from '../../../../../theme/responsive';
@@ -174,7 +173,7 @@ const OrderDetailsScreen = ({
         {/* Header */}
         <View style={[styles.header, { marginTop: s(8) }]}>
           <BackButton onPress={handleBack} />
-          <Image source={logoR} style={styles.logoImage} resizeMode="contain" />
+          <AppLogo style={styles.logoImage} />
           <View style={{ width: 40 }} />
         </View>
 

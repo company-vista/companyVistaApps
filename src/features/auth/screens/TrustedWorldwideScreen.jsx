@@ -8,13 +8,11 @@ import {
   ScrollView,
   Animated,
   StatusBar,
-  Image,
   SafeAreaView,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import BackButton from '../../../components/buttons/BackButton';
-import logoR from '../../../assets/images/logoR.png';
+import AuthHeader from '../../../components/AuthHeader';
 import { useThemeColors, themePalette, makeThemeStyles } from '../../../theme/colors';
 import { s } from '../../../theme/responsive';
 
@@ -37,10 +35,7 @@ const TrustedWorldwideScreen = ({ navigation }) => {
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} transparent backgroundColor="transparent" />
       <ScrollView contentContainerStyle={[styles.scrollContent, { paddingBottom: s(16) }]} showsVerticalScrollIndicator={false}>
 
-        <View style={styles.headerRow}>
-          <BackButton onPress={() => navigation.goBack()} />
-          <Image source={logoR} style={styles.topLogo} />
-        </View>
+        <AuthHeader onBack={() => navigation.goBack()} style={styles.headerRow} logoStyle={styles.topLogo} />
 
         <Animated.View style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}>
 

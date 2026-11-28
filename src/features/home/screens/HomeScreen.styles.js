@@ -391,7 +391,7 @@ const styles = makeThemeStyles(() => StyleSheet.create({
         justifyContent: 'space-between',
         borderTopLeftRadius: 24,
         borderTopRightRadius: 24,
-        backgroundColor: themePalette.hex_ffffff,
+        backgroundColor: themePalette.hex_dfe9eb,
         paddingTop: 4,
         paddingHorizontal: s(4),
         borderTopWidth: 1,

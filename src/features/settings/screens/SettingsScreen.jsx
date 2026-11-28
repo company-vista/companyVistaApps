@@ -146,6 +146,21 @@ function SettingsScreen() {
         <FontAwesome name="angle-right" size={22} color={colors.subtle} />
       </Pressable>
 
+      <Pressable onPress={() => navigation.navigate('ChatSupport')} style={[styles.menuItem, {}]}>
+        <View style={[styles.iconWrap, { backgroundColor: colors.accentSoft }]}>
+          <FontAwesome name="comments-o" size={17} color={colors.accent} />
+        </View>
+
+        <View style={styles.copy}>
+          <Text style={[styles.title, { color: colors.text }]}>Chat Support</Text>
+          <Text style={[styles.subtitle, { color: colors.muted }]}>
+            Chat with our support team
+          </Text>
+        </View>
+
+        <FontAwesome name="angle-right" size={22} color={colors.subtle} />
+      </Pressable>
+
       <Pressable onPress={() => navigation.navigate('FollowUs')} style={[styles.menuItem, {}]}>
         <View style={[styles.iconWrap, { backgroundColor: colors.accentSoft }]}>
           <FontAwesome name="share-alt" size={17} color={colors.accent} />

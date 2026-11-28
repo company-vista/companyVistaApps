@@ -3,7 +3,6 @@ import { s } from '../../../theme/responsive';
 import {
   StyleSheet,
   Text,
-  Image,
   View,
   TextInput,
   TouchableOpacity,
@@ -15,7 +14,7 @@ import {
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BackButton from '../../../components/buttons/BackButton';
-import logoR from '../../../assets/images/logoR.png';
+import { AppLogo } from '../../../components/AppLogo';
 import { font } from '../../../theme/typography';
 import { COUNTRIES, getCountryPriceLabel } from '../../../constants/countries';
 import { useThemeColors, themePalette } from '../../../theme/colors';
@@ -1048,7 +1047,7 @@ export default function RegisterJurisdictionScreen({ navigation, route }) {
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
       <View style={styles.header}>
         <BackButton onPress={() => { if (navigation.canGoBack()) navigation.goBack(); else navigation.navigate('RegistrationLanding'); }} />
-        <Image source={logoR} style={styles.topLogo} />
+        <AppLogo style={styles.topLogo} />
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>

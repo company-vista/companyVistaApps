@@ -14,6 +14,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { s } from '../../../theme/responsive';
 import { useThemeColors, themePalette } from '../../../theme/colors';
 import { font } from '../../../theme/typography';
+import { AppLogo } from '../../../components/AppLogo';
 
 const PasswordUpdatedScreen = () => {
   const navigation = useNavigation();
@@ -38,9 +39,7 @@ const PasswordUpdatedScreen = () => {
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
 
         <View style={styles.logoSection}>
-          <Text style={[styles.logoText, { color: colors.text }]}>
-            Company<Text style={{ color: isDark ? themePalette.hex_d4af37 : colors.primary }}>Vista</Text>
-          </Text>
+          <AppLogo />
         </View>
 
         <View style={styles.heroSection}>

@@ -9,7 +9,6 @@ import {
   ScrollView,
   Animated,
   StatusBar,
-  Image,
   Modal,
   FlatList,
   ActivityIndicator,
@@ -18,8 +17,7 @@ import {
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
-import BackButton from '../../../components/buttons/BackButton';
-import logoR from '../../../assets/images/logoR.png';
+import AuthHeader from '../../../components/AuthHeader';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { signupUser, setPendingOrderData } from '../../../store/slices/authSlice';
 import { fetchClientProfile } from '../../profile/api/clientProfileDetailsApi';
@@ -418,10 +416,7 @@ const FounderDetailsScreen = ({ navigation, route }) => {
         showsVerticalScrollIndicator={false}
       >
 
-        <View style={styles.headerRow}>
-          <BackButton onPress={() => navigation.goBack()} />
-          <Image source={logoR} style={styles.topLogo} />
-        </View>
+        <AuthHeader onBack={() => navigation.goBack()} style={styles.headerRow} logoStyle={styles.topLogo} />
 
         <Animated.View style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}>
 

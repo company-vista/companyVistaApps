@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   ScrollView,
   StatusBar,
-  Image,
   ActivityIndicator,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,7 +18,7 @@ import {
   ArrowRight,
 } from 'lucide-react-native';
 import BackButton from '../../../../../components/buttons/BackButton';
-import logoR from '../../../../../assets/images/logoR.png';
+import { AppLogo } from '../../../../../components/AppLogo';
 import { font } from '../../../../../theme/typography';
 import { useThemeColors, themePalette, makeThemeStyles } from '../../../../../theme/colors';
 import { s } from '../../../../../theme/responsive';
@@ -113,7 +112,7 @@ const QuoteScreen = ({ onBackPress, onViewBreakdown, amount = 0, selectedCompany
         {/* Header Navigation */}
         <View style={[styles.header, { marginTop: s(8) }]}>
           <BackButton onPress={onBackPress} />
-          <Image source={logoR} style={styles.logoImage} resizeMode="contain" />
+          <AppLogo style={styles.logoImage} />
           <TouchableOpacity style={styles.iconButton}>
             <HelpCircle color={themePalette.hex_9ca3af} size={20} />
           </TouchableOpacity>

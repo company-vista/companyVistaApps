@@ -4,6 +4,7 @@ import invoicesReducer from './slices/invoicesSlice';
 import themeReducer from './slices/themeSlice';
 import companyRegistrationReducer from './slices/companyRegistrationSlice';
 import adminMessagesReducer from './slices/adminMessagesSlice';
+import appVersionReducer from './slices/appVersion';
 export const store = configureStore({
     reducer: {
         auth: authReducer,
@@ -11,5 +12,6 @@ export const store = configureStore({
         theme: themeReducer,
         companyRegistration: companyRegistrationReducer,
         adminMessages: adminMessagesReducer,
+        appVersion: appVersionReducer,
     },
 });

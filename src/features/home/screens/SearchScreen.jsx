@@ -70,30 +70,34 @@ export default function SearchScreen({ route }) {
                 break;
         }
     }
-    const filteredActions = useMemo(() => {
+    function handleItemPress(item) {
+        if (item.group === 'quick') {
+            handleQuickAction(item.id);
+            return;
+        }
+        if (item.group === 'service') {
+            handleServicePress(item.id);
+            return;
+        }
+        if (item.group === 'tracking') {
+            navigation.setOptions({ headerShown: false });
+            setIsRegistrationTrackingOpen(true);
+            return;
+        }
+        handleHelpPress(item.id);
+    }
+    const allSearchItems = useMemo(() => [
+        ...quickActions.map(item => ({ ...item, group: 'quick' })),
+        ...serviceActions.map(item => ({ ...item, group: 'service' })),
+        ...trackingActions.map(item => ({ ...item, group: 'tracking' })),
+        ...helpAndSupport.map(item => ({ ...item, group: 'help' })),
+    ], []);
+    const filteredItems = useMemo(() => {
         if (!query.trim())
-            return quickActions;
+            return allSearchItems;
         const q = query.toLowerCase();
-        return quickActions.filter(a => a.label.toLowerCase().includes(q));
-    }, [query]);
-    const filteredServices = useMemo(() => {
-        if (!query.trim())
-            return serviceActions;
-        const q = query.toLowerCase();
-        return serviceActions.filter(service => service.label.toLowerCase().includes(q));
-    }, [query]);
-    const filteredTrackingActions = useMemo(() => {
-        if (!query.trim())
-            return trackingActions;
-        const q = query.toLowerCase();
-        return trackingActions.filter(t => t.label.toLowerCase().includes(q));
-    }, [query]);
-    const filteredHelpAndSupport = useMemo(() => {
-        if (!query.trim())
-            return helpAndSupport;
-        const q = query.toLowerCase();
-        return helpAndSupport.filter(h => h.label.toLowerCase().includes(q));
-    }, [query]);
+        return allSearchItems.filter(item => item.label.toLowerCase().includes(q));
+    }, [query, allSearchItems]);
     if (isRegistrationTrackingOpen) {
         return (<RegistrationTrackingScreen onBackPress={() => {
             setIsRegistrationTrackingOpen(false);
@@ -110,40 +114,9 @@ export default function SearchScreen({ route }) {
         </AnimatedAppear>
 
         <View style={styles.listContent}>
-        <View style={styles.sectionWrap}>
           <AnimatedAppear index={1}>
-            {!query.trim() && <Text style={[styles.sectionTitle, { color: colors.muted }]}>QUICK ACTIONS</Text>}
             <View style={styles.settingsList}>
-              {filteredActions.map((action) => (<TouchableOpacity key={action.id} style={styles.settingsRow} onPress={() => handleQuickAction(action.id)}>
-                  <View style={[styles.settingsIcon, { backgroundColor: `${action.color}15` }]}>
-                    <FontAwesome name={action.icon} size={18} color={action.color}/>
-                  </View>
-                  <Text style={[styles.settingsLabel, { color: colors.text }]}>{action.label}</Text>
-                  <FontAwesome name="angle-right" size={18} color={colors.subtle}/>
-                </TouchableOpacity>))}
-            </View>
-          </AnimatedAppear>
-
-          <AnimatedAppear index={2}>
-            {!query.trim() && <Text style={[styles.sectionTitle, { color: colors.muted }]}>SERVICES</Text>}
-            <View style={styles.settingsList}>
-              {filteredServices.map((service) => (<TouchableOpacity key={service.id} style={styles.settingsRow} onPress={() => handleServicePress(service.id)}>
-                  <View style={[styles.settingsIcon, { backgroundColor: `${service.color}15` }]}>
-                    <FontAwesome name={service.icon} size={18} color={service.color}/>
-                  </View>
-                  <Text style={[styles.settingsLabel, { color: colors.text }]}>{service.label}</Text>
-                  <FontAwesome name="angle-right" size={18} color={colors.subtle}/>
-                </TouchableOpacity>))}
-            </View>
-          </AnimatedAppear>
-
-          <AnimatedAppear index={3}>
-            {!query.trim() && <Text style={[styles.sectionTitle, { color: colors.muted }]}>TRACKING</Text>}
-            <View style={styles.settingsList}>
-              {filteredTrackingActions.map((item) => (<TouchableOpacity key={item.id} style={styles.settingsRow} onPress={() => {
-                  navigation.setOptions({ headerShown: false });
-                  setIsRegistrationTrackingOpen(true);
-              }}>
+              {filteredItems.map((item) => (<TouchableOpacity key={`${item.group}-${item.id}`} style={styles.settingsRow} onPress={() => handleItemPress(item)}>
                   <View style={[styles.settingsIcon, { backgroundColor: `${item.color}15` }]}>
                     <FontAwesome name={item.icon} size={18} color={item.color}/>
                   </View>
@@ -152,21 +125,6 @@ export default function SearchScreen({ route }) {
                 </TouchableOpacity>))}
             </View>
           </AnimatedAppear>
-
-          <AnimatedAppear index={4}>
-            {!query.trim() && <Text style={[styles.sectionTitle, { color: colors.muted }]}>HELP & SUPPORT</Text>}
-            <View style={styles.settingsList}>
-              {filteredHelpAndSupport.map((item) => (<TouchableOpacity key={item.id} style={styles.settingsRow} onPress={() => handleHelpPress(item.id)}>
-                  <View style={[styles.settingsIcon, { backgroundColor: `${item.color}15` }]}>
-                    <FontAwesome name={item.icon} size={18} color={item.color}/>
-                  </View>
-                  <Text style={[styles.settingsLabel, { color: colors.text }]}>{item.label}</Text>
-                  <FontAwesome name="angle-right" size={18} color={colors.subtle}/>
-                </TouchableOpacity>))}
-            </View>
-          </AnimatedAppear>
-
-        </View>
         </View>
       </View>
     </ScreenWrapper>);
@@ -190,17 +148,6 @@ const styles = StyleSheet.create({
         flex: 1,
         height: 50,
         fontSize: font.md,
-    },
-    sectionWrap: {
-        paddingBottom: 4,
-    },
-    sectionTitle: {
-        fontSize: font.base,
-        fontWeight: '400',
-        letterSpacing: 0.5,
-        paddingHorizontal: s(16),
-        paddingTop: 20,
-        paddingBottom: 8,
     },
     settingsList: {
         marginHorizontal: 16,

@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   ScrollView,
   StatusBar,
-  Image,
   SafeAreaView,
 } from 'react-native';
 import {
@@ -17,7 +16,7 @@ import {
   FileCheck,
 } from 'lucide-react-native';
 import BackButton from '../../../components/buttons/BackButton';
-import logoR from '../../../assets/images/logoR.png';
+import AuthHeader from '../../../components/AuthHeader';
 import { useAppSelector } from '../../../store/hooks';
 import { s } from '../../../theme/responsive';
 import axios from 'axios';
@@ -111,15 +110,12 @@ const RegistrationProgressScreen = ({ navigation, route, onActive }) => {
       <StatusBar barStyle="light-content" backgroundColor={themePalette.hex_070c15} />
 
       {/* CompanyNaming jaisa Back + Logo - pending me lock */}
-      <View style={styles.headerRow}>
-        <View style={{ opacity: isLockedPending ? 0.4 : 1 }}>
-          <BackButton onPress={handleBack} disabled={false} />
-        </View>
-        <Image source={logoR} style={styles.topLogo} />
-        <View style={{ width: 38, alignItems: 'center' }}>
-          {isLockedPending ? <Clock size={14} color={themePalette.hex_eab308} /> : null}
-        </View>
-      </View>
+      <AuthHeader
+        back={<View style={{ opacity: isLockedPending ? 0.4 : 1 }}><BackButton onPress={handleBack} disabled={false} /></View>}
+        style={styles.headerRow}
+        logoStyle={styles.topLogo}
+        trailing={<View style={{ width: 38, alignItems: 'center' }}>{isLockedPending ? <Clock size={14} color={themePalette.hex_eab308} /> : null}</View>}
+      />
       {isLockedPending ? <Text style={{ color: themePalette.hex_eab308, fontSize: font.small, textAlign: 'center', marginBottom: 8 }}>Status: pending — waiting for active</Text> : null}
 
       <ScrollView contentContainerStyle={styles.scrollContent}>

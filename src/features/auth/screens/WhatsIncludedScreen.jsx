@@ -7,15 +7,13 @@ import {
   TouchableOpacity,
   ScrollView,
   StatusBar,
-  Image,
   SafeAreaView,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import Feather from 'react-native-vector-icons/Feather';
 import FontAwesome5 from 'react-native-vector-icons/FontAwesome5';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import BackButton from '../../../components/buttons/BackButton';
-import logoR from '../../../assets/images/logoR.png';
+import AuthHeader from '../../../components/AuthHeader';
 import { s } from '../../../theme/responsive';
 import { getStructurePrice } from '../../../utils/priceCalculator';
 import { getStateData, getPackageIncludes } from '../../../utils/jurisdictionData';
@@ -62,11 +60,12 @@ export default function WhatsIncludedScreen({ navigation, route }) {
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
 
       {/* Header */}
-      <View style={styles.header}>
-        <BackButton onPress={handleBack} />
-        <Image source={logoR} style={styles.topLogo} />
-        <View style={{ width: 38 }} />
-      </View>
+      <AuthHeader
+        onBack={handleBack}
+        style={styles.header}
+        logoStyle={styles.topLogo}
+        trailing={<View style={{ width: 38 }} />}
+      />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Title Section */}

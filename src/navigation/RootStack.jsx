@@ -5,15 +5,8 @@ import MainStack from './MainStack';
 import AdminStack from '../features/admin/navigation/AdminStack';
 import { useAppSelector } from '../store/hooks';
 import { navigationRef } from './navigationRef';
+import { useThemeColors } from '../theme/colors';
 const Stack = createNativeStackNavigator();
-const appTheme = {
-    ...DefaultTheme,
-    colors: {
-        ...DefaultTheme.colors,
-        card: '#0f172a',
-        background: '#0f172a',
-    },
-};
 const linking = {
     prefixes: ['vistaapp://'],
     config: {
@@ -28,6 +21,18 @@ const linking = {
     },
 };
 export default function RootStack() {
+    const colors = useThemeColors();
+    const appTheme = {
+        ...DefaultTheme,
+        colors: {
+            ...DefaultTheme.colors,
+            card: colors.surface,
+            background: colors.background,
+            text: colors.text,
+            border: colors.border,
+            primary: colors.accent,
+        },
+    };
     const { isAuthenticated, redirectToLogin, isAdmin } = useAppSelector(state => state.auth);
     // Login ke baad role ke hisaab se dashboard decide hoga - admin alag stack par jayega
     const canAccessDashboard = isAuthenticated;
@@ -35,7 +40,7 @@ export default function RootStack() {
     // Bina key ke React same position ka Stack.Screen reuse kar leta hai aur AuthStack
     // purane route (Onboarding/deep signup) par atak jata hai - Login kabhi nahi khulta.
     return (<NavigationContainer ref={navigationRef} theme={appTheme} linking={linking}>
-      <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#0f172a' } }}>
+      <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
         {canAccessDashboard ? (<Stack.Screen name={isAdmin ? 'Admin' : 'Main'} component={isAdmin ? AdminStack : MainStack}/>) : (<Stack.Screen key={redirectToLogin ? 'auth-login' : 'auth-onboarding'} name="Auth" component={AuthStack}/>)}
       </Stack.Navigator>
     </NavigationContainer>);

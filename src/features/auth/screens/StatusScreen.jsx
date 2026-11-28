@@ -6,13 +6,12 @@ import {
   TouchableOpacity,
   ScrollView,
   StatusBar,
-  Image,
+
   SafeAreaView,
 } from 'react-native';
 import { CheckCircle, ChevronRight, ArrowRight, Check } from 'lucide-react-native';
 import Toast from 'react-native-toast-message';
-import BackButton from '../../../components/buttons/BackButton';
-import logoR from '../../../assets/images/logoR.png';
+import AuthHeader from '../../../components/AuthHeader';
 import { s } from '../../../theme/responsive';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { setAuthSession, setPendingOpenRegistrationProgress, setPendingCloseAddCompany } from '../../../store/slices/authSlice';
@@ -80,10 +79,7 @@ const StatusScreen = ({ navigation, route }) => {
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <View style={styles.headerRow}>
-          <BackButton onPress={() => navigation?.goBack?.()} />
-          <Image source={logoR} style={styles.topLogo} />
-        </View>
+        <AuthHeader onBack={() => navigation?.goBack?.()} style={styles.headerRow} logoStyle={styles.topLogo} />
 
         <View style={styles.iconWrapper}>
           <View style={[styles.outerCircle, { borderColor: isDark ? themePalette.rgba_34_197_94_0_2 : themePalette.rgba_16_185_129_0_25, backgroundColor: isDark ? themePalette.rgba_15_23_42_0_5 : themePalette.rgba_16_185_129_0_08 }]}>

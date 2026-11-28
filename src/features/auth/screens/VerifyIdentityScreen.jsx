@@ -8,7 +8,6 @@ import {
   TouchableOpacity,
   ScrollView,
   StatusBar,
-  Image,
   SafeAreaView,
 } from 'react-native';
 import {
@@ -18,8 +17,7 @@ import {
   CreditCard,
   ShieldCheck,
 } from 'lucide-react-native';
-import BackButton from '../../../components/buttons/BackButton';
-import logoR from '../../../assets/images/logoR.png';
+import AuthHeader from '../../../components/AuthHeader';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { setAuthSession, setHasCompletedPayment, setPendingCloseAddCompany } from '../../../store/slices/authSlice';
 import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
@@ -274,10 +272,7 @@ const VerifyIdentityScreen = ({ navigation, route }) => {
       <StatusBar barStyle="light-content" backgroundColor={themePalette.hex_070c15} />
 
       {/* CompanyNaming jaisa Back + Logo header */}
-      <View style={styles.headerRow}>
-        <BackButton onPress={() => navigation?.goBack?.()} />
-        <Image source={logoR} style={styles.topLogo} />
-      </View>
+      <AuthHeader onBack={() => navigation?.goBack?.()} style={styles.headerRow} logoStyle={styles.topLogo} />
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {/* Title Section */}

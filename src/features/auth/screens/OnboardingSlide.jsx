@@ -1,9 +1,9 @@
 import { font } from '../../../theme/typography';
 import React, { useState, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, StatusBar, Image, Animated, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, StatusBar, Animated, ScrollView } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import FastImage from 'react-native-fast-image';
-import logoR from '../../../assets/images/logoR.png';
+import { AppLogo } from '../../../components/AppLogo';
 import globeLogo from '../../../assets/images/companyvista_globe_320.gif';
 import globeLogoLight from '../../../assets/images/onboadingScreenLogo.png';
 import { s } from '../../../theme/responsive';
@@ -83,7 +83,7 @@ const OnboardingSlide = ({ navigation }) => {
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} transparent backgroundColor="transparent" />
 
-      <Image source={logoR} style={styles.topLogo} />
+      <AppLogo style={styles.topLogo} />
       <Animated.View style={[styles.remoteButton, { transform: [{ translateY: slideAnim }] }]}>
         <Text style={styles.remoteButtonText}>100% Remote</Text>
       </Animated.View>

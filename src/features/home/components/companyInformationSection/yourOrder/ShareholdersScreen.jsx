@@ -7,11 +7,10 @@ import {
   TouchableOpacity,
   ScrollView,
   StatusBar,
-  Image,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BackButton from '../../../../../components/buttons/BackButton';
-import logoR from '../../../../../assets/images/logoR.png';
+import { AppLogo } from '../../../../../components/AppLogo';
 import { useThemeColors, themePalette, makeThemeStyles } from '../../../../../theme/colors';
 import { s } from '../../../../../theme/responsive';
 import { ArrowRight } from 'lucide-react-native';
@@ -25,7 +24,7 @@ const ShareholdersScreen2 = ({ onBackPress, onContinue }) => {
       <StatusBar barStyle={isLight ? 'dark-content' : 'light-content'} backgroundColor={colors.background} />
       <View style={[styles.header, { marginTop: s(8) }]}>
         <BackButton onPress={onBackPress} />
-        <Image source={logoR} style={styles.logoImage} resizeMode="contain" />
+        <AppLogo style={styles.logoImage} />
         <View style={[styles.iconButton, { backgroundColor: isLight ? themePalette.hex_ffffff : themePalette.hex_111827, borderColor: colors.border }]}>
           <Text style={[styles.iconText, { color: colors.muted }]}>?</Text>
         </View>

@@ -8,13 +8,11 @@ import {
   ScrollView,
   Animated,
   StatusBar,
-  Image,
   SafeAreaView,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import BackButton from '../../../components/buttons/BackButton';
-import logoR from '../../../assets/images/logoR.png';
+import AuthHeader from '../../../components/AuthHeader';
 import { s } from '../../../theme/responsive';
 import { STRUCTURE_PRICE_MAP } from '../../../utils/priceCalculator';
 import { getStateData, getEntityTypes, getEntityMeta, getEntityByStructureId } from '../../../utils/jurisdictionData';
@@ -142,10 +140,7 @@ const StructureSelectionScreen = ({ navigation, route }) => {
         showsVerticalScrollIndicator={false}
       >
 
-        <View style={styles.headerRow}>
-          <BackButton onPress={() => navigation.goBack()} />
-          <Image source={logoR} style={styles.topLogo} />
-        </View>
+        <AuthHeader onBack={() => navigation.goBack()} style={styles.headerRow} logoStyle={styles.topLogo} />
 
         <Animated.View style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}>
 

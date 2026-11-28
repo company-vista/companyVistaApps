@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   ScrollView,
   StatusBar,
-  Image,
   Modal,
   TextInput,
 } from 'react-native';
@@ -21,7 +20,7 @@ import {
   Check,
 } from 'lucide-react-native';
 import BackButton from '../../../../../components/buttons/BackButton';
-import logoR from '../../../../../assets/images/logoR.png';
+import { AppLogo } from '../../../../../components/AppLogo';
 import { font } from '../../../../../theme/typography';
 import { useThemeColors, themePalette, makeThemeStyles } from '../../../../../theme/colors';
 import RequestChangesScreen from './RequestChangesScreen';
@@ -180,7 +179,7 @@ const QuoteBreakdownScreen = ({ onBackPress, onAccept, onDecline, quote }) => {
       {/* Header Navigation */}
       <View style={[styles.header, { marginTop: s(8) }]}>
         <BackButton onPress={onBackPress} />
-        <Image source={logoR} style={styles.logoImage} resizeMode="contain" />
+        <AppLogo style={styles.logoImage} />
         <TouchableOpacity style={[styles.iconButton]}>
           <HelpCircle color={themePalette.hex_9ca3af} size={20} />
         </TouchableOpacity>

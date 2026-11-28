@@ -1,7 +1,7 @@
 ﻿import React, { useState, useEffect, useRef } from 'react';
 import {
   ActivityIndicator,
-  Image,
+
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -16,8 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import BackButton from '../../../components/buttons/BackButton';
-import logoR from '../../../assets/images/logoR.png';
+import AuthHeader from '../../../components/AuthHeader';
 import { forgotPassword } from '../api/forgotPasswordApi';
 import { s } from '../../../theme/responsive';
 import { useThemeColors, themePalette } from '../../../theme/colors';
@@ -119,10 +118,7 @@ export default function OtpVerifyScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
 
-          <View style={styles.headerRow}>
-            <BackButton onPress={() => navigation.goBack()} />
-            <Image source={logoR} style={styles.topLogo} />
-          </View>
+          <AuthHeader onBack={() => navigation.goBack()} style={styles.headerRow} logoStyle={styles.topLogo} />
 
           <View style={styles.textSection}>
             <Text style={[styles.title, { color: colors.text }]}>

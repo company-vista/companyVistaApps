@@ -10,9 +10,7 @@ import {
   StatusBar,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import logoR from '../../../assets/images/logoR.png';
-import BackButton from '../../../components/buttons/BackButton';
-import { Image } from 'react-native';
+import AuthHeader from '../../../components/AuthHeader';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThemeColors, themePalette, makeThemeStyles } from '../../../theme/colors';
 import { s } from '../../../theme/responsive';
@@ -62,10 +60,7 @@ const BusinessServicesScreen = ({ navigation }) => {
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} transparent backgroundColor="transparent" />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
 
-        <View style={styles.headerRow}>
-          <BackButton onPress={() => navigation.goBack()} />
-          <Image source={logoR} style={styles.topLogo} />
-        </View>
+        <AuthHeader onBack={() => navigation.goBack()} style={styles.headerRow} logoStyle={styles.topLogo} />
 
         <Animated.View style={[styles.cardsContainer, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}>
 

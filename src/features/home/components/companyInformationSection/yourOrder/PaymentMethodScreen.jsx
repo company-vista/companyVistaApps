@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   ScrollView,
   StatusBar,
-  Image,
   BackHandler,
   Alert,
 } from 'react-native';
@@ -15,7 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import Toast from 'react-native-toast-message';
 import BackButton from '../../../../../components/buttons/BackButton';
-import logoR from '../../../../../assets/images/logoR.png';
+import { AppLogo } from '../../../../../components/AppLogo';
 import { useThemeColors, themePalette, makeThemeStyles } from '../../../../../theme/colors';
 import StripeOneTimePayment from '../../../../../stripe_pament_section/StripeOneTimePayment';
 import RazorpayOneTimePayment from '../../../../../stripe_pament_section/RazorpayOneTimePayment';
@@ -163,7 +162,7 @@ const PaymentMethodScreen = ({ onBackPress, onSelectPayment, invoice, amount = 3
         <View style={{ opacity: isPaymentPending ? 0.4 : 1 }}>
           <BackButton onPress={handleBackPress} disabled={isPaymentPending} />
         </View>
-        <Image source={logoR} style={styles.logoImage} resizeMode="contain" />
+        <AppLogo style={styles.logoImage} />
         <View style={{ width: 34 }} />
       </View>
       {isPaymentPending && (

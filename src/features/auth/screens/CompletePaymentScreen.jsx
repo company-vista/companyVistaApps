@@ -7,13 +7,11 @@ import {
   TouchableOpacity,
   ScrollView,
   StatusBar,
-  Image,
   SafeAreaView,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
-import BackButton from '../../../components/buttons/BackButton';
-import logoR from '../../../assets/images/logoR.png';
+import AuthHeader from '../../../components/AuthHeader';
 import Toast from 'react-native-toast-message';
 import { ActivityIndicator, Alert } from 'react-native';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
@@ -272,11 +270,12 @@ export default function CompletePaymentScreen({ navigation, route }) {
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor={themePalette.hex_080e18} />
 
-      <View style={styles.header}>
-        <BackButton onPress={() => { handleCancelPayment(); navigation.goBack(); }} />
-        <Image source={logoR} style={styles.topLogo} />
-        <View style={{ width: 38 }} />
-      </View>
+      <AuthHeader
+        onBack={() => { handleCancelPayment(); navigation.goBack(); }}
+        style={styles.header}
+        logoStyle={styles.topLogo}
+        trailing={<View style={{ width: 38 }} />}
+      />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.titleContainer}>

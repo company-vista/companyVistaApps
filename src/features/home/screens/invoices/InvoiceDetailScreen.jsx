@@ -1,12 +1,12 @@
 import React, { useCallback, useLayoutEffect, useMemo } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, Image } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { generatePDF } from 'react-native-html-to-pdf';
 import RNFetchBlob from 'react-native-blob-util';
 import Toast from 'react-native-toast-message';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
-import logo from "../../../../assets/images/logoR.png";
+import { AppLogo } from '../../../../components/AppLogo';
 import { font } from '../../../../theme/typography';
 import { formatDate } from '../../../../constants/dateFormatter';
 import StripeOneTimePayment from '../../../../stripe_pament_section/StripeOneTimePayment';
@@ -274,7 +274,7 @@ function InvoiceDetailScreen() {
           <View>
             <Text style={styles.logoText}>
               <View>
-                <Image source={logo} style={styles.logos} resizeMode="contain"/>
+                <AppLogo style={styles.logos} />
               </View> 
             </Text>
          

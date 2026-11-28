@@ -3,7 +3,6 @@ import { s } from '../../../theme/responsive';
 import {
   StyleSheet,
   Text,
-  Image,
   View,
   TouchableOpacity,
   ScrollView,
@@ -12,7 +11,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BackButton from '../../../components/buttons/BackButton';
-import logoR from '../../../assets/images/logoR.png';
+import { AppLogo } from '../../../components/AppLogo';
 import { font } from '../../../theme/typography';
 import { getCountryPrice, getCountryPriceLabel } from '../../../constants/countries';
 import { PURPOSES } from './CompanyPurposeScreen';
@@ -295,7 +294,7 @@ export default function BestMatchesScreen({ navigation, route }) {
       {/* Header */}
       <View style={styles.header}>
         <BackButton onPress={() => { if (navigation.canGoBack()) navigation.goBack(); else navigation.navigate('RegistrationLanding'); }} />
-        <Image source={logoR} style={styles.topLogo} />
+        <AppLogo style={styles.topLogo} />
       </View>
 
       <ScrollView

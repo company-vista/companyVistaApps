@@ -203,7 +203,7 @@ function DocumentsTabContent({ selectedCompany, onDocumentViewPress }) {
 
       {/* **************Sort by filter **************   */}
       <View style={styles.filterRow}>
-        <Text style={[styles.sortLabel, { color: colors.muted }]}>Sort by:</Text>
+        <Text style={[styles.sortLabel, { color: colors.muted }]}>Sort:</Text>
         <Pressable onPress={() => setIsSortOpen(prev => !prev)} style={styles.sortDropdown}>
           <Text style={[styles.sortValue, { color: palette.link }]}>
             {SORT_OPTIONS.find(opt => opt.value === sortOption)?.label}
@@ -335,7 +335,7 @@ const getStyles = (colors) => {
             flexDirection: 'row',
             alignItems: 'center',
             backgroundColor: colors.mode === 'dark' ? colors.cardElevated : colors.cardHighlight,
-            borderRadius: 12,
+            borderRadius: 24,
             paddingHorizontal: s(16),
             height: 50,
             marginBottom: 20,
@@ -345,7 +345,7 @@ const getStyles = (colors) => {
         searchInput: {
             flex: 1,
             marginLeft: 10,
-            fontSize: font.md,
+            fontSize: font.base,
             color: palette.primaryText,
         },
         filterRow: {
@@ -396,7 +396,7 @@ const getStyles = (colors) => {
         tabsRow: {
             flexDirection: 'row',
             backgroundColor: colors.mode === 'dark' ? colors.cardElevated : colors.cardHighlight,
-            borderRadius: 12,
+            borderRadius: 19,
             padding: 4,
             gap: 4,
             marginBottom: 18,
@@ -410,7 +410,7 @@ const getStyles = (colors) => {
             justifyContent: 'center',
             paddingVertical: 9,
             paddingHorizontal: s(6),
-            borderRadius: 12,
+            borderRadius: 19,
             gap: 4,
             minWidth: 0,
         },

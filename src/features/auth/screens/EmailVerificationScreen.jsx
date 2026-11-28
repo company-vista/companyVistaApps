@@ -20,6 +20,7 @@ import { verifyAdminEmailToken } from '../api/forgotPasswordApi';
 import { s } from '../../../theme/responsive';
 import { useThemeColors, themePalette } from '../../../theme/colors';
 import { font } from '../../../theme/typography';
+import { AppLogo } from '../../../components/AppLogo';
 
 const VerifyEmailScreen = (props) => {
   const { navigation, route } = props;
@@ -179,6 +180,10 @@ const VerifyEmailScreen = (props) => {
         style={styles.keyboardView}>
         <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
 
+          <View style={styles.logoSection}>
+            <AppLogo />
+          </View>
+
           <View style={styles.textSection}>
             <Text style={[styles.title, { color: colors.text }]}>
               Verify your <Text style={[styles.italicTitle, { color: isDark ? themePalette.hex_d4af37 : colors.primary }]}>email</Text>
@@ -284,6 +289,7 @@ function AdminEmailVerification({ navigation, token, colors, isDark }) {
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
+      <AppLogo style={styles.adminLogo} />
       <View style={styles.adminVerifyContent}>
         {status === 'verifying' ? (
           <>
@@ -327,6 +333,7 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   keyboardView: { flex: 1 },
   scrollContent: { flexGrow: 1, paddingHorizontal: s(20), paddingTop: s(10), paddingBottom: s(30), justifyContent: 'center' },
+  logoSection: { alignItems: 'center', marginBottom: s(8) },
   textSection: { alignItems: 'center', marginTop: s(8), marginBottom: s(0) },
   title: { fontSize: font.displayLarge, fontWeight: '600', textAlign: 'center' },
   italicTitle: { fontStyle: 'italic', fontWeight: '400' },
@@ -349,6 +356,7 @@ const styles = StyleSheet.create({
   submitButtonDisabled: { opacity: 0.6 },
   submitButtonText: { color: themePalette.hex_070a12, fontSize: font.lg, fontWeight: '700' },
   arrowIcon: { color: themePalette.hex_070a12, fontSize: font.xl, fontWeight: 'bold' },
+  adminLogo: { alignSelf: 'center', marginTop: s(16) },
   adminVerifyContent: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: s(24) },
   adminVerifyTitle: { fontSize: font.displayMedium, fontWeight: '700' },
   adminVerifyDescription: { fontSize: font.base, lineHeight: 22, marginTop: s(12), textAlign: 'center' },

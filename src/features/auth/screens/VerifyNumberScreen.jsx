@@ -7,12 +7,11 @@ import {
   TextInput,
   TouchableOpacity,
   StatusBar,
-  Image,
   SafeAreaView,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import Toast from 'react-native-toast-message';
-import logoR from '../../../assets/images/logoR.png';
+import { AppLogo } from '../../../components/AppLogo';
 import { s } from '../../../theme/responsive';
 import { loginVerifyOtp } from '../../../store/slices/authSlice';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
@@ -113,7 +112,7 @@ const VerifyNumberScreen = ({ navigation, route }) => {
         <TouchableOpacity style={styles.backBtn} onPress={() => navigation?.goBack()}>
           <Ionicons name="chevron-back" size={22} color={themePalette.hex_c9a84c} />
         </TouchableOpacity>
-        <Image source={logoR} style={styles.headerLogo} resizeMode="contain" />
+        <AppLogo style={styles.headerLogo} />
         <TouchableOpacity style={[styles.iconButton, { backgroundColor: isDark ? themePalette.hex_161928 : colors.surface }]}>
           <Ionicons name="help-circle-outline" size={22} color={colors.subtle} />
         </TouchableOpacity>

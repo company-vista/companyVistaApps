@@ -7,12 +7,11 @@ import {
   TouchableOpacity,
   ScrollView,
   StatusBar,
-  Image,
   SafeAreaView,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import Feather from 'react-native-vector-icons/Feather';
-import logoR from '../../../assets/images/logoR.png';
+import { AppLogo } from '../../../components/AppLogo';
 import { s } from '../../../theme/responsive';
 import { themePalette, makeThemeStyles } from '../../../theme/colors';
 
@@ -42,7 +41,7 @@ export default function DetailsReceivedScreen({ navigation, route }) {
       <StatusBar barStyle="light-content" backgroundColor={themePalette.hex_080e18} />
 
       <View style={styles.topBar}>
-        <Image source={logoR} style={styles.topLogo} />
+        <AppLogo style={styles.topLogo} />
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>

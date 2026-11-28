@@ -1,7 +1,7 @@
 ﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
-  Image,
+
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -15,8 +15,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import BackButton from '../../../components/buttons/BackButton';
-import logoR from '../../../assets/images/logoR.png';
+import AuthHeader from '../../../components/AuthHeader';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { setPendingAddCompany, setPendingOrderData } from '../../../store/slices/authSlice';
 import { setPasswordApi } from '../api/orderApi';
@@ -157,10 +156,7 @@ export default function SetNewPasswordScreen(props) {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.keyboardView}>
         <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
 
-          <View style={styles.headerRow}>
-            <BackButton onPress={handleBack} />
-            <Image source={logoR} style={styles.topLogo} />
-          </View>
+          <AuthHeader onBack={handleBack} style={styles.headerRow} logoStyle={styles.topLogo} />
 
           <View style={styles.textSection}>
             <Text style={[styles.title, { color: colors.text }]}>

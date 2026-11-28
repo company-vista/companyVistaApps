@@ -10,7 +10,6 @@ import {
   StatusBar,
   KeyboardAvoidingView,
   Platform,
-  Image,
   ActivityIndicator,
   SafeAreaView,
 } from 'react-native';
@@ -19,7 +18,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import Toast from 'react-native-toast-message';
 import { useThemeColors, themePalette, makeThemeStyles } from '../../../../../theme/colors';
 import BackButton from '../../../../../components/buttons/BackButton';
-import logoR from '../../../../../assets/images/logoR.png';
+import { AppLogo } from '../../../../../components/AppLogo';
 import { s } from '../../../../../theme/responsive';
 import { useAppSelector } from '../../../../../store/hooks';
 import { requestQuoteChange } from './api/quoteApi';
@@ -107,7 +106,7 @@ const RequestChangesScreen = ({ onBackPress, companyId: companyIdProp = null, qu
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={0}>
         <View style={[styles.header, { borderBottomColor: colors.border }]}>
           <BackButton onPress={onBackPress} />
-          <Image source={logoR} style={{ width: 120, height: 32 }} resizeMode="contain" />
+          <AppLogo style={{ width: 120, height: 32 }} />
           <TouchableOpacity style={[styles.iconButton, { backgroundColor: isLight ? themePalette.hex_f1f5f9 : themePalette.hex_161928, borderColor: colors.border }]}>
             <Ionicons name="help-circle-outline" size={22} color={isLight ? colors.muted : themePalette.hex_8e93a6} />
           </TouchableOpacity>

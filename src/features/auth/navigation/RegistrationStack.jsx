@@ -48,17 +48,18 @@ import BestMatchesScreen from '../jurisdictionAdvisor/BestMatchesScreen';
 import USStatePhysicalPresenceScreen from '../jurisdictionAdvisor/USStatePhysicalPresenceScreen';
 import USStatePriorityScreen from '../jurisdictionAdvisor/USStatePriorityScreen';
 import BestStatesForYouScreen from '../jurisdictionAdvisor/BestStatesForYouScreen';
-import { themePalette } from '../../../theme/colors';
+import { useThemeColors } from '../../../theme/colors';
 
 const Stack = createNativeStackNavigator();
 
 export default function RegistrationStack() {
+    const colors = useThemeColors();
     return (
         <Stack.Navigator
             initialRouteName="RegistrationLanding"
             screenOptions={{
                 headerShown: false,
-                contentStyle: { backgroundColor: themePalette.hex_0a0f1e },
+                contentStyle: { backgroundColor: colors.background },
             }}
         >
             {/* Entry */}

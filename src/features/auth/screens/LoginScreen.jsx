@@ -8,7 +8,6 @@ import {
   TouchableOpacity,
   ScrollView,
   StatusBar,
-  Image,
   Modal,
   FlatList,
   SafeAreaView,
@@ -18,8 +17,7 @@ import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { loginUser, googleLoginUser, loginSendOtp, clearLoginError } from '../../../store/slices/authSlice';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
-import logoR from '../../../assets/images/logoR.png';
-import BackButton from '../../../components/buttons/BackButton';
+import AuthHeader from '../../../components/AuthHeader';
 import Toast from 'react-native-toast-message';
 import { s } from '../../../theme/responsive';
 import { useThemeColors, themePalette, makeThemeStyles } from '../../../theme/colors';
@@ -63,6 +61,7 @@ const LoginScreen = ({ navigation, route }) => {
   const colors = useThemeColors();
   const isDark = colors.mode === 'dark';
   const inputBorderColor = isDark ? themePalette.rgba_255_255_255_0_25 : themePalette.hex_94a3b8;
+  const activeTabColor = isDark ? themePalette.hex_c9a84c : colors.accent;
 
   async function handleLogin() {
     if (isLoading) return;
@@ -145,10 +144,7 @@ const LoginScreen = ({ navigation, route }) => {
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
 
         {/* Header */}
-        <View style={styles.headerRow}>
-          <BackButton onPress={() => navigation.goBack()} />
-          <Image source={logoR} style={styles.topLogo} />
-        </View>
+        <AuthHeader onBack={() => navigation.goBack()} style={styles.headerRow} logoStyle={styles.topLogo} />
 
         <Text style={[styles.subtitle, { color: colors.muted }]}>
           Sign in to manage companies, compliance, and invoices.
@@ -161,8 +157,8 @@ const LoginScreen = ({ navigation, route }) => {
             onPress={() => setAccountType('client')}
             activeOpacity={0.8}
           >
-            <Ionicons name="person-outline" size={14} color={accountType === 'client' ? themePalette.hex_c9a84c : colors.subtle} />
-            <Text style={[styles.tabText, { color: colors.muted }, accountType === 'client' && styles.activeTabText]}>
+            <Ionicons name="person-outline" size={14} color={accountType === 'client' ? activeTabColor : colors.subtle} />
+            <Text style={[styles.tabText, { color: accountType === 'client' ? activeTabColor : colors.muted }, accountType === 'client' && styles.activeTabText]}>
               Client
             </Text>
           </TouchableOpacity>
@@ -174,8 +170,8 @@ const LoginScreen = ({ navigation, route }) => {
             }}
             activeOpacity={0.8}
           >
-            <Ionicons name="shield-checkmark-outline" size={14} color={accountType === 'admin' ? themePalette.hex_c9a84c : colors.subtle} />
-            <Text style={[styles.tabText, { color: colors.muted }, accountType === 'admin' && styles.activeTabText]}>
+            <Ionicons name="shield-checkmark-outline" size={14} color={accountType === 'admin' ? activeTabColor : colors.subtle} />
+            <Text style={[styles.tabText, { color: accountType === 'admin' ? activeTabColor : colors.muted }, accountType === 'admin' && styles.activeTabText]}>
               Admin
             </Text>
           </TouchableOpacity>
@@ -184,7 +180,7 @@ const LoginScreen = ({ navigation, route }) => {
         {/* Email / Mobile Input */}
         {loginMethod === 'email' ? (
           <>
-            <Text style={[styles.inputLabel, { color: colors.subtle }]}>EMAIL ADDRESS</Text>
+            <Text style={[styles.inputLabel, { color: colors.subtle }]}>Email</Text>
             <View style={[styles.inputContainer, { backgroundColor: colors.inputBackground, borderColor: inputBorderColor }, errors.email && styles.inputContainerError]}>
               <Ionicons name="mail" size={16} color={colors.subtle} />
               <TextInput
@@ -202,7 +198,7 @@ const LoginScreen = ({ navigation, route }) => {
           </>
         ) : (
           <>
-            <Text style={[styles.inputLabel, { color: colors.subtle }]}>MOBILE NUMBER</Text>
+            <Text style={[styles.inputLabel, { color: colors.subtle }]}>Mobile Number</Text>
             <View style={styles.phoneRow}>
               <TouchableOpacity style={[styles.countryCodePicker, { backgroundColor: colors.inputBackground, borderColor: inputBorderColor }]} activeOpacity={0.8} onPress={() => setShowCodePicker(true)}>
                 <Text style={[styles.flagText, { color: colors.subtle }]}>{countryIso}</Text>
@@ -225,7 +221,7 @@ const LoginScreen = ({ navigation, route }) => {
         )}
 
         {/* Password Input */}
-        <Text style={[styles.inputLabel, { color: colors.subtle }]}>PASSWORD</Text>
+        <Text style={[styles.inputLabel, { color: colors.subtle }]}>Password</Text>
         <View style={[styles.inputContainer, { backgroundColor: colors.inputBackground, borderColor: inputBorderColor }, errors.password && styles.inputContainerError]}>
           <Ionicons name="lock-closed" size={16} color={colors.subtle} />
           <TextInput
@@ -383,7 +379,7 @@ const styles = makeThemeStyles(() => StyleSheet.create({
   tabButton: { flex: 1, paddingVertical: s(10), alignItems: 'center', borderRadius: 9, flexDirection: 'row', justifyContent: 'center', gap: 6 },
   activeTabButton: { backgroundColor: themePalette.rgba_255_255_255_0_08 },
   tabText: { color: themePalette.hex_64748b, fontSize: font.base, fontWeight: '600' },
-  activeTabText: { color: themePalette.hex_c9a84c, fontWeight: 'bold' },
+  activeTabText: { fontWeight: 'bold' },
   inputLabel: { color: themePalette.hex_64748b, fontSize: font.sm, fontWeight: 'bold', letterSpacing: 1.2, marginBottom: s(8), marginTop: s(4) },
   inputContainer: {
     width: '100%',

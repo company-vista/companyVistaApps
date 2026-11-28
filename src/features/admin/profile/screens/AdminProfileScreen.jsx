@@ -25,6 +25,7 @@ import { s } from '../../../../theme/responsive';
 import { useThemeColors, useResolvedThemeMode } from '../../../../theme/colors';
 import BackButton from '../../../../components/buttons/BackButton';
 import { fetchAdminProfile, updateAdminProfile, uploadAdminAvatar } from '../api/adminProfileApi';
+import { AppVersionControl } from '../../../../components/appVersionControl/AppVersion';
 
 function withImageCacheBust(uri) {
   if (!uri || !/^https?:\/\//i.test(uri)) {
@@ -376,7 +377,7 @@ const AdminProfileScreen = () => {
         </Pressable>
 
         <Text style={[styles.versionText, { color: colors.subtle }]}>
-          App version 1.8.0
+          <AppVersionControl />
         </Text>
       </ScrollView>
 

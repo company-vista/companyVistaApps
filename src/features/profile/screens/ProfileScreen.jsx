@@ -10,6 +10,7 @@ import { s } from '../../../theme/responsive';
 import BackButton from '../../../components/buttons/BackButton';
 import { fetchClientProfile } from '../api/clientProfileDetailsApi';
 import styles from './ProfileScreen.styles';
+import { AppVersionControl } from '../../../components/appVersionControl/AppVersion';
 function formatProfileDate(value) {
   if (!value) {
     return 'N/A';
@@ -300,7 +301,7 @@ function ProfileScreen() {
     </Pressable>
 
     <Text style={[styles.versionText, { color: colors.subtle }]}>
-      App version 1.7.0
+      <AppVersionControl/>
     </Text>
 
     <Modal animationType="slide" transparent visible={isSwitchSheetVisible} onRequestClose={() => setIsSwitchSheetVisible(false)}>

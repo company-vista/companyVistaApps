@@ -510,7 +510,7 @@ const sharedPalette = {
   rgba_133_183_235_0_15: "rgba(133,183,235,0.15)",
   rgba_255_255_255_0_65: "rgba(255,255,255,0.65)",
   rgba_255_255_255_0_8: "rgba(255,255,255,0.8)",
-  rgba_255_255_255_0_45: "rgba(255,255,255,0.45)",
+  rgba_255_255_255_0_45: "rgba(255, 255, 255, 0.6)",
   hex_00c853: "#00c853",
   rgba_133_183_235_0_06: "rgba(133,183,235,0.06)",
   rgba_133_183_235_0_1: "rgba(133,183,235,0.1)",
@@ -559,70 +559,87 @@ const sharedPalette = {
   rgba_63_191_127_0_15: "rgba(63,191,127,0.15)",
   rgba_168_130_230_0_15: "rgba(168,130,230,0.15)",
   hex_a882e6: "#a882e6",
+  hex_ebf5f7: "#ebf5f7",
+  hex_dfe9eb: "#dfe9eb",
+  hex_06b5d4: "#06b5d4",
+  hex_258ea1: "#258ea1",
+  hex_6ee9ff: "#6ee9ff",
+  hex_cc386c: "#cc386c",
+  hex_19191a: "#19191a",
+  hex_636666: "#636666",
+  hex_ced7d9: "#ced7d9",
+};
+
+const lightTokenKit = {
+  background: '#ebf5f7',
+  surface: '#dfe9eb',
+  primary: '#06b5d4',
+  primaryHover: '#258ea1',
+  primaryDisabled: '#FFE0D5',
+  accent: '#cc386c',
+  text: '#19191a',
+  muted: '#636666',
+  textOnPrimary: '#fff',
+  textOnAccent: '#ffffff',
+  border: '#ced7d7',
+  focusRing: '#06b5d4',
 };
 
 export const appThemes = {
     light: {
         mode: 'light',
+        ...lightTokenKit,
+
         // Backgrounds
-        background: '#F8FAFC',
-        backgroundGradient: ['#CCFBF1', '#F1F5F9'],
-        authBackground: '#0F172A',
+        backgroundGradient: [lightTokenKit.background, lightTokenKit.surface],
+        authBackground: lightTokenKit.background,
 
         // Surfaces & Cards
-        surface: '#FFFFFF',
-        surfaceAlt: '#ECFEFF',
-        cardHighlight: '#FFF',
-        cardElevated: '#FFFFFF', // Translucency remove karke solid rakha hai cleaner look ke liye
-        sheet: '#F1F5F9',
+        surfaceAlt: lightTokenKit.surface,
+        cardHighlight: lightTokenKit.surface,
+        cardElevated: lightTokenKit.surface,
+        sheet: lightTokenKit.surface,
 
         // Text Hierarchy
-        text: '#1E293B',          // Primary Text
-        textOnDark: '#F8FAFC',    // Text on Dark Backgrounds
-        muted: '#475569',         // Secondary Text (slate-600)
-        subtle: '#94A3B8',        // Tertiary / Captions / Disabled Text (slate-400)
+        textOnDark: lightTokenKit.textOnAccent,
+        subtle: lightTokenKit.muted,
 
         // Borders & Inputs
-        border: '#E2E8F0',
-        inputBorder: '#E2E8F0',
-        inputBackground: '#FFFFFF',
-        inputText: '#0F172A',
-        inputPlaceholder: '#94A3B8',
+        inputBorder: lightTokenKit.border,
+        inputBackground: lightTokenKit.surface,
+        inputText: lightTokenKit.text,
+        inputPlaceholder: lightTokenKit.muted,
 
-        // Brand & Primary Actions (Teal Theme)
-        primary: '#0F6B5E',       // Main Brand / Action Color (teal-500)
-        primaryText: '#042F2E',   // Text on soft primary surfaces
-        accent: '#2563EB',        // Solid Deep Accent (teal-700)
-        accentSoft: '#E0F2FE',    // Light Teal Background (teal-100)
+        // Brand & Primary Actions
+        primaryText: lightTokenKit.textOnPrimary,
+        accentSoft: lightTokenKit.primaryDisabled,
 
-        // Buttons (Aligned with Teal Primary Palette)
-        buttonBackground: '#0F766E', // Primary Teal Action Button (teal-600)
-        buttonText: '#FFFFFF',       // Clean White Text on Teal Button
-        bottomButtonBackground: '#2563EB',
-        // Agar Gold/Yellow button intentionally rakhna tha, to ye try karein:
-        // buttonBackground: '#EAB308',
-        // buttonText: '#0F172A',
+        // Buttons
+        buttonBackground: lightTokenKit.primary,
+        buttonText: lightTokenKit.textOnPrimary,
+        bottomButtonBackground: lightTokenKit.accent,
+        bottomButtonText: lightTokenKit.textOnAccent,
 
         // Navigation & States
-        activeNav: '#E0F2FE',
+        activeNav: lightTokenKit.primaryDisabled,
         danger: '#DC2626',
-        skeleton: '#E2E8F0',
-        shadow: '#0F172A',
+        skeleton: lightTokenKit.border,
+        shadow: lightTokenKit.text,
         backdrop: 'rgba(15, 23, 42, 0.4)',
 
         // Element palette
-        companyCard: '#FFFFFF',
-        companyCardBorder: '#E2E8F0',
-        companyCardInput: '#F1F5F9',
-        companyCardInputBorder: '#CBD5E1',
-        paymentPendingCard: '#FFFFFF',
-        paymentPendingBorder: '#E6D6A8',
-        alertBackground: '#FEF2F2',
-        alertBorder: '#FCA5A5',
-        complianceCard: '#FFFFFF',
-        complianceCardBorder: '#E2E8F0',
-        payNowButton: '#D4AF37',
-        payNowButtonText: '#2A2108',
+        companyCard: lightTokenKit.surface,
+        companyCardBorder: lightTokenKit.border,
+        companyCardInput: lightTokenKit.surface,
+        companyCardInputBorder: lightTokenKit.border,
+        paymentPendingCard: lightTokenKit.surface,
+        paymentPendingBorder: lightTokenKit.border,
+        alertBackground: lightTokenKit.surface,
+        alertBorder: lightTokenKit.border,
+        complianceCard: lightTokenKit.surface,
+        complianceCardBorder: lightTokenKit.border,
+        payNowButton: lightTokenKit.primary,
+        payNowButtonText: lightTokenKit.textOnPrimary,
         palette: { ...sharedPalette },
     },
     dark: {
@@ -644,10 +661,16 @@ export const appThemes = {
         inputText: '#f8fafc',
         inputPlaceholder: '#94a3b8',
         primary: '#abcec8',
+        primaryHover: '#c2ded9',
+        primaryDisabled: '#134e4a',
+        focusRing: '#5eead5',
+        textOnPrimary: '#042f2e',
+        textOnAccent: '#000000',
         primaryText: '#042f2e',
         buttonBackground: '#D4AF37',
         buttonText: '#2A2108',
         bottomButtonBackground: '#D4AF37',
+        bottomButtonText: '#2A2108',
         accent: '#5eead5e1',
         accentSoft: '#134e4a',
         activeNav: '#134e4a',

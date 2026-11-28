@@ -7,15 +7,13 @@ import {
   TouchableOpacity,
   ScrollView,
   StatusBar,
-  Image,
   ActivityIndicator,
   Alert,
   SafeAreaView,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import Toast from 'react-native-toast-message';
-import BackButton from '../../../components/buttons/BackButton';
-import logoR from '../../../assets/images/logoR.png';
+import AuthHeader from '../../../components/AuthHeader';
 import StripeCheckoutModal from '../../../components/StripeCheckoutModal';
 import { s } from '../../../theme/responsive';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
@@ -198,11 +196,12 @@ export default function ResumePaymentScreen({ navigation, route }) {
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" backgroundColor={themePalette.hex_080e18} />
-      <View style={styles.header}>
-        <BackButton onPress={() => navigation.goBack()} />
-        <Image source={logoR} style={styles.topLogo} />
-        <View style={{ width: 38 }} />
-      </View>
+      <AuthHeader
+        onBack={() => navigation.goBack()}
+        style={styles.header}
+        logoStyle={styles.topLogo}
+        trailing={<View style={{ width: 38 }} />}
+      />
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.titleContainer}>
           <Text style={styles.mainTitle}>

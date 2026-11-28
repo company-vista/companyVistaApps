@@ -187,11 +187,11 @@ function BillingTabContent({ onInvoicePress, selectedCompany }) {
                 <Text style={[styles.foundSubtitle, { color: colors.muted }]}>
                     {isLoading
                         ? 'Loading invoices...'
-                        : `Showing ${invoices.length} invoice${invoices.length === 1 ? '' : 's'}`}
+                        : `${invoices.length} invoice${invoices.length === 1 ? '' : 's'}`}
                 </Text>
             </View>
             <View style={styles.sortRow}>
-                <Text style={[styles.sortLabel, { color: colors.muted }]}>Sort by:</Text>
+                <FontAwesome name="filter" size={16} color={colors.muted} />
                 <Pressable onPress={() => setIsSortOpen(prev => !prev)} style={styles.sortDropdown}>
                     <Text style={styles.sortValue}>
                         {SORT_OPTIONS.find(opt => opt.value === sortOption)?.label}
@@ -307,7 +307,7 @@ const getStyles = (colors) => {
         },
         searchBox: {
             alignItems: 'center',
-            borderRadius: 12,
+            borderRadius: 24,
             borderWidth: 1,
             flex: 1,
             flexDirection: 'row',
@@ -338,10 +338,6 @@ const getStyles = (colors) => {
             gap: 8,
             paddingTop: 4,
             position: 'relative',
-        },
-        sortLabel: {
-            fontSize: font.lg,
-            fontWeight: '400',
         },
         sortDropdown: {
             alignItems: 'center',
@@ -375,7 +371,7 @@ const getStyles = (colors) => {
         },
         sortDropdownItemText: {
             color: palette.primaryText,
-            fontSize: font.lg,
+            fontSize: font.base,
             fontWeight: '400',
         },
         sortDropdownItemTextSelected: {

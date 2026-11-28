@@ -13,7 +13,7 @@ import { deleteNotification, fetchNotifications, markNotificationAsRead } from '
 import { notifications } from '../data/notifications';
 const notificationFilters = ['All', 'Unread', 'Read'];
 function getBadgeCount(count) {
-    return count > 9 ? '9+' : String(count);
+    return count > 9 ? `${count}` : String(count);
 }
 function NotificationScreen() {
     const navigation = useNavigation();

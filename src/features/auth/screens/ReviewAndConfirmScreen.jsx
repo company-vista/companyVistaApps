@@ -7,15 +7,13 @@ import {
   TouchableOpacity,
   ScrollView,
   StatusBar,
-  Image,
   ActivityIndicator,
   SafeAreaView,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import Feather from 'react-native-vector-icons/Feather';
 import Toast from 'react-native-toast-message';
-import BackButton from '../../../components/buttons/BackButton';
-import logoR from '../../../assets/images/logoR.png';
+import AuthHeader from '../../../components/AuthHeader';
 import { CommonActions } from '@react-navigation/native';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { setPendingOrderData, setAuthSession, setPendingOpenOrderDetails, setPendingCloseAddCompany, setPendingAddCompany, signupUser } from '../../../store/slices/authSlice';
@@ -535,8 +533,8 @@ export default function ReviewAndConfirmScreen({ navigation, route }) {
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
 
-      <View style={styles.header}>
-        <BackButton onPress={() => {
+      <AuthHeader
+        onBack={() => {
           // Add Company flow me FounderDetails auto-skip hota hai — back par wapas
           // founder page dikhana galat hai. Normal goBack (CompanyNaming/OptionalAddOns)
           // karo. Sirf normal signup flow me reset to FounderDetails skip ke liye.
@@ -550,10 +548,11 @@ export default function ReviewAndConfirmScreen({ navigation, route }) {
           } else {
             navigation.goBack();
           }
-        }} />
-        <Image source={logoR} style={styles.topLogo} />
-        <View style={{ width: 38 }} />
-      </View>
+        }}
+        style={styles.header}
+        logoStyle={styles.topLogo}
+        trailing={<View style={{ width: 38 }} />}
+      />
 
      
 
