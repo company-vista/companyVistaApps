@@ -10,11 +10,13 @@ import {
   getCompanyName,
   getDocumentCount,
   getFilingMeta,
+  getStakeholderLabels,
 } from '../utils/companyDetails';
 
 const CompanyOverviewTab = ({ company, compliance }) => {
   const usAddress = formatUsAddress(company.usAddress);
   const shareholderCount = company.shareholders?.length || 0;
+  const stakeholderLabels = getStakeholderLabels(company);
   const documentsCount = getDocumentCount(company);
 
   return (
@@ -128,7 +130,7 @@ const CompanyOverviewTab = ({ company, compliance }) => {
           value={getFilingMeta(getAgentAddressItem(compliance)).label}
         />
         <InfoRow
-          label="Shareholders"
+          label={stakeholderLabels.plural}
           value={String(shareholderCount)}
         />
         <InfoRow

@@ -150,8 +150,8 @@ const styles = StyleSheet.create({
         paddingVertical: 1,
         maxWidth: 55,
     },
-    badgeText: { fontSize: font.xs, fontWeight: '600' },
+    badgeText: { fontSize: font.xs, fontWeight: '500' },
     contentSection: { flex: 1 },
-    serviceTitle: { fontSize: font.lg, fontWeight: '600', marginBottom: 2 },
+    serviceTitle: { fontSize: font.md, fontWeight: '500', marginBottom: 2 },
     serviceSubtitle: { fontSize: font.sm },
 });

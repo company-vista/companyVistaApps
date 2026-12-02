@@ -13,6 +13,7 @@ import {
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import Feather from 'react-native-vector-icons/Feather';
 import Toast from 'react-native-toast-message';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AuthHeader from '../../../components/AuthHeader';
 import { CommonActions } from '@react-navigation/native';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
@@ -27,6 +28,7 @@ import { useThemeColors, themePalette } from '../../../theme/colors';
 export default function ReviewAndConfirmScreen({ navigation, route }) {
   const dispatch = useAppDispatch();
   const token = useAppSelector(s => s.auth.token);
+  const insets = useSafeAreaInsets();
   const colors = useThemeColors();
   const isDark = colors.mode === 'dark';
   const styles = useMemo(() => makeStyles(colors, isDark), [colors, isDark]);
@@ -768,7 +770,7 @@ export default function ReviewAndConfirmScreen({ navigation, route }) {
             </>
           )}
           {pricingType === 'quoted' && (
-            <Text style={{ color: colors.muted, fontSize: font.sm, marginTop: 6 }}>Quoted jurisdiction — final quote backend se aayega</Text>
+            <Text style={{ color: colors.muted, fontSize: font.sm, marginTop: 6 }}>This jurisdiction is quote-based. Our team will review your order and send you the final quote in Your Order.</Text>
           )}
           {reviewData && (
             <Text style={{ color: colors.subtle, fontSize: font.small, marginTop: 6 }}>Company ID: {String(reviewData.companyId).slice(-8)} · {reviewData.registrationStatus}</Text>
@@ -790,14 +792,14 @@ export default function ReviewAndConfirmScreen({ navigation, route }) {
         </TouchableOpacity>
       </ScrollView>
 
-      <View style={styles.footerContainer}>
+      <View style={[styles.footerContainer, { paddingBottom: s(16) + insets.bottom }]}>
         <TouchableOpacity style={[styles.confirmButton, (confirming || !isChecked) && { opacity: 0.5 }]} activeOpacity={0.8} onPress={handleConfirm} disabled={confirming || !isChecked}>
           {/* quoted -> "Your Order" (OrderDetails pe le jata hai), fixed -> "Continue" (payment ke liye) */}
           <Text style={styles.confirmButtonText}>{confirming ? 'Creating…' : loadingTotal ? 'Confirm & Continue' : isQuotedForBtn ? 'Your Order' : 'Continue'}</Text>
           <Ionicons name="arrow-forward" size={18} color={colors.buttonText} />
         </TouchableOpacity>
 
-        <Text style={styles.footerSubtext}>
+        <Text style={styles.footerSubtext} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
           {isQuotedForBtn ? 'Your Order · Quote will be prepared' : <>Secure payment · <Text style={styles.footerSubtextBold}>100% refund if we can't form</Text></>}
         </Text>
       </View>
@@ -828,9 +830,9 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
   summaryValueSmall: { color: colors.muted, fontSize: font.small, fontWeight: '700', backgroundColor: isDark ? themePalette.rgba_255_255_255_0_06 : colors.surfaceAlt, paddingHorizontal: s(4), paddingVertical: s(1), borderRadius: 3, overflow: 'hidden' },
   residenceValue: { flexDirection: 'row', alignItems: 'center' },
   titleContainer: { marginVertical: s(10) },
-  mainTitle: { fontSize: font.displayXL, fontWeight: '700', color: colors.text, marginBottom: s(4) },
+  mainTitle: { fontSize: font.title, fontWeight: '500', color: colors.text, marginBottom: s(4) },
   italicTitle: { fontStyle: 'italic', fontWeight: '400', color: themePalette.hex_d4af37 },
-  subtitle: { color: colors.muted, fontSize: font.md },
+  subtitle: { color: colors.muted, fontSize: font.sm },
   includedCard: { backgroundColor: isDark ? themePalette.hex_0c1622 : colors.surface, borderRadius: 12, borderWidth: 1, borderColor: themePalette.rgba_0_230_118_0_2, paddingVertical: s(12), paddingHorizontal: s(14), marginVertical: s(10) },
   checkGrid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 8, columnGap: 16 },
   checkItem: { flexDirection: 'row', alignItems: 'center' },
@@ -867,6 +869,6 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
   footerContainer: { paddingHorizontal: s(16), paddingTop: s(10), paddingBottom: s(16), backgroundColor: colors.background },
   confirmButton: { backgroundColor: colors.buttonBackground, height: 52, borderRadius: 26, flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },
   confirmButtonText: { color: colors.buttonText, fontSize: font.lg, fontWeight: '700', marginRight: s(8) },
-  footerSubtext: { color: colors.subtle, fontSize: font.sm, textAlign: 'center', marginTop: s(10) },
-  footerSubtextBold: { color: themePalette.hex_d4af37, fontWeight: '600' },
+  footerSubtext: { color: colors.subtle, fontSize: font.sm, textAlign: 'center', marginTop: s(8) },
+  footerSubtextBold: { color: themePalette.hex_d4af37, fontWeight: '500' },
 });

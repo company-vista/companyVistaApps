@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native';
 import styles from './HomeScreen.styles';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
-import { logoutUser, setPendingAddCompany, setPendingOpenOrderDetails, setPendingOpenRegistrationProgress, setPendingOpenRegistrationTracking, setPendingCloseAddCompany, setRedirectToLogin } from '../../../store/slices/authSlice';
+import { logoutUser, setPendingAddCompany, setPendingOpenOrderDetails, setPendingOpenRegistrationProgress, setPendingOpenRegistrationTracking, setPendingCloseAddCompany, setRedirectToLogin, clearPendingSignupState } from '../../../store/slices/authSlice';
 import { useThemeColors } from '../../../theme/colors';
 // Import subcomponents
 import { BottomNavBar } from './homeScreenComponent/BottomNavBar';
@@ -204,10 +204,12 @@ export default function HomeScreen() {
     // Sirf selected company ka unpaid state matter karta hai.
     // Exception: koi company selected hi nahi hai (list abhi load nahi hui) tab persisted pending
     // signup se CTA dikhao - taaki app restart ke baad resume payment ka raasta na toote.
+    const pendingSignupCompanyStillExists = !pendingSignup?.companyId || isLoadingCompanies
+        || companyOptions.some(c => String(c.id) === String(pendingSignup.companyId));
     const unpaidCompany = (() => {
         if (isCompanyUnpaid(selectedCompany)) return selectedCompany;
         if (selectedCompany) return null;
-        if (pendingSignup?.companyId) {
+        if (pendingSignup?.companyId && pendingSignupCompanyStillExists) {
             // persisted quoted signup ka resume-payment CTA bhi nahi chahiye -
             // quote admin se aata hai, user se nahi
             if (isCompanyQuoted({ pricingType: pendingSignup.pricingType, totalAmount: pendingSignup.totalAmount })) return null;
@@ -320,6 +322,16 @@ export default function HomeScreen() {
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [companyOptionsKey, isLoadingCompanies]);
+    // DB se company delete hone ke baad persisted pendingSignup (totalAmount ke
+    // saath) reh jaata hai aur Home par ghost "Payment pending" box dikhta
+    // hai. List settle hone ke baad company list me na ho to persisted state
+    // clear karo, warna app restart par box wapas aa jaayega.
+    useEffect(() => {
+        if (isLoadingCompanies || isDemoToken || !pendingSignup?.companyId) return;
+        const stillListed = companyOptions.some(c => String(c.id) === String(pendingSignup.companyId));
+        if (!stillListed) dispatch(clearPendingSignupState());
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isLoadingCompanies, isDemoToken, pendingSignup?.companyId, companyOptionsKey, dispatch]);
     // AddCompany modal khola tha ya nahi. Home dobara focus hone par iska pata
     // lagta hai — tabhi company list refresh karni hoti hai (nayi company add
     // hone ke baad). Modal close hone se pehle kabhi focus nahi hota, is liye
@@ -584,7 +596,7 @@ export default function HomeScreen() {
                 if (!isMounted) {
                     return;
                 }
-                const loadedCompanies = result.companies.length > 0 ? result.companies : userCompaniesRef.current;
+                const loadedCompanies = result.isSuccess ? result.companies : userCompaniesRef.current;
                 const mappedCompanies = loadedCompanies.map(mapCompanyToListItem);
                 setCompanyOptions(mappedCompanies);
                 // AddCompany ke baad band hua tha → nayi company yahan se
@@ -866,7 +878,7 @@ export default function HomeScreen() {
     // selected company silently switch ho jata hai.
     const refreshCompanies = useCallback((selectCompanyId) => {
         return fetchClientCompanies({ token, userId }).then(result => {
-            const loadedCompanies = result.companies.length > 0 ? result.companies : userCompaniesRef.current;
+            const loadedCompanies = result.isSuccess ? result.companies : userCompaniesRef.current;
             const mappedCompanies = loadedCompanies.map(mapCompanyToListItem);
             setCompanyOptions(mappedCompanies);
             setSelectedCompany(current => {

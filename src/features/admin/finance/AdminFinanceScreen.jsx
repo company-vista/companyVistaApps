@@ -1,7 +1,8 @@
 import { font } from '../../../theme/typography';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
 import { useThemeColors } from '../../../theme/colors';
 
@@ -13,9 +14,16 @@ const cards = [
   // { key: 'expenses', title: 'Expenses', icon: 'wallet-outline' },
 ];
 
+const withAlpha = (color, alpha = '80') => {
+  if (typeof color !== 'string') return color;
+  const hex = color.trim();
+  return /^#[0-9a-f]{6}$/i.test(hex) ? `${hex}${alpha}` : hex;
+};
+
 const AdminFinanceScreen = ({ showHeader = true }) => {
   const navigation = useNavigation();
   const colors = useThemeColors();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
 
   const handlePress = (item) => {
     if (item.key === 'invoices') {
@@ -28,13 +36,11 @@ const AdminFinanceScreen = ({ showHeader = true }) => {
   };
 
   return (
-    <View style={[styles.container, { borderColor: `${colors.border}90` }]}>
+    <View style={[styles.container, { borderColor: `${colors.border}80` }]}>
       {showHeader && (
-        <View style={styles.header}>
-          <Text style={[styles.headerTitle, { color: colors.text }]}>
-            Business & Finance
-          </Text>
-        </View>
+        <Text style={[styles.headerTitle, { color: colors.text }]}>
+          Business & Finance
+        </Text>
       )}
       <View style={[styles.grid, !showHeader && styles.gridCompact]}>
         {cards.map(item => (
@@ -43,17 +49,19 @@ const AdminFinanceScreen = ({ showHeader = true }) => {
             style={styles.card}
             activeOpacity={0.7}
             onPress={() => handlePress(item)}>
-            <View
-              style={[
-                styles.cardIconWrap,
-                { backgroundColor: colors.cardHighlight },
-              ]}>
-              <Ionicons
-                name={item.icon}
-                size={font.displayMedium}
-                color={colors.accent}
-              />
-            </View>
+            <LinearGradient
+              colors={[withAlpha(colors.accent), withAlpha(colors.primary)]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.cardBorder}>
+              <View style={styles.cardInner}>
+                <Ionicons
+                  name={item.icon}
+                  size={font.displayMedium}
+                  color={colors.accent}
+                />
+              </View>
+            </LinearGradient>
             <Text style={[styles.cardTitle, { color: colors.text }]} numberOfLines={2}>
               {item.title}
             </Text>
@@ -66,7 +74,7 @@ const AdminFinanceScreen = ({ showHeader = true }) => {
 
 export default AdminFinanceScreen;
 
-const styles = StyleSheet.create({
+const makeStyles = colors => StyleSheet.create({
   container: {
     backgroundColor: 'transparent',
     borderWidth: 1,
@@ -74,54 +82,46 @@ const styles = StyleSheet.create({
     padding: 12,
     marginBottom: 16,
   },
-  gridCompact: {
-    paddingHorizontal: 0,
-    paddingTop: 6,
-  },
-  header: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 8,
-  },
   headerTitle: {
-    fontSize: font.xxl,
-    fontWeight: '600',
+    fontSize: font.base,
+    fontWeight: '700',
   },
   grid: {
     flexDirection: 'row',
     flexWrap: 'nowrap',
-    justifyContent: 'flex-start',
-    paddingHorizontal: 16,
-    paddingTop: 8,
-    gap: 28,
+    justifyContent: 'space-between',
+    paddingTop: 10,
+    columnGap: 8,
+  },
+  gridCompact: {
+    paddingTop: 6,
   },
   card: {
-    width: 64,
+    flex: 1,
     backgroundColor: 'transparent',
     alignItems: 'center',
-    marginBottom: 16,
   },
-  cardIconWrap: {
-    width: 64,
-    height: 64,
-    borderRadius: 10,
-    // borderWidth: 1,
-    // borderColor: '#E2E8F0',
+  cardBorder: {
+    width: '100%',
+    maxWidth: 76,
+    aspectRatio: 1,
+    borderRadius: 14,
+    padding: 1.5,
+  },
+  cardInner: {
+    flex: 1,
+    width: '100%',
+    borderRadius: 12.5,
+    backgroundColor: colors.mode === 'dark' ? colors.cardHighlight : '#ffffff',
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 0,
-    // elevation: 1,
-    // shadowColor: '#000',
-    // shadowOpacity: 0.02,
-    // shadowRadius: 3,
-    // shadowOffset: { width: 0, height: 1 },
   },
   cardTitle: {
     fontSize: font.sm,
     fontWeight: '500',
     textAlign: 'center',
     marginTop: 4,
-    width: 66,
+    width: '100%',
     minHeight: 24,
   },
 });

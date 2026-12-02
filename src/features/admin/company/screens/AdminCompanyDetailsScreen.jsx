@@ -28,6 +28,8 @@ import {
   addCompanyActivityLog,
   fetchCompanyActivityLog,
   fetchCompanyComplianceHistory,
+  renewCompanyCompliance,
+  saveFounderCompliance,
 } from '../api/companyApi';
 import { useAppSelector } from '../../../../store/hooks';
 import { useThemeColors, useResolvedThemeMode } from '../../../../theme/colors';
@@ -37,6 +39,7 @@ import {
   getAddonComplianceItems,
   getCoreComplianceItems,
   getDocumentCount,
+  getStakeholderLabels,
 } from '../utils/companyDetails';
 import ScreenShell from '../components/ScreenShell';
 import TopNav from '../components/TopNav';
@@ -294,6 +297,7 @@ export function AdminCompanyRecordsScreen() {
     error,
     load,
     onRefresh,
+    mergeCompliance,
   } = useCompanyDetails(route);
 
   const initialTab = TABS.includes(route?.params?.initialTab)
@@ -372,6 +376,62 @@ export function AdminCompanyRecordsScreen() {
     }
   }, [activeTab, loadActivityLogs, loadComplianceHistory, onRefresh]);
 
+  const handleRenewCompliance = useCallback(
+    async ({ type, values }) => {
+      if (!companyId) throw new Error('Company not available.');
+      const status = values.status || 'pending';
+      const applicableYear = values.applicableYear
+        ? Number(values.applicableYear)
+        : null;
+      const dueDate = values.dueDate || null;
+
+      if (type === 'federal') {
+        await renewCompanyCompliance({
+          token,
+          companyId,
+          payload: { federalTaxFiling: { applicableYear, dueDate, status } },
+        });
+      } else if (type === 'annual') {
+        await renewCompanyCompliance({
+          token,
+          companyId,
+          payload: { annualFiling: { applicableYear, dueDate, status } },
+        });
+      } else if (type === 'agent') {
+        await renewCompanyCompliance({
+          token,
+          companyId,
+          payload: { resident: { applicableYear, dueDate, status } },
+        });
+      } else {
+        const founderType = type === 'eVerifyDuns' ? 'duns' : type;
+        const payload =
+          founderType === 'duns'
+            ? { form5472: { dunsNumber: values.number, status } }
+            : {
+                [founderType]: {
+                  filingYear: applicableYear,
+                  number: values.number,
+                  status,
+                },
+              };
+        const founderResponse = await saveFounderCompliance({
+          token,
+          companyId,
+          payload,
+        });
+        await load({ isRefresh: true });
+        mergeCompliance(founderResponse);
+        await loadComplianceHistory();
+        return;
+      }
+
+      await load({ isRefresh: true });
+      await loadComplianceHistory();
+    },
+    [companyId, token, load, loadComplianceHistory, mergeCompliance],
+  );
+
   const handleAddActivityLog = useCallback(async () => {
     const details = manualLogDetails.trim();
     if (!details) {
@@ -408,20 +468,24 @@ export function AdminCompanyRecordsScreen() {
   const shareholderCount = company?.shareholders?.length || 0;
   const documentCount =
     documents?.length || (company ? getDocumentCount(company) : 0);
+  const stakeholderLabels = useMemo(
+    () => getStakeholderLabels(company),
+    [company],
+  );
 
   const tabs = useMemo(
     () => [
       { key: 'overview', label: 'Overview' },
       {
         key: 'shareholders',
-        label: `Shareholders (${shareholderCount})`,
+        label: `${stakeholderLabels.plural} (${shareholderCount})`,
       },
       { key: 'documents', label: `Documents (${documentCount})` },
       { key: 'timeline', label: 'Timeline & Filing' },
       { key: 'upload', label: 'Uploaded Document' },
       { key: 'activity', label: 'Activity Logs' },
     ],
-    [shareholderCount, documentCount],
+    [shareholderCount, documentCount, stakeholderLabels.plural],
   );
 
   const hasFocused = useRef(false);
@@ -516,7 +580,7 @@ export function AdminCompanyRecordsScreen() {
           <CompanyOverviewTab company={company} compliance={compliance} />
         ) : null}
         {activeTab === 'shareholders' ? (
-          <CompanyShareholdersTab company={company} />
+          <CompanyShareholdersTab company={company} onRefresh={handleRefresh} />
         ) : null}
         {activeTab === 'documents' ? (
           <CompanyDocumentsTab company={company} documents={documents} />
@@ -529,6 +593,7 @@ export function AdminCompanyRecordsScreen() {
             historyLoading={complianceHistoryLoading}
             historyError={complianceHistoryError}
             onRetryHistory={loadComplianceHistory}
+            onRenewCompliance={handleRenewCompliance}
           />
         ) : null}
         {activeTab === 'upload' ? (

@@ -5,6 +5,7 @@ import {
   fetchCompanyCompliance,
   fetchCompanyDocuments,
 } from '../api/companyApi';
+import { mergeComplianceResponse } from '../utils/companyDetails';
 
 export function useCompanyDetails(route) {
   const token = useAppSelector(state => state.auth.token);
@@ -76,6 +77,10 @@ export function useCompanyDetails(route) {
     load({ isRefresh: true });
   }, [load]);
 
+  const mergeCompliance = useCallback(response => {
+    setCompliance(current => mergeComplianceResponse(current, response));
+  }, []);
+
   return {
     company,
     compliance,
@@ -85,5 +90,6 @@ export function useCompanyDetails(route) {
     error,
     load,
     onRefresh,
+    mergeCompliance,
   };
 }

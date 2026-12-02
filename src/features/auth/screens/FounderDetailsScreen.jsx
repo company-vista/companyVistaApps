@@ -430,17 +430,17 @@ const FounderDetailsScreen = ({ navigation, route }) => {
           {/* Summary Card */}
           <View style={[styles.summaryCard, { backgroundColor: isDark ? themePalette.rgba_255_255_255_0_02 : themePalette.hex_ffffff, borderColor: isDark ? themePalette.rgba_255_255_255_0_08 : colors.border }]}>
             <View style={styles.summaryField}>
-              <Text style={[styles.summaryFieldLabel, { color: colors.muted }]}>COMPANY NAME</Text>
+              <Text style={[styles.summaryFieldLabel, { color: colors.muted }]}>Company Name</Text>
               <Text style={styles.companyNameText} numberOfLines={1}>{displayCompanyName}</Text>
             </View>
             <View style={[styles.summaryDivider, { backgroundColor: isDark ? themePalette.rgba_255_255_255_0_08 : colors.border }]} />
             <View style={styles.summaryRowBottom}>
               <View style={styles.summaryFieldHalf}>
-                <Text style={[styles.summaryFieldLabel, { color: colors.muted }]}>JURISDICTION</Text>
+                <Text style={[styles.summaryFieldLabel, { color: colors.muted }]}>Jurisdiction</Text>
                 <Text style={[styles.stateSubtitle, { color: colors.muted }]}>{isUSFounder ? `${bestState || selectedState} · ${selectedStructure}` : (displayJurisdictionCountry || jurisdictionCountry || route.params?.selectedCountry || '—')}</Text>
               </View>
               <View style={styles.summaryFieldHalf}>
-                <Text style={[styles.summaryFieldLabel, { color: colors.muted }]}>COUNTRY</Text>
+                <Text style={[styles.summaryFieldLabel, { color: colors.muted }]}>Country</Text>
                 <Text style={[styles.stateSubtitle, { color: colors.muted }]}>{displayJurisdictionCountry}</Text>
               </View>
               {/* TOTAL frontend me calculate nahi karna — backend se aayega */}
@@ -450,7 +450,7 @@ const FounderDetailsScreen = ({ navigation, route }) => {
           {/* Full Name */}
           <View style={styles.labelRow}>
             <Text style={[styles.inputLabel, { color: colors.muted }]}>
-              FULL NAME <Text style={styles.requiredAsterisk}>*</Text>
+              Full Name <Text style={styles.requiredAsterisk}>*</Text>
             </Text>
             <Text style={[styles.passportHint, { color: colors.muted }]}>as per passport</Text>
           </View>
@@ -473,7 +473,7 @@ const FounderDetailsScreen = ({ navigation, route }) => {
 
           {/* Email */}
           <Text style={[styles.inputLabel, { color: colors.muted }]}>
-            EMAIL ADDRESS <Text style={styles.requiredAsterisk}>*</Text>
+            Email Address <Text style={styles.requiredAsterisk}>*</Text>
           </Text>
           <View style={emailVerified ? styles.successInputContainer : [styles.inputContainerDefault, { backgroundColor: isDark ? themePalette.rgba_255_255_255_0_02 : colors.inputBackground, borderColor: isDark ? themePalette.rgba_255_255_255_0_1 : colors.inputBorder }]}>
             <Ionicons name="mail" size={16} color={emailVerified ? themePalette.hex_10b981 : colors.muted} />
@@ -502,7 +502,7 @@ const FounderDetailsScreen = ({ navigation, route }) => {
 
           {/* Phone */}
           <Text style={[styles.inputLabel, { color: colors.muted }]}>
-            PHONE NUMBER <Text style={styles.requiredAsterisk}>*</Text>
+            Phone Number <Text style={styles.requiredAsterisk}>*</Text>
           </Text>
           <View style={styles.phoneRow}>
             <TouchableOpacity style={[styles.countryCodePicker, { backgroundColor: isDark ? themePalette.rgba_255_255_255_0_02 : colors.inputBackground, borderColor: isDark ? themePalette.rgba_255_255_255_0_1 : colors.inputBorder }]} activeOpacity={0.8} onPress={() => setShowCodePicker(true)}>
@@ -527,7 +527,7 @@ const FounderDetailsScreen = ({ navigation, route }) => {
 
           {/* Country of Residence */}
           <Text style={[styles.inputLabel, { color: colors.muted }]}>
-            COUNTRY OF RESIDENCE <Text style={styles.requiredAsterisk}>*</Text>
+            Country of Residence <Text style={styles.requiredAsterisk}>*</Text>
           </Text>
           <TouchableOpacity style={[styles.dropdownInputContainer, { backgroundColor: isDark ? themePalette.rgba_255_255_255_0_02 : colors.inputBackground, borderColor: isDark ? themePalette.rgba_255_255_255_0_1 : colors.inputBorder }]} activeOpacity={0.8} onPress={() => setShowResidencePicker(true)}>
             {residenceIso ? <Text style={[styles.flagText, { color: colors.subtle }]}>{residenceIso}</Text> : null}
@@ -685,7 +685,7 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     borderWidth: 1, padding: s(18), marginBottom: s(20), minHeight: 105,
   },
   summaryField: { marginBottom: s(8) },
-  summaryFieldLabel: { fontSize: font.xs, fontWeight: '700', letterSpacing: 0.8, marginBottom: s(4) },
+  summaryFieldLabel: { fontSize: font.base, fontWeight: '500', letterSpacing: 0.8, marginBottom: s(4) },
   summaryDivider: { height: 1, marginVertical: s(8) },
   summaryFieldHalf: { flex: 1 },
   companyNameText: { color: themePalette.hex_c9a84c, fontSize: font.lg, fontWeight: 'bold' },

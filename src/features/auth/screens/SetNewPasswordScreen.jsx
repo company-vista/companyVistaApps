@@ -15,7 +15,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import AuthHeader from '../../../components/AuthHeader';
+import BackButton from '../../../components/buttons/BackButton';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { setPendingAddCompany, setPendingOrderData } from '../../../store/slices/authSlice';
 import { setPasswordApi } from '../api/orderApi';
@@ -156,12 +156,12 @@ export default function SetNewPasswordScreen(props) {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.keyboardView}>
         <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
 
-          <AuthHeader onBack={handleBack} style={styles.headerRow} logoStyle={styles.topLogo} />
+          <View style={styles.headerRow}>
+            <BackButton onPress={handleBack} />
+            <Text style={[styles.headerTitle, { color: colors.text }]}>Create a new password</Text>
+          </View>
 
           <View style={styles.textSection}>
-            <Text style={[styles.title, { color: colors.text }]}>
-              Set your <Text style={[styles.italicTitle, { color: isDark ? themePalette.hex_d4af37 : colors.primary }]}>password</Text>
-            </Text>
             <Text style={[styles.description, { color: colors.muted }]}>
               Create a strong password for{'\n'}
               {email ? <Text style={{ color: isDark ? themePalette.hex_d4af37 : colors.primary, fontWeight: '700' }}>{email}</Text> : 'your new account'}
@@ -169,7 +169,7 @@ export default function SetNewPasswordScreen(props) {
           </View>
 
           <View style={styles.form}>
-            <Text style={[styles.label, { color: colors.subtle }]}>NEW PASSWORD</Text>
+            <Text style={[styles.label, { color: colors.subtle }]}>New Password</Text>
             <View style={[styles.inputContainer, { backgroundColor: colors.inputBackground, borderColor: newPassword.length > 0 && strengthScore === 4 ? colors.success : colors.inputBorder }]}>
               <Ionicons name="lock-closed-outline" size={18} color={colors.subtle} />
               <TextInput
@@ -205,7 +205,7 @@ export default function SetNewPasswordScreen(props) {
               <CheckRow ok={checks.special} text="One special character (!@#$)" colors={colors} isDark={isDark} />
             </View>
 
-            <Text style={[styles.label, { color: colors.subtle }]}>CONFIRM PASSWORD</Text>
+            <Text style={[styles.label, { color: colors.subtle }]}>Confirm Password</Text>
             <View style={[styles.inputContainer, { backgroundColor: colors.inputBackground, borderColor: passwordsMatch ? colors.success : isConfirmError ? colors.danger : colors.inputBorder }]}>
               <Ionicons name="lock-closed-outline" size={18} color={colors.subtle} />
               <TextInput
@@ -258,11 +258,9 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   keyboardView: { flex: 1 },
   scrollContent: { flexGrow: 1, paddingHorizontal: s(20), paddingBottom: 20, justifyContent: 'space-between' },
-  headerRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6, marginTop: 6 },
-  topLogo: { width: 150, height: 38, resizeMode: 'contain', marginTop: 10 },
+  headerRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 6, marginTop: 6 },
+  headerTitle: { fontSize: font.lg, fontWeight: '600' },
   textSection: { alignItems: 'center', marginTop: 8, marginBottom: 10 },
-  title: { fontSize: font.displayLarge, fontWeight: '600', textAlign: 'center' },
-  italicTitle: { fontStyle: 'italic', fontWeight: '400' },
   description: { textAlign: 'center', marginTop: 6, fontSize: font.base, lineHeight: 22 },
   form: { width: '100%' },
   label: { fontSize: font.sm, fontWeight: '700', letterSpacing: 1, marginBottom: 6, marginTop: 4 },

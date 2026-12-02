@@ -15,6 +15,7 @@ import EmailVerificationScreen from '../screens/EmailVerificationScreen';
 import LoginScreen from '../screens/LoginScreen';
 import VerifyNumberScreen from '../screens/VerifyNumberScreen';
 import ForgotPasswordScreen from '../screens/ForgotPasswordScreen';
+import SupportScreen from '../../support/screens/SupportScreen';
 import OtpVerifyScreen from '../screens/OtpVerifyScreen';
 import ResetPasswordScreen from '../screens/ResetPasswordScreen';
 import PasswordUpdatedScreen from '../screens/PasswordUpdatedScreen';
@@ -39,6 +40,11 @@ import { setRedirectToLogin } from '../../../store/slices/authSlice';
 import { useEffect, useRef } from 'react';
 import { useNavigation } from '@react-navigation/native';
 const Stack = createNativeStackNavigator();
+
+function AuthSupportScreen({ navigation }) {
+    return <SupportScreen onBackPress={() => navigation.goBack()}/>;
+}
+
 export default function AuthStack() {
     const colors = useThemeColors();
     const dispatch = useAppDispatch();
@@ -87,6 +93,7 @@ export default function AuthStack() {
       <Stack.Screen name="Login" component={LoginScreen}/>
       <Stack.Screen name="VerifyNumber" component={VerifyNumberScreen}/>
       <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen}/>
+      <Stack.Screen name="Support" component={AuthSupportScreen}/>
       <Stack.Screen name="OtpVerify" component={OtpVerifyScreen}/>
       <Stack.Screen name="ResetPassword" component={ResetPasswordScreen}/>
       <Stack.Screen name="PasswordUpdated" component={PasswordUpdatedScreen}/>

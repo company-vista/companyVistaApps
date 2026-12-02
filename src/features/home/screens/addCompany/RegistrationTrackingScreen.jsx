@@ -300,7 +300,7 @@ export default function RegistrationTrackingScreen({ onBackPress, onAddCompany, 
 
   const fetchCompanyDetails = useCallback(async (showRefreshToast = false, isSilentRefresh = false) => {
     if (!companyId) {
-      setError('No company ID provided.');
+      setError('No Company Registered Yet');
       setLoading(false);
       return;
     }

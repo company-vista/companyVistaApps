@@ -78,7 +78,7 @@ export default function OtpVerifyScreen() {
       const token = response.data?.token;
       if (token) {
         Toast.show({ type: 'success', text1: 'Verified' });
-        navigation.navigate('ResetPassword', { token, email });
+        navigation.navigate('ResetPassword', { token, email, accountType: 'client' });
       } else {
         Toast.show({ type: 'error', text1: 'Something went wrong' });
       }

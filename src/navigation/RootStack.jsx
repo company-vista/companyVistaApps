@@ -14,7 +14,12 @@ const linking = {
             Auth: {
                 screens: {
                     EmailVerification: 'verify-email/:token',
-                    ResetPassword: 'reset-password/:token',
+                    ResetPassword: {
+                        path: 'reset-password/:token',
+                        parse: {
+                            accountType: value => value === 'admin' ? 'admin' : 'client',
+                        },
+                    },
                 },
             },
         },

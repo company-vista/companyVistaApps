@@ -1,4 +1,4 @@
-﻿import React, { useMemo, useState } from 'react';
+﻿import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
 
@@ -17,7 +17,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import AuthHeader from '../../../components/AuthHeader';
-import { resetPassword } from '../api/forgotPasswordApi';
+import { clearResetPasswordContext, getResetPasswordContext, resetPassword } from '../api/forgotPasswordApi';
 import { s } from '../../../theme/responsive';
 import { useThemeColors, themePalette } from '../../../theme/colors';
 import { font } from '../../../theme/typography';
@@ -26,7 +26,24 @@ export default function ResetPasswordScreen() {
   const navigation = useNavigation();
   const route = useRoute();
   const { token } = route.params || {};
-  const accountType = route.params?.accountType === 'admin' ? 'admin' : 'client';
+  const routeAccountType = route.params?.accountType;
+  const [storedContext, setStoredContext] = useState(null);
+  useEffect(() => {
+    let isMounted = true;
+    if (routeAccountType === 'admin' || routeAccountType === 'client')
+      return undefined;
+    getResetPasswordContext().then(context => {
+      if (isMounted)
+        setStoredContext(context);
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, [routeAccountType]);
+  const accountType = routeAccountType === 'admin' || routeAccountType === 'client'
+    ? routeAccountType
+    : storedContext?.accountType === 'admin' ? 'admin' : 'client';
+  const email = route.params?.email || storedContext?.email;
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
   const isDark = colors.mode === 'dark';
@@ -69,8 +86,9 @@ export default function ResetPasswordScreen() {
     setLoading(true);
     try {
       await resetPassword({ token, password: newPassword.trim(), accountType });
+      await clearResetPasswordContext();
       Toast.show({ type: 'success', text1: 'Password reset successful' });
-      navigation.replace('PasswordUpdated', { email: route.params?.email, accountType });
+      navigation.replace('PasswordUpdated', { email, accountType });
     } catch (error) {
       const message = error?.response?.data?.message || 'Something went wrong. Please try again.';
       Toast.show({ type: 'error', text1: 'Error', text2: message });

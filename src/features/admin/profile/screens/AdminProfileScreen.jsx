@@ -4,15 +4,11 @@ import {
   ActivityIndicator,
   Alert,
   Image,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
   Pressable,
   ScrollView,
   StatusBar,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import ImagePicker from 'react-native-image-crop-picker';
@@ -26,6 +22,9 @@ import { useThemeColors, useResolvedThemeMode } from '../../../../theme/colors';
 import BackButton from '../../../../components/buttons/BackButton';
 import { fetchAdminProfile, updateAdminProfile, uploadAdminAvatar } from '../api/adminProfileApi';
 import { AppVersionControl } from '../../../../components/appVersionControl/AppVersion';
+import AdminAccountSettings from '../components/AdminAccountSettings';
+import AdminContactInformation from '../components/AdminContactInformation';
+import AdminEditProfileModal from '../components/AdminEditProfileModal';
 
 function withImageCacheBust(uri) {
   if (!uri || !/^https?:\/\//i.test(uri)) {
@@ -191,48 +190,7 @@ const AdminProfileScreen = () => {
     }
   };
 
-  const contactItems = [
-    { label: 'Email', value: user?.email || 'N/A', icon: 'envelope-o' },
-    {
-      label: 'Phone',
-      value: user?.phone ?? user?.phoneNumber ?? user?.mobile ?? 'N/A',
-      icon: 'phone',
-    },
-    { label: 'Role', value: user?.role || 'Admin', icon: 'user-o' },
-  ];
-
-  const rowBorderStyle = { borderTopWidth: 1, borderTopColor: colors.border };
-
-  const accountItems = [
-    {
-      key: 'appearance',
-      title: 'Appearance',
-      subtitle: `${isDark ? 'Dark' : 'Light'} mode · tap to change`,
-      icon: isDark ? 'moon-o' : 'sun-o',
-      onPress: () => navigation.navigate('AdminSettings'),
-    },
-    {
-      key: 'settings',
-      title: 'Settings',
-      subtitle: 'Security, notifications & policies',
-      icon: 'cog',
-      onPress: () => navigation.navigate('AdminSettings'),
-    },
-    {
-      key: 'deactivate',
-      title: 'Deactivate Account',
-      subtitle: 'Temporarily disable your account',
-      icon: 'pause-circle',
-      onPress: () => navigation.navigate('DeactivateAccount'),
-    },
-    {
-      key: 'delete',
-      title: 'Delete Account',
-      subtitle: 'Permanently delete your account',
-      icon: 'trash-o',
-      onPress: () => navigation.navigate('DeleteAccount'),
-    },
-  ];
+ 
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -309,62 +267,9 @@ const AdminProfileScreen = () => {
           </View>
         </View>
 
-        <View style={[styles.detailsCard, { backgroundColor: cardBackground }]}>
-          <Text style={[styles.sectionTitle, { color: colors.muted }]}>
-            Contact information
-          </Text>
-          {contactItems.map((item, index) => (
-            <View
-              key={item.label}
-              style={[styles.detailRow, index > 0 && rowBorderStyle]}>
-              <View
-                style={[
-                  styles.detailIcon,
-                  { backgroundColor: colors.cardHighlight },
-                ]}>
-                <FontAwesome name={item.icon} size={17} color={colors.accent} />
-              </View>
-              <View style={styles.detailCopy}>
-                <Text style={[styles.detailLabel, { color: colors.subtle }]}>
-                  {item.label}
-                </Text>
-                <Text style={[styles.detailValue, { color: colors.text }]}>
-                  {item.value}
-                </Text>
-              </View>
-            </View>
-          ))}
-        </View>
+        <AdminContactInformation user={user} />
 
-        <View style={[styles.detailsCard, { backgroundColor: cardBackground }]}>
-          <Text style={[styles.sectionTitle, { color: colors.muted }]}>
-            Account
-          </Text>
-          {accountItems.map((item, index) => (
-            <Pressable
-              key={item.key}
-              onPress={item.onPress}
-              accessibilityRole="button"
-              style={[styles.detailRow, index > 0 && rowBorderStyle]}>
-              <View
-                style={[
-                  styles.detailIcon,
-                  { backgroundColor: colors.cardHighlight },
-                ]}>
-                <FontAwesome name={item.icon} size={17} color={colors.accent} />
-              </View>
-              <View style={styles.detailCopy}>
-                <Text style={[styles.detailLabel, { color: colors.text }]}>
-                  {item.title}
-                </Text>
-                <Text style={[styles.detailValue, { color: colors.subtle }]}>
-                  {item.subtitle}
-                </Text>
-              </View>
-              <FontAwesome name="angle-right" size={20} color={colors.muted} />
-            </Pressable>
-          ))}
-        </View>
+        <AdminAccountSettings />
 
         <Pressable
           onPress={() => dispatch(logoutUser())}
@@ -381,94 +286,16 @@ const AdminProfileScreen = () => {
         </Text>
       </ScrollView>
 
-      <Modal
+      <AdminEditProfileModal
         visible={isEditModalVisible}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setIsEditModalVisible(false)}>
-        <KeyboardAvoidingView
-          style={styles.modalOverlay}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <Pressable
-            style={StyleSheet.absoluteFill}
-            onPress={() => setIsEditModalVisible(false)}
-            disabled={isSavingProfile}
-          />
-          <View style={[styles.modalCard, { backgroundColor: cardBackground }]}>
-            <View style={styles.modalHeader}>
-              <Text style={[styles.modalTitle, { color: colors.text }]}>
-                Edit Profile
-              </Text>
-              <Pressable
-                onPress={() => setIsEditModalVisible(false)}
-                accessibilityRole="button"
-                accessibilityLabel="Close edit profile"
-                disabled={isSavingProfile}
-                hitSlop={8}>
-                <FontAwesome name="close" size={18} color={colors.muted} />
-              </Pressable>
-            </View>
-
-            <Text style={[styles.inputLabel, { color: colors.text }]}>Name</Text>
-            <TextInput
-              style={[
-                styles.modalInput,
-                {
-                  color: colors.text,
-                  borderColor: colors.border,
-                  backgroundColor: colors.cardHighlight,
-                },
-              ]}
-              value={name}
-              onChangeText={setName}
-              placeholder="Enter your name"
-              placeholderTextColor={colors.muted}
-              autoCapitalize="words"
-              editable={!isSavingProfile}
-            />
-            <Text style={[styles.inputLabel, { color: colors.text }]}>Phone</Text>
-            <TextInput
-              style={[
-                styles.modalInput,
-                {
-                  color: colors.text,
-                  borderColor: colors.border,
-                  backgroundColor: colors.cardHighlight,
-                },
-              ]}
-              value={phone}
-              onChangeText={setPhone}
-              placeholder="Enter your phone number"
-              placeholderTextColor={colors.muted}
-              keyboardType="phone-pad"
-              editable={!isSavingProfile}
-            />
-
-            <View style={styles.modalActions}>
-              <Pressable
-                style={[styles.cancelButton, { backgroundColor: colors.cardHighlight }]}
-                onPress={() => setIsEditModalVisible(false)}
-                disabled={isSavingProfile}>
-                <Text style={[styles.cancelButtonText, { color: colors.text }]}>
-                  Cancel
-                </Text>
-              </Pressable>
-              <Pressable
-                style={[styles.saveButton, { backgroundColor: colors.buttonBackground }, isSavingProfile && styles.saveButtonDisabled]}
-                onPress={handleSaveProfile}
-                disabled={isSavingProfile}>
-                {isSavingProfile ? (
-                  <ActivityIndicator size="small" color={colors.buttonText} />
-                ) : (
-                  <Text style={[styles.saveButtonText, { color: colors.buttonText }]}>
-                    Save
-                  </Text>
-                )}
-              </Pressable>
-            </View>
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
+        onClose={() => setIsEditModalVisible(false)}
+        onSave={handleSaveProfile}
+        name={name}
+        phone={phone}
+        onChangeName={setName}
+        onChangePhone={setPhone}
+        isSaving={isSavingProfile}
+      />
     </View>
   );
 };
@@ -560,42 +387,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     textTransform: 'capitalize',
   },
-  detailsCard: {
-    borderRadius: 18,
-    marginTop: s(16),
-    paddingHorizontal: s(10),
-    paddingTop: s(16),
-    paddingBottom: s(4),
-  },
-  sectionTitle: {
-    fontSize: font.lg,
-    fontWeight: '400',
-    marginBottom: s(4),
-  },
-  detailRow: {
-    minHeight: 70,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: s(14),
-    paddingVertical: s(12),
-  },
-  detailIcon: {
-    width: 42,
-    height: 42,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 12,
-  },
-  detailCopy: { flex: 1 },
-  detailLabel: {
-    fontSize: font.sm,
-    fontWeight: '400',
-  },
-  detailValue: {
-    fontSize: font.md,
-    fontWeight: '400',
-    marginTop: s(4),
-  },
+ 
   logoutButton: {
     height: 50,
     flexDirection: 'row',
@@ -615,70 +407,5 @@ const styles = StyleSheet.create({
     marginTop: s(18),
     textAlign: 'center',
   },
-  modalOverlay: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: s(20),
-    backgroundColor: 'rgba(15, 23, 42, 0.45)',
-  },
-  modalCard: {
-    width: '100%',
-    maxWidth: 440,
-    padding: s(20),
-    borderRadius: s(16),
-    elevation: 8,
-  },
-  modalHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: s(16),
-  },
-  modalTitle: {
-    fontSize: font.xl,
-    fontWeight: '700',
-  },
-  inputLabel: {
-    fontSize: font.sm,
-    fontWeight: '600',
-    marginBottom: s(6),
-  },
-  modalInput: {
-    minHeight: s(46),
-    borderWidth: 1,
-    borderRadius: s(8),
-    paddingHorizontal: s(12),
-    marginBottom: s(14),
-    fontSize: font.base,
-  },
-  modalActions: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    gap: s(10),
-    marginTop: s(4),
-  },
-  cancelButton: {
-    minWidth: s(84),
-    minHeight: s(42),
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: s(8),
-  },
-  cancelButtonText: {
-    fontSize: font.sm,
-    fontWeight: '600',
-  },
-  saveButton: {
-    minWidth: s(84),
-    minHeight: s(42),
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: s(8),
-  },
-  saveButtonDisabled: { opacity: 0.65 },
-  saveButtonText: {
-    fontSize: font.sm,
-    fontWeight: '600',
-  },
+ 
 });

@@ -41,9 +41,11 @@ const PushNotificationsProvider = ({ children }) => {
   const registeredTokenRef = useRef('');
   const registeredAuthTokenRef = useRef('');
   const registeredRoleRef = useRef(null);
-  const failedRegistrationKeyRef = useRef('');
+  const failedRegistrationRef = useRef({ key: '', at: 0 });
   const inFlightRegistrationRef = useRef('');
   const seenIdsRef = useRef(new Set());
+
+  const REGISTRATION_RETRY_COOLDOWN_MS = 30000;
 
   useEffect(() => {
     if (!canRegister) {
@@ -57,23 +59,26 @@ const PushNotificationsProvider = ({ children }) => {
       registeredTokenRef.current = '';
       registeredAuthTokenRef.current = '';
       registeredRoleRef.current = null;
+      failedRegistrationRef.current = { key: '', at: 0 };
+      inFlightRegistrationRef.current = '';
       return undefined;
     }
 
     let cancelled = false;
-    const registrationKey = token;
+    const registrationKey = `${token}:${isAdmin ? 'admin' : 'client'}`;
 
     const register = async deviceToken => {
       if (!deviceToken || cancelled) return;
-      if (failedRegistrationKeyRef.current === registrationKey) return;
+      const failed = failedRegistrationRef.current;
+      if (failed.key === registrationKey && Date.now() - failed.at < REGISTRATION_RETRY_COOLDOWN_MS) return;
       const registrationInFlight = `${token}:${deviceToken}:${isAdmin}`;
       if (inFlightRegistrationRef.current === registrationInFlight) return;
-      inFlightRegistrationRef.current = registrationInFlight;
       const sameRegistration =
         registeredTokenRef.current === deviceToken &&
         registeredAuthTokenRef.current === token &&
         registeredRoleRef.current === isAdmin;
       if (sameRegistration) return;
+      inFlightRegistrationRef.current = registrationInFlight;
       const previousToken = registeredTokenRef.current;
       const previousAuthToken = registeredAuthTokenRef.current;
       const previousRole = registeredRoleRef.current;
@@ -81,16 +86,15 @@ const PushNotificationsProvider = ({ children }) => {
         const result = await registerDeviceToken({ token, deviceToken, isAdmin });
         if (cancelled) return;
         if (result && result.isSuccess === false) {
-          // Ek baar fail ho gaya to usi auth token ke liye dobara API hit nahi
-          // karte — pehle har AppState 'active' par repeat ho raha tha.
-          failedRegistrationKeyRef.current = registrationKey;
+          failedRegistrationRef.current = { key: registrationKey, at: Date.now() };
           console.warn('[push] Device token registration failed:', result.error);
           return;
         }
+        failedRegistrationRef.current = { key: '', at: 0 };
         registeredTokenRef.current = deviceToken;
         registeredAuthTokenRef.current = token;
         registeredRoleRef.current = isAdmin;
-        if (previousToken && !sameRegistration) {
+        if (previousToken && (previousToken !== deviceToken || previousAuthToken !== token || previousRole !== isAdmin)) {
           await unregisterDeviceToken({
             token: previousAuthToken,
             deviceToken: previousToken,
@@ -98,10 +102,12 @@ const PushNotificationsProvider = ({ children }) => {
           }).catch(() => {});
         }
       } catch (error) {
-        failedRegistrationKeyRef.current = registrationKey;
+        failedRegistrationRef.current = { key: registrationKey, at: Date.now() };
         console.warn('[push] Device token registration failed:', error?.message || String(error));
       } finally {
-        inFlightRegistrationRef.current = '';
+        if (inFlightRegistrationRef.current === registrationInFlight) {
+          inFlightRegistrationRef.current = '';
+        }
       }
     };
 
@@ -112,7 +118,8 @@ const PushNotificationsProvider = ({ children }) => {
         registeredAuthTokenRef.current === token &&
         registeredRoleRef.current === isAdmin
       ) return;
-      if (failedRegistrationKeyRef.current === registrationKey) return;
+      const failed = failedRegistrationRef.current;
+      if (failed.key === registrationKey && Date.now() - failed.at < REGISTRATION_RETRY_COOLDOWN_MS) return;
       try {
         const deviceToken = await initializePushNotifications();
         await register(deviceToken);

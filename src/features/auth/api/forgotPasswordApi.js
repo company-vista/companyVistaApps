@@ -1,6 +1,38 @@
 import axios from 'axios';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_BASE_URL } from '../../../config/api';
 const API_REQUEST_TIMEOUT_MS = 10000;
+const RESET_PASSWORD_CONTEXT_KEY = 'resetPasswordContext';
+
+export async function saveResetPasswordContext({ accountType, email }) {
+    try {
+        await AsyncStorage.setItem(RESET_PASSWORD_CONTEXT_KEY, JSON.stringify({ accountType, email }));
+        return true;
+    }
+    catch {
+        return false;
+    }
+}
+
+export async function getResetPasswordContext() {
+    try {
+        const raw = await AsyncStorage.getItem(RESET_PASSWORD_CONTEXT_KEY);
+        return raw ? JSON.parse(raw) : null;
+    }
+    catch {
+        return null;
+    }
+}
+
+export async function clearResetPasswordContext() {
+    try {
+        await AsyncStorage.removeItem(RESET_PASSWORD_CONTEXT_KEY);
+        return true;
+    }
+    catch {
+        return false;
+    }
+}
 
 export async function forgotPassword(email, accountType = 'client') {
     const authRoute = accountType === 'admin' ? '/api/auth' : '/api/client/auth';

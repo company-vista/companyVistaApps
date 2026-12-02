@@ -201,14 +201,14 @@ function DocumentsTabContent({ selectedCompany, onDocumentViewPress }) {
     const showingUnlocked = showUnlockedCards;
     return (<View style={styles.container}>
 
-      {/* **************Sort by filter **************   */}
+      {/* **************Search and sort filter ************** */}
       <View style={styles.filterRow}>
-        <Text style={[styles.sortLabel, { color: colors.muted }]}>Sort:</Text>
-        <Pressable onPress={() => setIsSortOpen(prev => !prev)} style={styles.sortDropdown}>
-          <Text style={[styles.sortValue, { color: palette.link }]}>
-            {SORT_OPTIONS.find(opt => opt.value === sortOption)?.label}
-          </Text>
-          <FontAwesome name={isSortOpen ? 'angle-up' : 'angle-down'} size={18} color={palette.accentText}/>
+        <View style={styles.searchContainer}>
+          <FontAwesome name="search" size={16} color={palette.accentText}/>
+          <TextInput style={styles.searchInput} placeholder="Search by last four digits, company, or type" placeholderTextColor={colors.subtle} value={searchQuery} onChangeText={setSearchQuery}/>
+        </View>
+        <Pressable onPress={() => setIsSortOpen(prev => !prev)} style={styles.sortButton}>
+          <FontAwesome name="filter" size={18} color={sortOption === 'all' ? palette.accentText : palette.link}/>
         </Pressable>
         {isSortOpen ? (<View style={[styles.sortDropdownList, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             {SORT_OPTIONS.map(option => (<Pressable key={option.value} onPress={() => {
@@ -221,12 +221,6 @@ function DocumentsTabContent({ selectedCompany, onDocumentViewPress }) {
                 {sortOption === option.value ? <FontAwesome name="check" size={14} color={palette.accentText}/> : null}
               </Pressable>))}
           </View>) : null}
-      </View>
-
-      {/* **************Search ************** */}
-      <View style={styles.searchContainer}>
-        <FontAwesome name="search" size={16} color={palette.accentText}/>
-        <TextInput style={styles.searchInput} placeholder="Search by last four digits, company, or type" placeholderTextColor={colors.subtle} value={searchQuery} onChangeText={setSearchQuery}/>
       </View>
 
       {/* **************Registered / Locked / Unlocked tabs ************** */}
@@ -331,14 +325,21 @@ const getStyles = (colors) => {
             paddingHorizontal: s(2),
             marginHorizontal: s(4),
         },
+        filterRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 8,
+            marginBottom: 20,
+            position: 'relative',
+        },
         searchContainer: {
+            flex: 1,
             flexDirection: 'row',
             alignItems: 'center',
             backgroundColor: colors.mode === 'dark' ? colors.cardElevated : colors.cardHighlight,
             borderRadius: 24,
             paddingHorizontal: s(16),
             height: 50,
-            marginBottom: 20,
             borderWidth: 1,
             borderColor: colors.mode === 'dark' ? themePalette.rgba_255_255_255_0_08 : colors.border,
         },
@@ -348,31 +349,20 @@ const getStyles = (colors) => {
             fontSize: font.base,
             color: palette.primaryText,
         },
-        filterRow: {
-            flexDirection: 'row',
-            justifyContent: 'flex-end',
+        sortButton: {
+            width: 50,
+            height: 50,
+            borderRadius: 24,
+            backgroundColor: colors.mode === 'dark' ? colors.cardElevated : colors.cardHighlight,
             alignItems: 'center',
-            gap: 8,
-            marginBottom: 21,
-            position: 'relative',
-        },
-        sortLabel: {
-            fontSize: font.md,
-            fontWeight: '500',
-        },
-        sortDropdown: {
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 8,
-        },
-        sortValue: {
-            fontSize: font.md,
-            fontWeight: '500',
+            justifyContent: 'center',
+            borderWidth: 1,
+            borderColor: colors.mode === 'dark' ? themePalette.rgba_255_255_255_0_08 : colors.border,
         },
         sortDropdownList: {
             position: 'absolute',
             right: 0,
-            top: 32,
+            top: 56,
             zIndex: 20,
             elevation: 6,
             minWidth: 180,

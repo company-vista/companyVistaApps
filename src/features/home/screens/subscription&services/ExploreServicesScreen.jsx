@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     contentSection: { flex: 1 },
-    cardTitle: { fontSize: font.lg, fontWeight: '600', marginBottom: 2 },
+    cardTitle: { fontSize: font.md, fontWeight: '500', marginBottom: 2 },
     cardSubtitle: { fontSize: font.sm },
 });
 export default ExploreServicesScreen;

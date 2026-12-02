@@ -3,7 +3,7 @@ import { getMessaging, getToken } from '@react-native-firebase/messaging';
 import { Platform } from 'react-native';
 import { navigateToNotification } from '../../../navigation/navigationRef';
 
-export const COMPANY_NOTIFICATION_CHANNEL_ID = 'companyvista_notifications_v2';
+export const COMPANY_NOTIFICATION_CHANNEL_ID = 'companyvista_notifications_v3';
 
 export async function initializePushNotifications() {
     if (Platform.OS !== 'android') return null;
@@ -24,13 +24,19 @@ export async function initializePushNotifications() {
 export async function displayPushNotification(remoteMessage) {
     const data = remoteMessage?.data ?? {};
     const title = remoteMessage?.notification?.title ?? data.title ?? 'Company Vista';
-    const body = remoteMessage?.notification?.body ?? data.message ?? '';
-    if (!body) return;
+    const body =
+        remoteMessage?.notification?.body ??
+        data.message ??
+        data.body ??
+        data.text ??
+        data.type ??
+        'You have a new notification.';
+    if (!String(body).trim()) return;
 
     await notifee.displayNotification({
         id: data.notificationId || undefined,
         title,
-        body,
+        body: String(body),
         data,
         android: {
             channelId: COMPANY_NOTIFICATION_CHANNEL_ID,

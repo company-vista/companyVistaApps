@@ -1083,7 +1083,7 @@ export default function RegisterJurisdictionScreen({ navigation, route }) {
             <Text style={styles.searchIcon}>⌕</Text>
             <TextInput
               style={[styles.searchInput, { color: colors.text }]}
-              placeholder="Search country name"
+              placeholder="Search Country Name"
               placeholderTextColor={colors.inputPlaceholder}
               value={searchText}
               onChangeText={setSearchText}
@@ -1096,7 +1096,7 @@ export default function RegisterJurisdictionScreen({ navigation, route }) {
           </View>
 
           <View style={styles.sectionTitleRow}>
-            <Text style={[styles.sectionHeader, { color: isDark ? themePalette.hex_475569 : colors.subtle }]}>{selectedCountry ? 'SELECTED COUNTRY' : searchText.trim() ? `SEARCH RESULTS (${filteredCountries.length})` : 'MOST POPULAR'}</Text>
+            <Text style={[styles.sectionHeader, { color: isDark ? themePalette.hex_475569 : colors.subtle }]}>{selectedCountry ? 'Selected Country' : searchText.trim() ? `SEARCH RESULTS (${filteredCountries.length})` : 'MOST POPULAR'}</Text>
             {selectedCountry && (
               <TouchableOpacity onPress={() => { setSelectedCountry(null); setSelectedState(null); }}>
                 <Text style={styles.changeText}>Change</Text>
@@ -1243,7 +1243,7 @@ const styles = StyleSheet.create({
   topLogo: { width: 150, height: 38, resizeMode: 'contain', marginTop: s(10) },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: s(8), paddingHorizontal: s(10), paddingVertical: s(12), marginTop: s(24) },
   scrollContent: { paddingHorizontal: s(16), paddingBottom: s(90) },
-  title: { fontSize: font.display, fontWeight: '500', lineHeight: 34, marginTop: s(8) },
+  title: { fontSize: font.hero, fontWeight: '500', lineHeight: 34, marginTop: s(8) },
   titleItalic: { fontStyle: 'italic', color: themePalette.hex_d1a253, fontWeight: '300', fontFamily: 'serif' },
   subtitle: { fontSize: font.base, lineHeight: 22, marginTop: s(6), marginBottom: s(20) },
   recommendCard: { borderRadius: 16, borderWidth: 1, padding: s(16), marginBottom: s(16) },
@@ -1254,14 +1254,14 @@ const styles = StyleSheet.create({
   recommendTitle: { fontSize: font.md, fontWeight: '700', marginBottom: s(4) },
   recommendDesc: { fontSize: font.base, lineHeight: 20 },
   arrowIcon: { fontSize: font.displayXXL, fontWeight: '700', marginLeft: s(8) },
-  tagsRow: { flexDirection: 'row', flexWrap: 'wrap', marginTop: s(14), gap: s(6) },
-  tag: { paddingHorizontal: s(10), paddingVertical: s(5), borderRadius: 6 },
+  tagsRow: { flexDirection: 'row', flexWrap: 'nowrap', marginTop: s(14), gap: s(4) },
+  tag: { paddingHorizontal: s(8), paddingVertical: s(5), borderRadius: 6 },
   tagText: { fontSize: font.sm },
-  searchBox: { flexDirection: 'row', alignItems: 'center', borderRadius: 12, borderWidth: 1, paddingHorizontal: s(12), height: 48, marginBottom: s(24) },
-  searchIcon: { fontSize: font.base, marginRight: s(8) },
+  searchBox: { flexDirection: 'row', alignItems: 'center', borderRadius: 24, borderWidth: 1, paddingHorizontal: s(12), height: 48, marginBottom: s(24) },
+  searchIcon: { fontSize: font.display, marginRight: s(8) },
   searchInput: { flex: 1, fontSize: font.base },
   sectionTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: s(12) },
-  sectionHeader: { fontSize: font.small, fontWeight: 'bold', letterSpacing: 1.2, marginBottom: s(12) },
+  sectionHeader: { fontSize: font.base, fontWeight: 'bold', letterSpacing: 1.2, marginBottom: s(8) },
   changeText: { color: themePalette.hex_c9a84c, fontSize: font.small, fontWeight: '700' },
   countryList: { flexDirection: 'column', gap: 8 },
   countryCardList: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderRadius: 14, paddingVertical: s(12), paddingHorizontal: s(14), borderWidth: 1 },

@@ -19,8 +19,8 @@ const AdminNewCompanies = ({ companies = [], onViewAll }) => {
       style={[
         styles.tableCard,
         {
-          backgroundColor: colors.cardHighlight,
           borderColor: colors.border,
+          backgroundColor: colors.mode === 'dark' ? colors.cardHighlight : '#ffffff',
         },
       ]}>
       <View style={styles.sectionHeader}>

@@ -268,8 +268,7 @@ const AdminDashboard = () => {
         <QuickActions />
 
         <View style={styles.financeSection}>
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>Finance</Text>
-          <AdminFinanceScreen showHeader={false} />
+          <AdminFinanceScreen />
         </View>
 
         <AdminServicesSection />

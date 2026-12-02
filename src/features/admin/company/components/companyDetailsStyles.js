@@ -610,7 +610,7 @@ export const makeStyles = colors => {
     },
     emptyText: {
       marginTop: 8,
-      fontSize: font.sm,
+      fontSize: font.base,
       color: colors.muted,
     },
     activityLogList: {
@@ -811,7 +811,7 @@ export const makeStyles = colors => {
       marginRight: 10,
     },
     shareholderAvatarText: {
-      fontSize: font.md,
+      fontSize: font.lg,
       fontWeight: '700',
       color: colors.accent,
     },
@@ -820,12 +820,12 @@ export const makeStyles = colors => {
       marginRight: 8,
     },
     shareholderName: {
-      fontSize: font.sm,
+      fontSize: font.base,
       fontWeight: '700',
       color: colors.text,
     },
     shareholderMeta: {
-      fontSize: font.xs,
+      fontSize: font.bodySmall,
       color: colors.muted,
       marginTop: 2,
     },
@@ -836,7 +836,7 @@ export const makeStyles = colors => {
       paddingVertical: 4,
     },
     sharePillText: {
-      fontSize: font.xs,
+      fontSize: font.bodySmall,
       fontWeight: '700',
       color: green.color,
     },
@@ -849,9 +849,15 @@ export const makeStyles = colors => {
       borderTopColor: colors.sheet,
     },
     shareholderDesignation: {
-      fontSize: font.xs,
+      fontSize: font.bodySmall,
       color: colors.muted,
       marginLeft: 4,
+    },
+    ownershipText: {
+      marginTop: 6,
+      fontSize: font.bodySmall,
+      fontWeight: '600',
+      color: colors.muted,
     },
     docSection: {
       marginBottom: 4,

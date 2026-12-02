@@ -1,6 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit';
 const initialState = {
-    mode: 'light',
+    mode: 'system',
 };
 const themeSlice = createSlice({
     name: 'theme',

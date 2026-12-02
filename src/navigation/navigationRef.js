@@ -14,6 +14,13 @@ const waitForNavigation = (callback, attempt = 0) => {
 let lastHandledId = null;
 let lastHandledAt = 0;
 
+const getCurrentRole = () => {
+  const routeNames = navigationRef.isReady() ? navigationRef.getRootState()?.routeNames ?? [] : [];
+  if (routeNames.includes('Admin')) return 'admin';
+  if (routeNames.includes('Main')) return 'client';
+  return null;
+};
+
 export const navigateToNotification = data => {
   const payload = data || {};
   const notificationId = payload.notificationId ? String(payload.notificationId) : null;
@@ -24,11 +31,12 @@ export const navigateToNotification = data => {
     lastHandledAt = now;
   }
 
-  const isAdminTarget = payload.target === 'admin' || payload.isAdmin === 'true';
-  const screen = isAdminTarget ? 'AdminNotifications' : 'Notifications';
-  const params = notificationId ? { notificationId } : {};
-
   waitForNavigation(() => {
+    const role = getCurrentRole();
+    const payloadWantsAdmin = payload.target === 'admin' || payload.isAdmin === 'true';
+    const isAdminTarget = role === 'admin' ? true : role === 'client' ? false : payloadWantsAdmin;
+    const screen = isAdminTarget ? 'AdminNotifications' : 'Notifications';
+    const params = notificationId ? { notificationId } : {};
     navigationRef.navigate(screen, params);
   });
 };

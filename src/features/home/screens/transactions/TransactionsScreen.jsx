@@ -572,7 +572,7 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     searchContainer: { paddingHorizontal: s(20), marginBottom: s(16) },
     searchInput: {
         height: 50,
-        borderRadius: 10,
+        borderRadius: 24,
         borderWidth: 1,
         paddingHorizontal: s(12),
         borderColor: themePalette.hex_ccc,
@@ -596,7 +596,7 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     filterButton: {
         flex: 1,
         height: 34,
-        borderRadius: 10,
+        borderRadius: 24,
         borderWidth: 1,
         justifyContent: 'center',
         alignItems: 'center',
@@ -613,7 +613,7 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     iconContainer: {
         width: 40,
         height: 40,
-        borderRadius: 12,
+        borderRadius: 24,
         justifyContent: 'center',
         alignItems: 'center',
         marginRight: s(12),
@@ -634,7 +634,7 @@ const styles = makeThemeStyles(() => StyleSheet.create({
         justifyContent: 'center',
         paddingHorizontal: s(20),
     },
-    statusBadge: { paddingHorizontal: s(8), paddingVertical: s(4), borderRadius: 8, marginTop: s(4) },
+    statusBadge: { paddingHorizontal: s(8), paddingVertical: s(4), borderRadius: 18, marginTop: s(4) },
     statusText: { fontSize: font.xs, fontWeight: '400' },
     emptyContainer: {
         padding: s(40),

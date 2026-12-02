@@ -23,6 +23,7 @@ import {
   getCachedCompanies,
   invalidateCompaniesCache,
 } from '../api/companyApi';
+import { getStakeholderLabels } from '../utils/companyDetails';
 
 const CATEGORY_BY_TAB = {
   All: 'formed',
@@ -153,12 +154,13 @@ const CompanyManagementScreen = () => {
         const country = company.countryOfIncorporation || 'N/A';
         const state = company.stateOfRegistration;
         const shareholderCount = company.shareholders?.length || 0;
+        const stakeholderLabel = getStakeholderLabels(company).singular;
         return {
           id: company._id || company.id,
           name,
           type: company.companyType || 'N/A',
           country: state ? `${country} (${state})` : country,
-          shareholders: `${shareholderCount} shareholder${shareholderCount === 1 ? '' : 's'}`,
+          shareholders: `${shareholderCount} ${stakeholderLabel.toLowerCase()}${shareholderCount === 1 ? '' : 's'}`,
           status: String(status).replace(/_/g, ' ').toUpperCase(),
           statusColor,
           bgColor,

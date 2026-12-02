@@ -108,7 +108,7 @@ const CompanyNamingScreen = ({ navigation, route }) => {
 
           {/* Company Name Input */}
           <Text style={[styles.inputLabel, { color: colors.muted }]}>
-            COMPANY NAME <Text style={styles.requiredAsterisk}>*</Text>
+            Company Name <Text style={styles.requiredAsterisk}>*</Text>
           </Text>
           <View style={[showAvailable ? styles.successInputContainer : styles.defaultInputContainer, { backgroundColor: isDark ? (showAvailable ? themePalette.rgba_16_185_129_0_03 : themePalette.rgba_255_255_255_0_02) : (showAvailable ? themePalette.rgba_16_185_129_0_05 : colors.inputBackground), borderColor: showAvailable ? themePalette.hex_10b981 : (isDark ? themePalette.rgba_255_255_255_0_1 : colors.inputBorder) }]}>
             <Ionicons name="business" size={16} color={colors.subtle} />
@@ -124,7 +124,7 @@ const CompanyNamingScreen = ({ navigation, route }) => {
           {/* Entity types */}
           {entityOptions.length > 0 && (
             <>
-              <Text style={[styles.inputLabel, { color: colors.muted }]}>ENTITY TYPE <Text style={styles.requiredAsterisk}>*</Text></Text>
+              <Text style={[styles.inputLabel, { color: colors.muted }]}>Entity Type <Text style={styles.requiredAsterisk}>*</Text></Text>
               <View style={styles.endingsRow}>
                 {entityOptions.map((option) => {
                   const isSelected = selectedEntity === option.key;
@@ -161,7 +161,7 @@ const CompanyNamingScreen = ({ navigation, route }) => {
           )}
 
           {/* Alternate Name */}
-          <Text style={[styles.inputLabel, { color: colors.muted }]}>ALTERNATE NAME (OPTIONAL)</Text>
+          <Text style={[styles.inputLabel, { color: colors.muted }]}>Alternate Name (Optional)</Text>
           <View style={[styles.defaultInputContainer, { backgroundColor: isDark ? themePalette.rgba_255_255_255_0_02 : colors.inputBackground, borderColor: isDark ? themePalette.rgba_255_255_255_0_1 : colors.inputBorder }]}>
             <Ionicons name="add" size={18} color={colors.subtle} />
             <TextInput
@@ -220,27 +220,27 @@ const styles = makeThemeStyles(() => StyleSheet.create({
   topLogo: { width: 150, height: 38, resizeMode: 'contain', marginTop: s(10) },
   mainTitle: { fontSize: s(24), fontWeight: '500', lineHeight: s(38), marginBottom: s(10) },
   italicTitle: { color: themePalette.hex_c9a84c, fontStyle: 'italic', fontFamily: 'serif' },
-  subtitle: { fontSize: s(14), lineHeight: s(21), marginBottom: s(24) },
+  subtitle: { fontSize: s(14), lineHeight: s(21), marginBottom: s(22) },
   jurisdictionCard: {
     width: '100%',
     flexDirection: 'row', alignItems: 'center',
-    borderRadius: s(14),
+    borderRadius: s(24),
     borderWidth: 1,
     paddingHorizontal: s(14), paddingVertical: s(12), marginBottom: s(14),
   },
   countryCodeBadge: { fontSize: s(13), fontWeight: 'bold', marginRight: s(8) },
   jurisdictionLabel: { fontSize: s(14), flex: 1 },
   jurisdictionValue: { color: themePalette.hex_c9a84c, fontSize: s(15), fontWeight: 'bold' },
-  inputLabel: { fontSize: s(11), fontWeight: 'bold', letterSpacing: 1.2, marginBottom: s(8), marginTop: s(12) },
+  inputLabel: { fontSize: s(12), fontWeight: 'bold', letterSpacing: 1.2, marginBottom: s(8), marginTop: s(12) },
   requiredAsterisk: { color: themePalette.hex_ef4444 },
   successInputContainer: {
     flexDirection: 'row', alignItems: 'center',
-    borderRadius: 12,
+    borderRadius: 24,
     borderWidth: 1, borderColor: themePalette.hex_10b981, paddingHorizontal: s(14), height: 48,
   },
   defaultInputContainer: {
     flexDirection: 'row', alignItems: 'center',
-    borderRadius: 12,
+    borderRadius: 24,
     borderWidth: 1,
     paddingHorizontal: s(14), height: 48,
   },

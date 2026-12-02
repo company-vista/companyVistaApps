@@ -355,9 +355,9 @@ const styles = StyleSheet.create({
     paddingBottom: s(20),
   },
   title: {
-    fontSize: font.display,
+    fontSize: font.title,
     fontWeight: '500',
-    lineHeight: 34,
+    lineHeight: 26,
   },
   titleItalic: {
     fontStyle: 'italic',
@@ -367,7 +367,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontSize: font.bodySmall,
-    marginTop: s(8),
+    marginTop: s(12),
     marginBottom: s(24),
     lineHeight: 20,
   },
@@ -396,7 +396,7 @@ const styles = StyleSheet.create({
   },
   optionTitle: {
     fontSize: font.base,
-    fontWeight: '600',
+    fontWeight: '500',
     marginBottom: s(4),
   },
   optionDescription: {

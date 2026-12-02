@@ -169,18 +169,7 @@ function BillingTabContent({ onInvoicePress, selectedCompany }) {
         dispatch(fetchInvoicesForCompany({ companyId: selectedCompany.id, token }));
     }, [dispatch, hasLoadedInvoices, selectedCompany?.id, token]);
     return (<View style={styles.container}>
-        <View style={styles.searchRow}>
-            <View style={[
-                styles.searchBox,
-                {
-                    backgroundColor: colors.mode === 'dark' ? colors.cardElevated : colors.cardHighlight,
-                    borderColor: colors.mode === 'dark' ? themePalette.rgba_255_255_255_0_08 : colors.border,
-                },
-            ]}>
-                <FontAwesome name="search" size={17} color={palette.accentText} />
-                <TextInput editable={!isLoading} placeholder="Search by invoice no. or amount" placeholderTextColor={colors.muted} value={searchQuery} onChangeText={setSearchQuery} style={styles.searchInput} />
-            </View>
-        </View>
+        
 
         <View style={styles.listHeader}>
             <View>
@@ -210,6 +199,19 @@ function BillingTabContent({ onInvoicePress, selectedCompany }) {
                             {sortOption === option.value ? <FontAwesome name="check" size={14} color={palette.accentText} /> : null}
                         </Pressable>))}
                 </View>) : null}
+            </View>
+        </View>
+
+        <View style={styles.searchRow}>
+            <View style={[
+                styles.searchBox,
+                {
+                    backgroundColor: colors.mode === 'dark' ? colors.cardElevated : colors.cardHighlight,
+                    borderColor: colors.mode === 'dark' ? themePalette.rgba_255_255_255_0_08 : colors.border,
+                },
+            ]}>
+                <FontAwesome name="search" size={17} color={palette.accentText} />
+                <TextInput editable={!isLoading} placeholder="Search by invoice no. or amount" placeholderTextColor={colors.muted} value={searchQuery} onChangeText={setSearchQuery} style={styles.searchInput} />
             </View>
         </View>
 

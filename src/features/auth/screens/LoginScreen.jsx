@@ -151,7 +151,7 @@ const LoginScreen = ({ navigation, route }) => {
         </Text>
 
         {/* Account Type Toggle */}
-        <View style={[styles.tabContainer, { backgroundColor: isDark ? themePalette.rgba_255_255_255_0_03 : colors.surface, borderColor: colors.border, marginBottom: s(12) }]}>
+        <View style={[styles.tabContainer, { backgroundColor: isDark ? themePalette.rgba_255_255_255_0_03 : null, borderColor: colors.border, marginBottom: s(12) }]}>
           <TouchableOpacity
             style={[styles.tabButton, accountType === 'client' && (isDark ? styles.activeTabButton : { backgroundColor: colors.accentSoft })]}
             onPress={() => setAccountType('client')}
@@ -373,7 +373,7 @@ const styles = makeThemeStyles(() => StyleSheet.create({
   subtitle: { color: themePalette.hex_94a3b8, fontSize: font.base, lineHeight: 22, marginBottom: s(20) },
   tabContainer: {
     flexDirection: 'row', backgroundColor: themePalette.rgba_255_255_255_0_03,
-    borderRadius: 12, padding: s(3), borderWidth: 1, borderColor: themePalette.rgba_255_255_255_0_08,
+    borderRadius: 12, padding: s(3), borderColor: themePalette.rgba_255_255_255_0_08,
     marginBottom: s(20),
   },
   tabButton: { flex: 1, paddingVertical: s(10), alignItems: 'center', borderRadius: 9, flexDirection: 'row', justifyContent: 'center', gap: 6 },

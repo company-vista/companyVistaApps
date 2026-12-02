@@ -16,8 +16,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import AuthHeader from '../../../components/AuthHeader';
-import { forgotPassword } from '../api/forgotPasswordApi';
+import BackButton from '../../../components/buttons/BackButton';
+import { forgotPassword, saveResetPasswordContext } from '../api/forgotPasswordApi';
 import { s } from '../../../theme/responsive';
 import { useThemeColors, themePalette } from '../../../theme/colors';
 import { font } from '../../../theme/typography';
@@ -65,6 +65,8 @@ export default function ForgotPasswordScreen() {
         throw new Error(res?.message || 'Unable to send password reset email.');
       }
 
+      await saveResetPasswordContext({ accountType, email: trimmed });
+
       if (accountType === 'admin') {
         setLinkSent(true);
         Toast.show({ type: 'success', text1: 'Reset link sent', text2: 'Check your email to continue.' });
@@ -77,7 +79,7 @@ export default function ForgotPasswordScreen() {
       const message =
         err?.response?.data?.message || err?.message || 'Something went wrong. Please try again.';
       setError(message);
-      Toast.show({ type: 'error', text1: 'Failed to send code', text2: message });
+      Toast.show({ type: 'error', text1: accountType === 'admin' ? 'Failed to send link' : 'Failed to send code', text2: message });
     } finally {
       setLoading(false);
     }
@@ -95,12 +97,13 @@ export default function ForgotPasswordScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
 
-          <AuthHeader onBack={() => navigation.goBack()} style={styles.headerRow} logoStyle={styles.topLogo} />
+          <View style={styles.headerRow}>
+            <BackButton onPress={() => navigation.goBack()} />
+            <Text style={[styles.headerTitle, { color: colors.text }]}>Forgot your password</Text>
+          </View>
+
 
           <View style={styles.textSection}>
-            <Text style={[styles.title, { color: colors.text }]}>
-              Forgot your <Text style={[styles.italicTitle, { color: isDark ? themePalette.hex_d4af37 : colors.primary }]}>password?</Text>
-            </Text>
             <Text style={[styles.description, { color: colors.muted }]}>
               {accountType === 'admin'
                 ? "Enter your admin email and we'll send you a secure password reset link."
@@ -109,7 +112,7 @@ export default function ForgotPasswordScreen() {
           </View>
 
           <View style={styles.form}>
-            <Text style={[styles.label, { color: colors.subtle }]}>EMAIL ADDRESS</Text>
+            {/* <Text style={[styles.label, { color: colors.subtle }]}>Email Address</Text> */}
 
             <View style={[styles.inputContainer, { backgroundColor: colors.inputBackground, borderColor: error ? colors.danger : colors.inputBorder }]}>
               <Ionicons name="mail-outline" size={18} color={isDark ? themePalette.hex_d4af37 : colors.subtle} />
@@ -145,7 +148,7 @@ export default function ForgotPasswordScreen() {
             <TouchableOpacity
               style={[styles.infoCard, { backgroundColor: isDark ? themePalette.hex_0b1120 : colors.surface, borderColor: colors.border }]}
               activeOpacity={0.7}
-              onPress={() => Toast.show({ type: 'info', text1: 'Contact support', text2: 'support@companyvista.com' })}>
+              onPress={() => navigation.navigate('Support')}>
               <Ionicons name="headset-outline" size={18} color={colors.muted} style={{ marginRight: s(10) }} />
               <Text style={[styles.infoTextBold, { color: colors.text }]}>Can't access this email? Contact support</Text>
             </TouchableOpacity>
@@ -182,7 +185,7 @@ export default function ForgotPasswordScreen() {
 
             <View style={styles.bottomLinkContainer}>
               <Text style={[styles.bottomText, { color: colors.muted }]}>Remembered it? </Text>
-              <TouchableOpacity onPress={() => navigation.navigate('Login')}>
+              <TouchableOpacity onPress={() => navigation.navigate('Login', { accountType })}>
                 <Text style={[styles.linkText, { color: isDark ? themePalette.hex_d4af37 : colors.primary }]}>Back to log in</Text>
               </TouchableOpacity>
             </View>
@@ -197,8 +200,8 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   keyboardView: { flex: 1 },
   scrollContent: { flexGrow: 1, paddingHorizontal: s(14), paddingBottom: s(16) },
-  headerRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: s(6), marginTop: s(1) },
-  topLogo: { width: 150, height: 38, resizeMode: 'contain', marginTop: s(10) },
+  headerRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: s(6), marginTop: s(1) },
+  headerTitle: { fontSize: font.xxl, fontWeight: '600' },
   textSection: { alignItems: 'center', marginTop: s(2), marginBottom: s(6) },
   title: { fontSize: font.displayMedium, fontWeight: '500', textAlign: 'center', marginVertical: s(22) },
   italicTitle: { fontStyle: 'italic', fontWeight: '400' },

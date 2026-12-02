@@ -95,7 +95,7 @@ const RecentActivityScreen = () => {
   const [activities, setActivities] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [activeFilter, setActiveFilter] = useState('7days');
+  const [activeFilter, setActiveFilter] = useState('today');
 
   const isDark = colors.mode === 'dark';
   const cardBackground = isDark ? colors.cardElevated : colors.cardHighlight;

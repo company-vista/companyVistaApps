@@ -35,7 +35,7 @@ import logoR from './src/assets/images/logoR.png';
 import { useAppDispatch, useAppSelector } from './src/store/hooks';
 import { restoreAuth } from './src/store/slices/authSlice';
 import { store } from './src/store';
-import { useThemeColors } from './src/theme/colors';
+import { useResolvedThemeMode, useThemeColors } from './src/theme/colors';
 
 // Toast config ko factory ki tarah rakhte hain kyunki Toast component ke andar
 // hooks nahi chal sakte — colors pass karna padta hai. Module-level const me
@@ -84,8 +84,7 @@ function App() {
 function AppContent() {
   const dispatch = useAppDispatch();
   const { isRestoring } = useAppSelector(state => state.auth);
-  const themeMode = useAppSelector(state => state.theme.mode);
-  const isDarkMode = themeMode === 'dark';
+  const isDarkMode = useResolvedThemeMode() === 'dark';
   const colors = useThemeColors();
   const [showSplash, setShowSplash] = useState(true);
 

@@ -30,7 +30,7 @@ import TopNav from '../components/TopNav';
 import SectionCard from '../components/editCompany/SectionCard';
 import FormSelect from '../components/editCompany/FormSelect';
 import { makeEditCompanyStyles } from '../components/editCompany/editCompanyStyles';
-import { getCompanyName } from '../utils/companyDetails';
+import { getCompanyName, getStakeholderLabels } from '../utils/companyDetails';
 
 const DOCUMENT_TYPE_LABELS = {
   mailsAndLetters: 'Mails and Letters',
@@ -160,6 +160,10 @@ const UploadCompanyDocumentScreen = () => {
   const [error, setError] = useState('');
 
   const companyId = selectedCompany?._id || selectedCompany?.id || null;
+  const stakeholderLabels = useMemo(
+    () => getStakeholderLabels(selectedCompany),
+    [selectedCompany],
+  );
 
   const selectedType = useMemo(
     () =>
@@ -608,7 +612,7 @@ const UploadCompanyDocumentScreen = () => {
               <View style={styles.optionTextWrap}>
                 <Text style={styles.optionTitle}>Notify Company</Text>
                 <Text style={styles.optionSubtitle}>
-                  Email company shareholders
+                  Email company {stakeholderLabels.plural.toLowerCase()}
                 </Text>
               </View>
               <Switch
@@ -840,7 +844,9 @@ const UploadCompanyDocumentScreen = () => {
             {isDraft
               ? 'Draft documents stay hidden from the client until published.'
               : `Uploaded documents appear in the company documents tab.${
-                  sendNotification ? ' Shareholders will be notified.' : ''
+                  sendNotification
+                    ? ` ${stakeholderLabels.plural} will be notified.`
+                    : ''
                 }`}
           </Text>
         </View>

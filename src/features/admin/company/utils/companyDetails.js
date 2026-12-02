@@ -35,6 +35,18 @@ export const SOURCE_LABELS = {
 
 export const TABS = ['overview', 'shareholders', 'documents', 'timeline'];
 
+export const getStakeholderLabels = company => {
+  const isLlc =
+    String(company?.companyType || '').trim().toUpperCase() === 'LLC';
+  return {
+    singular: isLlc ? 'Partner' : 'Shareholder',
+    plural: isLlc ? 'Partners' : 'Shareholders',
+    ownership: isLlc ? 'Partnership Percentage' : 'Share Percentage',
+    used: isLlc ? 'Partnership Used' : 'Shares Used',
+    left: isLlc ? 'Partnership Left' : 'Shares Left',
+  };
+};
+
 export const formatLabel = value => {
   const text = String(value || '').replace(/_/g, ' ').trim();
   if (!text) return '';
@@ -73,6 +85,81 @@ export const getStatusTone = status => {
 const asComplianceObject = value => {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   return Object.keys(value).length ? value : null;
+};
+
+const COMPLIANCE_META_KEYS = new Set([
+  '_id',
+  'id',
+  '__v',
+  'company',
+  'companyId',
+  'createdAt',
+  'updatedAt',
+  'success',
+  'message',
+]);
+
+const FOUNDER_SECTION_GROUPS = [
+  { canonical: 'itin', aliases: ['itin', 'itinApplication'] },
+  {
+    canonical: 'personalTax',
+    aliases: ['personalTax', 'personalTaxFiling', 'personalFiling'],
+  },
+  {
+    canonical: 'eVerifyDuns',
+    aliases: ['eVerifyDuns', 'eVerify', 'duns', 'eVerifyAndDuns', 'form5472'],
+  },
+];
+
+export const extractComplianceResponse = response => {
+  if (!asComplianceObject(response)) return null;
+  const candidates = [
+    response.data?.founderCompliance,
+    response.data?.compliance,
+    response.founderCompliance,
+    response.compliance,
+    response.data,
+    response,
+  ];
+  return candidates.find(asComplianceObject) || null;
+};
+
+export const mergeComplianceResponse = (current, response) => {
+  const incoming = extractComplianceResponse(response);
+  if (!incoming) return current;
+
+  const merged = { ...(asComplianceObject(current) || {}) };
+
+  Object.keys(incoming).forEach(key => {
+    if (COMPLIANCE_META_KEYS.has(key)) return;
+    const value = incoming[key];
+    if (value === undefined) return;
+    if (asComplianceObject(value)) {
+      merged[key] = asComplianceObject(merged[key])
+        ? { ...merged[key], ...value }
+        : { ...value };
+    } else {
+      merged[key] = value;
+    }
+  });
+
+  FOUNDER_SECTION_GROUPS.forEach(({ canonical, aliases }) => {
+    const sectionKey = aliases.find(key => asComplianceObject(incoming[key]));
+    if (!sectionKey) return;
+    const section = incoming[sectionKey];
+    const nextSection = asComplianceObject(merged[canonical])
+      ? { ...merged[canonical], ...section }
+      : { ...section };
+    merged[canonical] = nextSection;
+    aliases.forEach(alias => {
+      if (alias === canonical) return;
+      if (merged[alias] !== undefined || incoming[alias] !== undefined) {
+        merged[alias] = nextSection;
+      }
+    });
+  });
+
+  return merged;
 };
 
 export const getFilingMeta = item => {
@@ -208,9 +295,14 @@ export const getCompanyLocation = company => {
 
 export const getInitial = company => (getCompanyName(company)[0] || '?').toUpperCase();
 
-const getShareholderClient = shareholder => {
+export const getShareholderClient = shareholder => {
   const client = shareholder?.clientId;
   return client && typeof client === 'object' ? client : null;
+};
+
+export const getShareholderId = shareholder => {
+  const client = shareholder?.clientId;
+  return (typeof client === 'object' ? client?._id || client?.id : client) || '';
 };
 
 export const getShareholderName = shareholder => {
@@ -229,8 +321,13 @@ export const getShareholderEmail = shareholder => {
 
 export const getShareholderPhone = shareholder => {
   const client = getShareholderClient(shareholder);
-  if (!client?.phoneNumber) return '';
-  return `${client.countryCode || ''}${client.phoneNumber}`;
+  const phone =
+    client?.phone ||
+    client?.phoneNumber ||
+    client?.mobile ||
+    client?.mobileNumber ||
+    '';
+  return `${client?.countryCode || ''}${phone}`;
 };
 
 export const getDocumentGroups = company => [

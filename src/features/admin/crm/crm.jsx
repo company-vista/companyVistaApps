@@ -2,9 +2,16 @@ import { useNavigation } from '@react-navigation/native';
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import LinearGradient from 'react-native-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { font } from '../../../theme/typography';
 import { useThemeColors } from '../../../theme/colors';
+
+const withAlpha = (color, alpha = '80') => {
+  if (typeof color !== 'string') return color;
+  const hex = color.trim();
+  return /^#[0-9a-f]{6}$/i.test(hex) ? `${hex}${alpha}` : hex;
+};
 
 const CRM_CARDS = [
   { key: 'vista-leads', title: 'Vista Leads', icon: 'people-outline', screen: 'CompanyVistaLeads' },
@@ -55,16 +62,15 @@ const CRM = () => {
             style={styles.card}
             activeOpacity={0.7}
             onPress={() => card.screen && navigation.navigate(card.screen)}>
-            <View
-              style={[
-                styles.cardIconWrap,
-                {
-                  backgroundColor: colors.cardHighlight,
-                  borderColor: colors.border,
-                },
-              ]}>
-              <Ionicons name={card.icon} size={font.displayMedium} color={colors.accent} />
-            </View>
+            <LinearGradient
+              colors={[withAlpha(colors.accent), withAlpha(colors.primary)]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.cardBorder}>
+              <View style={styles.cardInner}>
+                <Ionicons name={card.icon} size={font.displayMedium} color={colors.accent} />
+              </View>
+            </LinearGradient>
             <Text style={[styles.cardTitle, { color: colors.text }]} numberOfLines={2}>
               {card.title}
             </Text>
@@ -99,22 +105,28 @@ const makeStyles = colors =>
     },
     grid: {
       flexDirection: 'row',
-      flexWrap: 'wrap',
-      columnGap: 20,
-      rowGap: 8,
+      flexWrap: 'nowrap',
+      justifyContent: 'space-between',
+      columnGap: 8,
       paddingTop: 18,
     },
     card: {
-      width: 64,
+      flex: 1,
       backgroundColor: 'transparent',
       alignItems: 'center',
-      marginBottom: 6,
     },
-    cardIconWrap: {
-      width: 64,
-      height: 64,
-      borderRadius: 10,
-      borderWidth: 1,
+    cardBorder: {
+      width: '100%',
+      maxWidth: 76,
+      aspectRatio: 1,
+      borderRadius: 14,
+      padding: 1.5,
+    },
+    cardInner: {
+      flex: 1,
+      width: '100%',
+      borderRadius: 12.5,
+      backgroundColor: colors.mode === 'dark' ? colors.cardHighlight : '#ffffff',
       alignItems: 'center',
       justifyContent: 'center',
       elevation: 1,
@@ -128,7 +140,7 @@ const makeStyles = colors =>
       fontWeight: '600',
       textAlign: 'center',
       marginTop: 4,
-      width: 64,
+      width: '100%',
       minHeight: 24,
     },
   });

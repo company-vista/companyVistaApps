@@ -98,13 +98,13 @@ const DocumentCard = ({ item, token, onDelete, deletingId }) => {
         </View>
         <View style={styles.actionsRow}>
           <TouchableOpacity style={styles.actionBtn} onPress={handleView}>
-            <Ionicons name="eye-outline" size={18} color={colors.palette.hex_2563eb} />
+            <Ionicons name="eye-outline" size={20} color={colors.palette.hex_2563eb} />
           </TouchableOpacity>
           <TouchableOpacity style={styles.actionBtn} onPress={handleDownload}>
-            <Ionicons name="download-outline" size={18} color={colors.palette.hex_16a34a} />
+            <Ionicons name="download-outline" size={20} color={colors.palette.hex_16a34a} />
           </TouchableOpacity>
           <TouchableOpacity style={styles.actionBtn} onPress={handleDeletePress} disabled={isDeleting}>
-            <Ionicons name="trash-outline" size={18} color={colors.danger} />
+            <Ionicons name="trash-outline" size={20} color={colors.danger} />
           </TouchableOpacity>
         </View>
       </View>
@@ -162,7 +162,7 @@ const makeStyles = colors => StyleSheet.create({
     padding: 4,
   },
   uploadedAtText: {
-    fontSize: font.small,
+    fontSize: font.sm,
     color: colors.subtle,
   },
 });

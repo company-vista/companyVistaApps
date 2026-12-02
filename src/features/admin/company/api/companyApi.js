@@ -3,6 +3,7 @@ import { API_BASE_URL } from '../../../../config/api';
 
 const COMPANY_BASE_URL = `${API_BASE_URL}/api/companies`;
 const COMPANY_COMPLIANCE_URL = `${API_BASE_URL}/api/company-compliance`;
+const FOUNDER_COMPLIANCE_URL = `${API_BASE_URL}/api/founder-complince`;
 const COMPANY_DOCUMENTS_URL = `${API_BASE_URL}/api/documents/company`;
 const DOCUMENT_UPLOAD_URL = `${API_BASE_URL}/api/documents/upload/multiple`;
 const REQUEST_TIMEOUT_MS = 15000;
@@ -237,6 +238,38 @@ export async function fetchCompanyCompliance({ companyId } = {}) {
     url: `${COMPANY_COMPLIANCE_URL}/${companyId}`,
   });
   return data?.data ?? null;
+}
+
+export async function renewCompanyCompliance({
+  token,
+  companyId,
+  payload,
+} = {}) {
+  if (!companyId) throw new Error('Company id missing.');
+  return request(
+    {
+      method: 'put',
+      url: `${COMPANY_COMPLIANCE_URL}/${companyId}`,
+      data: payload || {},
+    },
+    token,
+  );
+}
+
+export async function saveFounderCompliance({
+  token,
+  companyId,
+  payload,
+} = {}) {
+  if (!companyId) throw new Error('Company id missing.');
+  return request(
+    {
+      method: 'post',
+      url: `${FOUNDER_COMPLIANCE_URL}/create`,
+      data: { companyId, ...(payload || {}) },
+    },
+    token,
+  );
 }
 
 export async function fetchCompanyComplianceHistory({ token, companyId } = {}) {

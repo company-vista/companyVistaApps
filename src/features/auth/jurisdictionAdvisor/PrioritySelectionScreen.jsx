@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
   topLogo: { width: 150, height: 38, resizeMode: 'contain', marginTop: s(10) },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: s(8), paddingHorizontal: s(16), paddingVertical: s(12), marginTop: s(24) },
   scrollContent: { paddingHorizontal: s(20), paddingBottom: s(20) },
-  title: { fontSize: font.display, fontWeight: '500', lineHeight: 34 },
+  title: { fontSize: font.title, fontWeight: '500', lineHeight: 34 },
   titleItalic: { fontStyle: 'italic', color: themePalette.hex_d1a253, fontWeight: '300', fontFamily: 'serif' },
   subtitle: { fontSize: font.bodySmall, marginTop: s(8), marginBottom: s(20), lineHeight: 20 },
   pillsContainer: { flexDirection: 'row', flexWrap: 'wrap', gap: s(10), marginBottom: s(20) },
@@ -166,5 +166,5 @@ const styles = StyleSheet.create({
   weightText: { fontSize: font.sm },
   bottomContainer: { paddingHorizontal: s(16), paddingTop: s(12) },
   nextButton: { backgroundColor: themePalette.hex_d1a253, borderRadius: 24, height: 52, alignItems: 'center', justifyContent: 'center' },
-  nextButtonText: { color: themePalette.hex_0b0e17, fontSize: font.lg, fontWeight: '700' },
+  nextButtonText: { color: themePalette.hex_0b0e17, fontSize: font.lg, fontWeight: '500' },
 });
