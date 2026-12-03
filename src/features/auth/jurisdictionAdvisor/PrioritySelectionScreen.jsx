@@ -12,7 +12,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BackButton from '../../../components/buttons/BackButton';
 import { AppLogo } from '../../../components/AppLogo';
-import { font } from '../../../theme/typography';
+import { APP_FONT, font } from '../../../theme/typography';
 import { themePalette, useThemeColors } from '../../../theme/colors';
 
 const ALL_OPTIONS = [
@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: s(8), paddingHorizontal: s(16), paddingVertical: s(12), marginTop: s(24) },
   scrollContent: { paddingHorizontal: s(20), paddingBottom: s(20) },
   title: { fontSize: font.title, fontWeight: '500', lineHeight: 34 },
-  titleItalic: { fontStyle: 'italic', color: themePalette.hex_d1a253, fontWeight: '300', fontFamily: 'serif' },
+  titleItalic: { fontStyle: 'italic', color: themePalette.hex_d1a253, fontWeight: '300', fontFamily: APP_FONT },
   subtitle: { fontSize: font.bodySmall, marginTop: s(8), marginBottom: s(20), lineHeight: 20 },
   pillsContainer: { flexDirection: 'row', flexWrap: 'wrap', gap: s(10), marginBottom: s(20) },
   pill: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: s(14), paddingVertical: s(10), borderRadius: 24, borderWidth: 1 },

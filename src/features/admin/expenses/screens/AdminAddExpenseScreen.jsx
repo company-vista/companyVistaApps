@@ -176,6 +176,7 @@ const AdminAddExpenseScreen = () => {
     }
   };
 
+  //****Renders a choice selection row for a given field****
   const renderChoices = (label, key, values) => (
     <View style={styles.field}>
       <Text style={styles.label}>{label} *</Text>
@@ -487,7 +488,7 @@ const makeStyles = colors => StyleSheet.create({
   choice: {
     minHeight: 32,
     justifyContent: 'center',
-    paddingHorizontal: 10,
+    paddingHorizontal: 22,
     borderRadius: 18,
     borderWidth: 1,
     borderColor: colors.border,

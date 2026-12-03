@@ -120,7 +120,7 @@ const ManageCompanyScreen = ({ selectedCompany, onBackPress, }) => {
           <View style={styles.stepHeader}>
             <Text style={[styles.stepLabel, { color: colors.muted }]}>
               Submit changes for{' '}
-              <Text style={{ color: colors.primary, fontWeight: '700' }}>
+              <Text style={{ color: colors.primaryTextOnSurface, fontWeight: '700' }}>
                 { capitalizeCompanyName(selectedCompany?.name ?? 'Company') }
               </Text>
             </Text>
@@ -218,7 +218,7 @@ const ManageCompanyScreen = ({ selectedCompany, onBackPress, }) => {
                 <FontAwesome name="lightbulb-o" size={16} color={colors.primary}/>
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={[styles.feedbackTitle, { color: colors.primary }]}>
+                <Text style={[styles.feedbackTitle, { color: colors.primaryTextOnSurface }]}>
                   Live Inquiry Feedback
                 </Text>
                 <Text style={[styles.feedbackText, { color: colors.muted }]}>
@@ -235,7 +235,7 @@ const ManageCompanyScreen = ({ selectedCompany, onBackPress, }) => {
                 </Text>
                 <Pressable style={[styles.refreshBtn, { borderColor: colors.primary }]} onPress={() => setRefreshKey(k => k + 1)}>
                   <FontAwesome name="refresh" size={12} color={colors.primary}/>
-                  <Text style={[styles.refreshText, { color: colors.primary }]}>
+                  <Text style={[styles.refreshText, { color: colors.primaryTextOnSurface }]}>
                     Refresh
                   </Text>
                 </Pressable>

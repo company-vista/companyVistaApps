@@ -6,7 +6,7 @@ import { setAppVersion } from "../../store/slices/appVersion";
 export const AppVersionControl = () => {
     const dispatch = useAppDispatch();
     const { version, isUpdateAvailable } = useAppSelector(state => state.appVersion);
-    const versionCode = "1.9.5"; // Replace with your actual version code
+    const versionCode = "1.9.7"; // Replace with your actual version code
     useEffect(() => {
         dispatch(setAppVersion(versionCode));
     }, [versionCode, dispatch]);

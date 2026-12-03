@@ -1,4 +1,4 @@
-import { font } from '../../../theme/typography';
+import { APP_FONT, font } from '../../../theme/typography';
 import React, { useState, useRef, useEffect } from 'react';
 import {
   StyleSheet,
@@ -676,7 +676,7 @@ const styles = makeThemeStyles(() => StyleSheet.create({
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: s(16), marginTop: s(34) },
   topLogo: { width: 150, height: 38, resizeMode: 'contain', marginTop: s(10) },
   mainTitle: { fontSize: font.hero, fontWeight: '500', lineHeight: 34, marginBottom: s(6) },
-  italicTitle: { color: themePalette.hex_c9a84c, fontStyle: 'italic', fontFamily: 'serif' },
+  italicTitle: { color: themePalette.hex_c9a84c, fontStyle: 'italic', fontFamily: APP_FONT },
   subtitle: { fontSize: font.sm, lineHeight: 18, marginBottom: s(16) },
   summaryCard: {
     width: '100%',

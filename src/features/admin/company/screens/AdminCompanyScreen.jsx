@@ -460,7 +460,7 @@ const makeStyles = colors => StyleSheet.create({
     borderRadius: 8,
     alignItems: 'center',
     marginRight: 10,
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderColor: colors.border,
   },
   actionButtonText: {
@@ -479,7 +479,7 @@ const makeStyles = colors => StyleSheet.create({
     borderRadius: 10,
     marginRight: 10,
     justifyContent: 'center',
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
@@ -550,7 +550,7 @@ const makeStyles = colors => StyleSheet.create({
     paddingHorizontal: 10,
     alignItems: 'center',
     height: 48,
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderColor: colors.inputBorder,
   },
   searchInput: {
@@ -567,7 +567,7 @@ const makeStyles = colors => StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginLeft: 8,
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderColor: colors.border,
   },
   resultsCount: {
@@ -580,7 +580,7 @@ const makeStyles = colors => StyleSheet.create({
     borderRadius: 10,
     padding: 14,
     marginBottom: 12,
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderColor: colors.border,
     elevation: 1,
   },
@@ -635,7 +635,7 @@ const makeStyles = colors => StyleSheet.create({
   },
   cardDetailsSection: {
     flexDirection: 'row',
-    borderTopWidth: 1,
+    borderTopWidth: 0.4,
     borderTopColor: colors.border,
     paddingTop: 10,
     justifyContent: 'space-between',
@@ -652,7 +652,7 @@ const makeStyles = colors => StyleSheet.create({
   },
   cardActionsFooter: {
     flexDirection: 'row',
-    borderTopWidth: 1,
+    borderTopWidth: 0.4,
     borderTopColor: colors.border,
     paddingTop: 10,
     justifyContent: 'space-around',

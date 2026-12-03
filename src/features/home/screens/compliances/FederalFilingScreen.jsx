@@ -387,7 +387,7 @@ export default function FederalTaxFiling() {
         <Pressable style={[styles.submitButton, { backgroundColor: colors.buttonBackground, shadowColor: colors.accent }, submitting && styles.submitButtonDisabled]} onPress={handleSubmit} disabled={submitting}>
           <Text style={[styles.submitButtonText, { color: colors.textOnDark }]}>{submitting ? 'Submitting...' : 'Submit Federal Filing'}</Text>
         </Pressable>
-        {submissionStatus ? <Text style={[styles.statusMessage, { color: colors.primary }]}>{submissionStatus.message}</Text> : null}
+        {submissionStatus ? <Text style={[styles.statusMessage, { color: colors.primaryTextOnSurface }]}>{submissionStatus.message}</Text> : null}
 
         {/* Footer Text */}
         <Text style={[styles.footerDisclaimer, { color: colors.muted }]}>

@@ -428,7 +428,7 @@ export default function AnnualStateFilingScreen() {
                             <Text style={[
                                 styles.stepTitle,
                                 { color: colors.text },
-                                status === 'active' && { color: colors.primary },
+                                status === 'active' && { color: colors.primaryTextOnSurface },
                                 status === 'upcoming' && { color: colors.muted },
                             ]}>
                                 {step.title}

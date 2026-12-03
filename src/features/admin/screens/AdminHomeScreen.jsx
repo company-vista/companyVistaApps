@@ -11,11 +11,11 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import logos from  '../../../../src/assets/images/Logo1.png'
+// import logos from  '../../../../src/assets/images/Logo1.png'
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
 import { useAppSelector } from '../../../store/hooks';
-import AdminStatsCards from '../components/AdminStatsCards';
+// import AdminStatsCards from '../components/AdminStatsCards';
 import AdminRecentInvoices from '../components/AdminRecentInvoices';
 import AdminNewCompanies from '../components/AdminNewCompanies';
 import { fetchAdminOverview } from '../dashboard/api/dashboardApi';
@@ -29,7 +29,7 @@ import {
 import QuickActions from '../quickActions/QuickActions';
 import AdminFinanceScreen from '../finance/AdminFinanceScreen';
 import AdminServicesSection from '../services/AdminServicesSection';
-import { ImageBackground } from 'react-native-web';
+// import { ImageBackground } from 'react-native-web';
 
 const NEW_COMPANY_SOURCES = ['client_signup', 'public_link'];
 

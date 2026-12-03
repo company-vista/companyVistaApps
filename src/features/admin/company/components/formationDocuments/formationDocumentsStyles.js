@@ -75,6 +75,12 @@ export const makeStyles = colors =>
       flex: 1,
       marginRight: 8,
     },
+    flexOne: {
+      flex: 1,
+    },
+    spacer: {
+      height: 40,
+    },
     pickerItemTitle: {
       fontSize: font.bodySmall,
       fontWeight: '700',
@@ -159,6 +165,54 @@ export const makeStyles = colors =>
     textarea: {
       minHeight: 90,
       textAlignVertical: 'top',
+    },
+    checkRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      minHeight: 40,
+      marginBottom: 8,
+    },
+    checkLabel: {
+      fontSize: font.small,
+      color: colors.text,
+      marginLeft: 8,
+    },
+    chip: {
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.surface,
+      marginRight: 6,
+    },
+    chipSelected: {
+      borderColor: colors.accent,
+      backgroundColor: colors.accentSoft,
+    },
+    chipText: {
+      fontSize: font.small,
+      color: colors.muted,
+    },
+    chipTextSelected: {
+      color: colors.accent,
+      fontWeight: '700',
+    },
+    listHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: 8,
+    },
+    listCard: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      alignItems: 'flex-start',
+      padding: 10,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+      marginBottom: 10,
     },
     addBtn: {
       flexDirection: 'row',

@@ -20,7 +20,7 @@ import AuthHeader from '../../../components/AuthHeader';
 import { forgotPassword } from '../api/forgotPasswordApi';
 import { s } from '../../../theme/responsive';
 import { useThemeColors, themePalette } from '../../../theme/colors';
-import { font } from '../../../theme/typography';
+import { APP_FONT, font } from '../../../theme/typography';
 
 export default function OtpVerifyScreen() {
   const navigation = useNavigation();
@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
   line: { flex: 1, height: 1 },
   codeContainer: { flexDirection: 'row', justifyContent: 'space-between', width: '100%' },
   codeBox: { width: s(44), height: s(54), borderRadius: s(12), borderWidth: 1, justifyContent: 'center', alignItems: 'center' },
-  codeText: { fontSize: font.display, fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif', textAlign: 'center', width: '100%', height: '100%' },
+  codeText: { fontSize: font.display, fontFamily: APP_FONT, textAlign: 'center', width: '100%', height: '100%' },
   resendContainer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: s(20), gap: 10, flexWrap: 'wrap' },
   resendLabel: { fontSize: font.base },
   resendButton: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: 20, paddingHorizontal: s(12), paddingVertical: s(6), gap: 6 },

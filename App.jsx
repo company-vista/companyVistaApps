@@ -9,12 +9,15 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { APP_FONT } from './src/theme/typography';
 
 // Disable system font scaling globally — 100% pixel-perfect UI on all devices
 if (Text.defaultProps == null) Text.defaultProps = {};
 Text.defaultProps.allowFontScaling = false;
+Text.defaultProps.fontFamily = APP_FONT;
 if (TextInput.defaultProps == null) TextInput.defaultProps = {};
 TextInput.defaultProps.allowFontScaling = false;
+TextInput.defaultProps.fontFamily = APP_FONT;
 import { Provider } from 'react-redux';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Toast, { type ToastConfig } from 'react-native-toast-message';
@@ -31,7 +34,7 @@ import { AdminNotificationsProvider } from './src/features/admin/notifications/c
 import PushNotificationsProvider from './src/features/notifications/context/PushNotificationsProvider';
 // import logoImage from './src/assets/images/Logo1.png';
 import companyLogo from './src/assets/images/newSplashScreens.gif';
-import logoR from './src/assets/images/logoR.png';
+// import logoR from './src/assets/images/logoR.png';
 import { useAppDispatch, useAppSelector } from './src/store/hooks';
 import { restoreAuth } from './src/store/slices/authSlice';
 import { store } from './src/store';
@@ -209,8 +212,8 @@ function SplashScreen() {
   });
 
   return (
-    <View style={[styles.splashScreen, { backgroundColor: '#ffffff' }]}>
-      <StatusBar barStyle="dark-content" backgroundColor="#ffffff" />
+    <View style={[styles.splashScreen, { backgroundColor: '#f5d576d3' }]}>
+      <StatusBar barStyle="dark-content" backgroundColor="#f5d576d3" />
 
       <View style={styles.splashContent}>
         <Animated.View

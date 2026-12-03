@@ -1,4 +1,4 @@
-import { font } from '../../../theme/typography';
+import { APP_FONT, font } from '../../../theme/typography';
 import React, { useRef, useEffect } from 'react';
 import {
   StyleSheet,
@@ -298,7 +298,7 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     lineHeight: 34,
     marginBottom: s(12),
   },
-  italicTitle: { color: themePalette.hex_c9a84c, fontStyle: 'italic', fontFamily: 'serif' },
+  italicTitle: { color: themePalette.hex_c9a84c, fontStyle: 'italic', fontFamily: APP_FONT },
   description: {
     fontSize: font.base,
     lineHeight: 22,

@@ -68,7 +68,7 @@ const CRM = () => {
               end={{ x: 1, y: 1 }}
               style={styles.cardBorder}>
               <View style={styles.cardInner}>
-                <Ionicons name={card.icon} size={font.displayMedium} color={colors.accent} />
+                <Ionicons name={card.icon} size={font.display} color={colors.accent} />
               </View>
             </LinearGradient>
             <Text style={[styles.cardTitle, { color: colors.text }]} numberOfLines={2}>
@@ -118,15 +118,15 @@ const makeStyles = colors =>
     cardBorder: {
       width: '100%',
       maxWidth: 76,
-      aspectRatio: 1,
-      borderRadius: 14,
-      padding: 1.5,
+      height: 64,
+      borderRadius: 12,
+      padding: 1,
     },
     cardInner: {
       flex: 1,
       width: '100%',
-      borderRadius: 12.5,
-      backgroundColor: colors.mode === 'dark' ? colors.cardHighlight : '#ffffff',
+      borderRadius: 11,
+      backgroundColor: colors.mode === 'dark' ? colors.cardHighlight : colors.cardBackground,
       alignItems: 'center',
       justifyContent: 'center',
       elevation: 1,

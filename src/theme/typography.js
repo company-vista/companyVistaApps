@@ -1,4 +1,5 @@
 import { s } from './responsive';
+export const APP_FONT = 'Inter';
 export const font = {
     micro: s(7),
     tiny: s(8),

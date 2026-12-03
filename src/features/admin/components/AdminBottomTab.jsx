@@ -46,7 +46,7 @@ const AdminBottomTab = () => {
       style={[
         styles.bottomNav,
         {
-          backgroundColor: colors.surface,
+          backgroundColor: colors.background,
           borderTopColor: colors.border,
           paddingBottom: insets.bottom || 0,
         },
@@ -68,7 +68,7 @@ const AdminBottomTab = () => {
                 />
                 {tab.route === 'AdminChatList' && unreadMessageCount > 0 ? (
                   <View style={[styles.badge, { backgroundColor: colors.danger }]}>
-                    <Text style={[styles.badgeText, { color: colors.buttonText }]}>
+                    <Text style={[styles.badgeText, { color: colors.textOnDark }]}>
                       {unreadMessageCount > 9 ? '9+' : unreadMessageCount}
                     </Text>
                   </View>
@@ -77,7 +77,13 @@ const AdminBottomTab = () => {
               <Text
                 style={[
                   styles.navText,
-                  { color: isActive ? colors.accent : colors.muted },
+                  {
+                    color: isActive
+                      ? colors.text
+                      : colors.mode === 'dark'
+                        ? colors.muted
+                        : colors.palette.hex_4b5563,
+                  },
                   isActive && styles.activeNavText,
                 ]}>
                 {tab.label}

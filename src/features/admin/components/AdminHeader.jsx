@@ -20,14 +20,14 @@ const AdminHeader = () => {
       <View
         style={[
           styles.statusBar,
-          { height: insets.top, backgroundColor: colors.background },
+          { height: insets.top, backgroundColor: colors.surface },
         ]}
       />
       <View
         style={[
           styles.header,
           {
-            backgroundColor: colors.background,
+            backgroundColor: colors.surface,
             borderBottomColor: colors.border,
           },
         ]}>
@@ -62,7 +62,7 @@ const AdminHeader = () => {
             <Ionicons name="notifications-outline" size={22} color={colors.text} />
             {unreadCount > 0 ? (
               <View style={[styles.badge, { backgroundColor: colors.danger }]}>
-                <Text style={[styles.badgeText, { color: colors.buttonText }]}>
+                <Text style={[styles.badgeText, { color: colors.textOnDark }]}>
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </Text>
               </View>

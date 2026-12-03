@@ -112,7 +112,7 @@ const makeStyles = colors => StyleSheet.create({
     flex: 1,
     width: '100%',
     borderRadius: 12.5,
-    backgroundColor: colors.mode === 'dark' ? colors.cardHighlight : '#ffffff',
+    backgroundColor: colors.mode === 'dark' ? colors.cardHighlight : colors.cardBackground,
     alignItems: 'center',
     justifyContent: 'center',
   },

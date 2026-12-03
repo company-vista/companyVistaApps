@@ -489,7 +489,7 @@ export default function RegistrationTrackingScreen({ onBackPress, onAddCompany, 
           <FontAwesome name="exclamation-circle" size={40} color={colors.danger} />
           <Text style={[styles.errorText, { color: colors.text }]}>{error || 'Registration not found.'}</Text>
           <TouchableOpacity style={[styles.retryButton, { backgroundColor: colors.primary }]} onPress={() => fetchCompanyDetails()}>
-            <Text style={[styles.retryText, { color: colors.primaryText }]}>Retry</Text>
+            <Text style={[styles.retryText, { color: colors.primaryTextOnSurfaceText }]}>Retry</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -528,7 +528,7 @@ export default function RegistrationTrackingScreen({ onBackPress, onAddCompany, 
               <View style={styles.badgeRow}>
                 <Text style={[styles.cardTitle, { color: colors.text }]}>{statusConfig.label}</Text>
                 <View style={[styles.badge, { backgroundColor: `${colors.primary}20`, borderColor: colors.primary }]}>
-                  <Text style={[styles.badgeText, { color: colors.primary }]}>{progress}%</Text>
+                  <Text style={[styles.badgeText, { color: colors.primaryTextOnSurface }]}>{progress}%</Text>
                 </View>
               </View>
               <Text style={[styles.cardSubtitle, { color: colors.muted }]}>{statusConfig.desc}</Text>
@@ -568,7 +568,7 @@ export default function RegistrationTrackingScreen({ onBackPress, onAddCompany, 
             <Text style={[styles.rejectTitle, { color: themePalette.hex_ef4444 }]}>Application Rejected</Text>
             <Text style={[styles.rejectDesc, { color: colors.muted }]}>{company.rejectionReason || statusConfig.desc}</Text>
             <TouchableOpacity style={[styles.actionButton, { backgroundColor: colors.primary }]} onPress={openEdit}>
-              <Text style={[styles.actionButtonText, { color: colors.primaryText }]}>Edit & Resubmit</Text>
+              <Text style={[styles.actionButtonText, { color: colors.primaryTextOnSurfaceText }]}>Edit & Resubmit</Text>
             </TouchableOpacity>
           </View>
         )}

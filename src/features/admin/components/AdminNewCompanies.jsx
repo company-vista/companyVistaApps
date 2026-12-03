@@ -15,23 +15,25 @@ const AdminNewCompanies = ({ companies = [], onViewAll }) => {
   const badgeStyles = getBadgeStyles(colors);
 
   return (
-    <View
+    <TouchableOpacity
+      activeOpacity={0.8}
+      onPress={onViewAll}
+      disabled={!onViewAll}
+      accessibilityRole="button"
       style={[
         styles.tableCard,
         {
           borderColor: colors.border,
-          backgroundColor: colors.mode === 'dark' ? colors.cardHighlight : '#ffffff',
+          backgroundColor: colors.mode === 'dark' ? colors.cardHighlight : colors.cardBackground,
         },
       ]}>
       <View style={styles.sectionHeader}>
         <Text style={[styles.sectionTitle, { color: colors.text }]}>
           Newly Registered Companies
         </Text>
-        <TouchableOpacity onPress={onViewAll} disabled={!onViewAll}>
-          <Text style={[styles.viewAllText, { color: colors.accent }]}>
-            View all
-          </Text>
-        </TouchableOpacity>
+        <Text style={[styles.viewAllText, { color: colors.text }]}>
+          View all
+        </Text>
       </View>
 
       <View style={[styles.tableRowHeader, { borderBottomColor: colors.border }]}>
@@ -84,7 +86,7 @@ const AdminNewCompanies = ({ companies = [], onViewAll }) => {
           );
         })
       )}
-    </View>
+    </TouchableOpacity>
   );
 };
 
@@ -110,10 +112,11 @@ const styles = StyleSheet.create({
   },
   viewAllText: {
     fontSize: font.small,
+    fontWeight: '600',
   },
   tableRowHeader: {
     flexDirection: 'row',
-    borderBottomWidth: 1,
+    borderBottomWidth: 0.4,
     paddingBottom: 6,
     marginBottom: 8,
   },
@@ -126,7 +129,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'flex-start',
     paddingVertical: 8,
-    borderBottomWidth: 1,
+    borderBottomWidth: 0.4,
   },
   companyName: {
     fontSize: font.sm,

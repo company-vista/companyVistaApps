@@ -17,23 +17,25 @@ const AdminRecentInvoices = ({ invoices = [], onViewAll }) => {
   const statusStyles = getStatusStyles(colors);
 
   return (
-    <View
+    <TouchableOpacity
+      activeOpacity={0.8}
+      onPress={onViewAll}
+      disabled={!onViewAll}
+      accessibilityRole="button"
       style={[
         styles.tableCard,
         {
           borderColor: colors.border,
-          backgroundColor: colors.mode === 'dark' ? colors.cardHighlight : '#ffffff',
+          backgroundColor: colors.mode === 'dark' ? colors.cardHighlight : colors.cardBackground,
         },
       ]}>
       <View style={styles.sectionHeader}>
         <Text style={[styles.sectionTitle, { color: colors.text }]}>
           Recent Invoices
         </Text>
-        <TouchableOpacity onPress={onViewAll} disabled={!onViewAll}>
-          <Text style={[styles.viewAllText, { color: colors.accent }]}>
-            View all
-          </Text>
-        </TouchableOpacity>
+        <Text style={[styles.viewAllText, { color: colors.text }]}>
+          View all
+        </Text>
       </View>
 
       <View style={[styles.invoiceRowHeader, { borderBottomColor: colors.border }]}>
@@ -113,7 +115,7 @@ const AdminRecentInvoices = ({ invoices = [], onViewAll }) => {
           );
         })
       )}
-    </View>
+    </TouchableOpacity>
   );
 };
 
@@ -137,10 +139,11 @@ const styles = StyleSheet.create({
   },
   viewAllText: {
     fontSize: font.small,
+    fontWeight: '600',
   },
   invoiceRowHeader: {
     flexDirection: 'row',
-    borderBottomWidth: 1,
+    borderBottomWidth: 0.4,
     paddingBottom: 6,
     marginBottom: 8,
   },

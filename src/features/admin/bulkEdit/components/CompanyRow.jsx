@@ -60,7 +60,7 @@ const badgeTextStyle = (tone, styles) => {
 
 const statusTextStyle = (status, styles, colors) => {
   const value = String(status || '').toLowerCase();
-  if (value === 'active' || value === 'completed') return { color: colors.primary };
+  if (value === 'active' || value === 'completed') return { color: colors.primaryTextOnSurface };
   if (value === 'pending' || value === 'in review') {
     return { color: colors.palette.hex_f59e0b };
   }

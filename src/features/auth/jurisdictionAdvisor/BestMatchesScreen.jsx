@@ -12,7 +12,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BackButton from '../../../components/buttons/BackButton';
 import { AppLogo } from '../../../components/AppLogo';
-import { font } from '../../../theme/typography';
+import { APP_FONT, font } from '../../../theme/typography';
 import { getCountryPrice, getCountryPriceLabel } from '../../../constants/countries';
 import { PURPOSES } from './CompanyPurposeScreen';
 import { scoreJurisdictions } from './advisor';
@@ -498,7 +498,7 @@ const styles = StyleSheet.create({
   brandSubtitle: { fontSize: font.micro, letterSpacing: 1.2, marginTop: s(1) },
   scrollContent: { paddingHorizontal: s(16), paddingBottom: s(20) },
   title: { fontSize: font.title, fontWeight: '500', marginTop: s(8) },
-  titleItalic: { fontStyle: 'italic', color: themePalette.hex_d1a253, fontWeight: '300', fontFamily: 'serif' },
+  titleItalic: { fontStyle: 'italic', color: themePalette.hex_d1a253, fontWeight: '300', fontFamily: APP_FONT },
   subtitle: { fontSize: font.bodySmall, marginTop: s(6), marginBottom: s(16) },
   tagsContainer: { flexDirection: 'row', flexWrap: 'wrap', gap: s(8), marginBottom: s(20) },
   tagPill: { paddingHorizontal: s(12), paddingVertical: s(6), borderRadius: 16, borderWidth: 1 },

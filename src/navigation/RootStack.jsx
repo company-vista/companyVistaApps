@@ -6,6 +6,7 @@ import AdminStack from '../features/admin/navigation/AdminStack';
 import { useAppSelector } from '../store/hooks';
 import { navigationRef } from './navigationRef';
 import { useThemeColors } from '../theme/colors';
+import { APP_FONT } from '../theme/typography';
 const Stack = createNativeStackNavigator();
 const linking = {
     prefixes: ['vistaapp://'],
@@ -36,6 +37,12 @@ export default function RootStack() {
             text: colors.text,
             border: colors.border,
             primary: colors.accent,
+        },
+        fonts: {
+            regular: { fontFamily: APP_FONT, fontWeight: '400' },
+            medium: { fontFamily: APP_FONT, fontWeight: '500' },
+            bold: { fontFamily: APP_FONT, fontWeight: '600' },
+            heavy: { fontFamily: APP_FONT, fontWeight: '700' },
         },
     };
     const { isAuthenticated, redirectToLogin, isAdmin } = useAppSelector(state => state.auth);

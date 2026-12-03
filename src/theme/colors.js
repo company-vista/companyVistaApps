@@ -571,17 +571,20 @@ const sharedPalette = {
 };
 
 const lightTokenKit = {
-  background: '#ebf5f7',
-  surface: '#dfe9eb',
+  background: '#f5d576d3',
+  cardBackground: '#FFFDF7',
+  surface: '#FFF8E8',
   primary: '#06b5d4',
+  primaryTextOnSurface: '#0F6B8C',
   primaryHover: '#258ea1',
   primaryDisabled: '#FFE0D5',
   accent: '#cc386c',
-  text: '#19191a',
+  text: '#0B1B32',
   muted: '#636666',
   textOnPrimary: '#fff',
   textOnAccent: '#ffffff',
-  border: '#ced7d7',
+  border: '#D4A338',
+  inputBorder: '#D4A338',
   focusRing: '#06b5d4',
 };
 
@@ -605,7 +608,7 @@ export const appThemes = {
         subtle: lightTokenKit.muted,
 
         // Borders & Inputs
-        inputBorder: lightTokenKit.border,
+        inputBorder: lightTokenKit.inputBorder,
         inputBackground: lightTokenKit.surface,
         inputText: lightTokenKit.text,
         inputPlaceholder: lightTokenKit.muted,
@@ -631,7 +634,7 @@ export const appThemes = {
         companyCard: lightTokenKit.surface,
         companyCardBorder: lightTokenKit.border,
         companyCardInput: lightTokenKit.surface,
-        companyCardInputBorder: lightTokenKit.border,
+        companyCardInputBorder: lightTokenKit.inputBorder,
         paymentPendingCard: lightTokenKit.surface,
         paymentPendingBorder: lightTokenKit.border,
         alertBackground: lightTokenKit.surface,
@@ -661,6 +664,7 @@ export const appThemes = {
         inputText: '#f8fafc',
         inputPlaceholder: '#94a3b8',
         primary: '#abcec8',
+        primaryTextOnSurface: '#abcec8',
         primaryHover: '#c2ded9',
         primaryDisabled: '#134e4a',
         focusRing: '#5eead5',

@@ -1,4 +1,4 @@
-import { font } from '../../../theme/typography';
+import { APP_FONT, font } from '../../../theme/typography';
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, StatusBar, Animated, ScrollView } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
@@ -306,7 +306,7 @@ const styles = makeThemeStyles(() => StyleSheet.create({
   eyebrowDash: { width: 18, height: 1, backgroundColor: themePalette.hex_c9a84c, marginRight: s(8) },
   eyebrowText: { fontSize: font.small, fontWeight: '700', letterSpacing: 1.2, color: themePalette.hex_c9a84c },
   title: { fontSize: font.display, fontWeight: '500', lineHeight: 34, marginBottom: s(12) },
-  titleItalic: { fontStyle: 'italic', color: themePalette.hex_c9a84c, fontFamily: 'serif' },
+  titleItalic: { fontStyle: 'italic', color: themePalette.hex_c9a84c, fontFamily: APP_FONT },
   body: { fontSize: font.base, lineHeight: 22, marginBottom: s(4) },
   dotsContainer: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: s(16) },
   dot: { width: 6, height: 6, borderRadius: 3 },

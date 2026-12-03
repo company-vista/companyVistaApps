@@ -16,7 +16,7 @@ import { s } from '../../../theme/responsive';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { setAuthSession, setPendingOpenRegistrationProgress, setPendingCloseAddCompany } from '../../../store/slices/authSlice';
 import { useThemeColors, themePalette } from '../../../theme/colors';
-import { font } from '../../../theme/typography';
+import { APP_FONT, font } from '../../../theme/typography';
 
 const StatusScreen = ({ navigation, route }) => {
   const params = route?.params || {};
@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
   innerSquare: { width: 100, height: 100, borderRadius: 28, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   titleSection: { alignItems: 'center', marginVertical: 16 },
   mainTitle: { fontSize: font.displayXL, fontWeight: '400' },
-  italicGreen: { fontStyle: 'italic', fontFamily: 'serif' },
+  italicGreen: { fontStyle: 'italic', fontFamily: APP_FONT },
   subTitle: { fontSize: font.base, textAlign: 'center', marginTop: 8, paddingHorizontal: s(20), lineHeight: 22 },
   orderBadge: { paddingHorizontal: s(14), paddingVertical: 6, borderRadius: 16, marginTop: 12, borderWidth: 1 },
   orderBadgeText: { fontSize: font.sm, fontWeight: '500' },

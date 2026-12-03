@@ -377,7 +377,7 @@ const styles = (colors) => StyleSheet.create({
     },
     selectAllBtn: {
         fontSize: font.xxl,
-        color: colors.primary,
+        color: colors.primaryTextOnSurface,
         fontWeight: '500',
     },
     // Fixed 3-Column Grid for Buttons
@@ -420,7 +420,7 @@ const styles = (colors) => StyleSheet.create({
         textAlign: 'center',
     },
     chipTextSelected: {
-        color: colors.primary,
+        color: colors.primaryTextOnSurface,
         fontWeight: '600',
     },
     // Footer bar

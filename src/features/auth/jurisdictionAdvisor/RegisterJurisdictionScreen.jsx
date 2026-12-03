@@ -15,7 +15,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BackButton from '../../../components/buttons/BackButton';
 import { AppLogo } from '../../../components/AppLogo';
-import { font } from '../../../theme/typography';
+import { APP_FONT, font } from '../../../theme/typography';
 import { COUNTRIES, getCountryPriceLabel } from '../../../constants/countries';
 import { useThemeColors, themePalette } from '../../../theme/colors';
 
@@ -1244,7 +1244,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: s(8), paddingHorizontal: s(10), paddingVertical: s(12), marginTop: s(24) },
   scrollContent: { paddingHorizontal: s(16), paddingBottom: s(90) },
   title: { fontSize: font.hero, fontWeight: '500', lineHeight: 34, marginTop: s(8) },
-  titleItalic: { fontStyle: 'italic', color: themePalette.hex_d1a253, fontWeight: '300', fontFamily: 'serif' },
+  titleItalic: { fontStyle: 'italic', color: themePalette.hex_d1a253, fontWeight: '300', fontFamily: APP_FONT },
   subtitle: { fontSize: font.base, lineHeight: 22, marginTop: s(6), marginBottom: s(20) },
   recommendCard: { borderRadius: 16, borderWidth: 1, padding: s(16), marginBottom: s(16) },
   recommendHeader: { flexDirection: 'row', alignItems: 'flex-start' },

@@ -98,7 +98,7 @@ export function AdminCompanyHomeScreen() {
   const coreCompliance = getCoreComplianceItems(compliance);
   const addonCompliance = getAddonComplianceItems(compliance);
   const [formationPickerVisible, setFormationPickerVisible] = useState(false);
-  const [formationModalVisible, setFormationModalVisible] = useState(false);
+  const [formationDocumentKey, setFormationDocumentKey] = useState(null);
 
   const openRecords = useCallback(
     (initialTab = 'overview') => {
@@ -181,15 +181,15 @@ export function AdminCompanyHomeScreen() {
           onClose={() => setFormationPickerVisible(false)}
           onSelect={key => {
             setFormationPickerVisible(false);
-            if (key === 'formation') {
-              setFormationModalVisible(true);
-            }
+            setFormationDocumentKey(key);
           }}
         />
         <FormationDocumentModal
+          key={formationDocumentKey || 'none'}
           company={company}
-          visible={formationModalVisible}
-          onClose={() => setFormationModalVisible(false)}
+          visible={Boolean(formationDocumentKey)}
+          documentKey={formationDocumentKey}
+          onClose={() => setFormationDocumentKey(null)}
         />
 
         {error ? <Text style={styles.inlineError}>{error}</Text> : null}

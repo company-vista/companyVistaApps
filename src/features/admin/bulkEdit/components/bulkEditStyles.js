@@ -303,7 +303,7 @@ export const makeBulkEditStyles = colors =>
     badgeSuccessText: {
       fontSize: font.micro,
       fontWeight: '700',
-      color: colors.primary,
+      color: colors.primaryTextOnSurface,
     },
     viewButton: {
       flexDirection: 'row',

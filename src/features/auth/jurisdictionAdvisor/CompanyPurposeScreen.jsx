@@ -12,7 +12,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BackButton from '../../../components/buttons/BackButton';
 import { AppLogo } from '../../../components/AppLogo';
-import { font } from '../../../theme/typography';
+import { APP_FONT, font } from '../../../theme/typography';
 import { themePalette, useThemeColors } from '../../../theme/colors';
 
 export const PURPOSES = [
@@ -363,7 +363,7 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
     color: themePalette.hex_d1a253,
     fontWeight: '300',
-    fontFamily: 'serif',
+    fontFamily: APP_FONT,
   },
   subtitle: {
     fontSize: font.bodySmall,

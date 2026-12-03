@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import AuthHeader from '../../../components/AuthHeader';
-import { font } from '../../../theme/typography';
+import { APP_FONT, font } from '../../../theme/typography';
 import { s } from '../../../theme/responsive';
 import { useAppSelector } from '../../../store/hooks';
 import { useThemeColors, themePalette, makeThemeStyles } from '../../../theme/colors';
@@ -196,7 +196,7 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     lineHeight: 34,
     marginBottom: s(10),
   },
-  italicTitle: { color: themePalette.hex_c9a84c, fontStyle: 'italic', fontFamily: 'serif' },
+  italicTitle: { color: themePalette.hex_c9a84c, fontStyle: 'italic', fontFamily: APP_FONT },
   subtitle: { fontSize: font.base, lineHeight: 22 },
   jurisdictionSection: { marginBottom: s(16) },
   sectionHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: s(10) },

@@ -19,7 +19,7 @@ import { handleResendVerificationApi } from '../api/signupApi';
 import { verifyAdminEmailToken } from '../api/forgotPasswordApi';
 import { s } from '../../../theme/responsive';
 import { useThemeColors, themePalette } from '../../../theme/colors';
-import { font } from '../../../theme/typography';
+import { APP_FONT, font } from '../../../theme/typography';
 import { AppLogo } from '../../../components/AppLogo';
 
 const VerifyEmailScreen = (props) => {
@@ -343,7 +343,7 @@ const styles = StyleSheet.create({
   otpSection: { width: '100%', marginTop: s(12), marginBottom: s(10) },
   codeContainer: { flexDirection: 'row', justifyContent: 'space-between', width: '100%' },
   codeBox: { width: 48, height: 58, borderRadius: 12, borderWidth: 1, justifyContent: 'center', alignItems: 'center' },
-  codeText: { fontSize: font.display, fontFamily: Platform.OS === 'ios' ? 'Georgia' : 'serif', textAlign: 'center', width: '100%', height: '100%' },
+  codeText: { fontSize: font.display, fontFamily: APP_FONT, textAlign: 'center', width: '100%', height: '100%' },
   verifiedBadgeContainer: { alignItems: 'center', marginTop: s(12) },
   verifiedBadge: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: 20, paddingHorizontal: s(12), paddingVertical: s(4) },
   verifiedText: { fontSize: font.sm, fontWeight: '600' },
