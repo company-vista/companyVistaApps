@@ -16,7 +16,7 @@ const withAlpha = (color, alpha = '80') => {
 const CRM_CARDS = [
   { key: 'vista-leads', title: 'Vista Leads', icon: 'people-outline', screen: 'CompanyVistaLeads' },
   // { key: 'add-expense', title: 'Add Expense', icon: 'wallet-outline', screen: 'AdminAddExpense' },
-  { key: 'communication-history', title: 'Communication History', icon: 'chatbubble-ellipses-outline' },
+  // { key: 'communication-history', title: 'Communication History', icon: 'chatbubble-ellipses-outline' },
   { key: 'sales-pipeline', title: 'Sales Pipeline', icon: 'funnel-outline' },
   {
     key: 'recent-activity',
@@ -24,6 +24,7 @@ const CRM_CARDS = [
     icon: 'time-outline',
     screen: 'AdminRecentActivity',
   },
+  { key: 'blogs', title: 'Blogs', icon: 'newspaper-outline', screen: 'AdminBlogs' },
 ];
 
 const CRM = () => {

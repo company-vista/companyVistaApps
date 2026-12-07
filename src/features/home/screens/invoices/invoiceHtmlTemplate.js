@@ -1,6 +1,59 @@
 import { capitalizeCompanyName } from '../../../../constants/convertFirstChar';
-import { formatAmount } from './InvoiceDetailScreen';
 import { themePalette } from '../../../../theme/colors';
+
+export function formatAmount(value, currency = 'USD') {
+    return new Intl.NumberFormat('en-US', {
+        currency,
+        style: 'currency',
+    }).format(value);
+}
+
+export function numberToWords(num, currency = 'USD') {
+    if (num === 0)
+        return currency === 'INR' ? 'Zero Indian Rupees Only' : 'Zero US Dollars Only';
+    const ones = [
+        '', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
+        'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen',
+        'Seventeen', 'Eighteen', 'Nineteen',
+    ];
+    const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+    const twoDigits = value => {
+        if (value < 20) return ones[value];
+        const tensDigit = Math.floor(value / 10);
+        const onesDigit = value % 10;
+        return tens[tensDigit] + (onesDigit ? ` ${ones[onesDigit]}` : '');
+    };
+    const threeDigits = value => {
+        const hundreds = Math.floor(value / 100);
+        const remainder = value % 100;
+        let result = '';
+        if (hundreds > 0) result += `${ones[hundreds]} Hundred`;
+        if (remainder > 0) result += `${result ? ' and ' : ''}${twoDigits(remainder)}`;
+        return result;
+    };
+    const currencyName = currency === 'INR' ? 'Indian Rupees' : 'US Dollars';
+    if (currency === 'INR') {
+        const crore = Math.floor(num / 10000000);
+        const lakh = Math.floor((num % 10000000) / 100000);
+        const thousand = Math.floor((num % 100000) / 1000);
+        const hundred = Math.floor(num % 1000);
+        let result = '';
+        if (crore > 0) result += `${twoDigits(crore)} Crore `;
+        if (lakh > 0) result += `${twoDigits(lakh)} Lakh `;
+        if (thousand > 0) result += `${twoDigits(thousand)} Thousand `;
+        if (hundred > 0) result += threeDigits(hundred);
+        return `${result.trim() || 'Zero'} ${currencyName} Only`;
+    }
+    const millions = Math.floor(num / 1000000);
+    const thousands = Math.floor((num % 1000000) / 1000);
+    const remainder = Math.floor(num % 1000);
+    let result = '';
+    if (millions > 0) result += `${twoDigits(millions)} Million `;
+    if (thousands > 0) result += `${twoDigits(thousands)} Thousand `;
+    if (remainder > 0) result += threeDigits(remainder);
+    return `${result.trim() || 'Zero'} ${currencyName} Only`;
+}
+
 export function buildInvoiceHtml(p) {
     return `<!DOCTYPE html>
 <html>
@@ -71,9 +124,10 @@ export function buildInvoiceHtml(p) {
       <thead>
         <tr>
           <th style="width: 5%;">#</th>
-          <th style="width: 55%; text-align: left; padding-left: 10px;">Service / Description</th>
-          <th style="width: 8%;">Qty</th>
+          <th style="width: 40%; text-align: left; padding-left: 10px;">Service / Description</th>
+          <th style="width: 7%;">Qty</th>
           <th style="width: 16%; text-align: right;">Unit Price (${p.currency})</th>
+          <th style="width: 16%; text-align: right;">Discount (${p.currency})</th>
           <th style="width: 16%; text-align: right; padding-right: 10px;">Amount (${p.currency})</th>
         </tr>
       </thead>

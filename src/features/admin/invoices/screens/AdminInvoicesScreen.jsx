@@ -270,6 +270,18 @@ const AdminInvoicesScreen = () => {
             </Text>
           </View>
           <TouchableOpacity
+            style={[styles.viewButton, { backgroundColor: colors.sheet }]}
+            onPress={() =>
+              navigation.navigate('AdminInvoiceDetail', {
+                invoiceId: item._id || item.id,
+              })
+            }
+            accessibilityRole="button"
+            accessibilityLabel={`View invoice ${item.invoiceNumber || ''}`}
+            hitSlop={6}>
+            <Ionicons name="eye-outline" size={18} color={colors.text} />
+          </TouchableOpacity>
+          <TouchableOpacity
             style={[styles.editButton, { backgroundColor: colors.accentSoft }]}
             onPress={() =>
               navigation.navigate('AdminEditInvoice', { invoiceId: item._id })
@@ -797,6 +809,13 @@ const styles = StyleSheet.create({
   },
   invoiceHeading: { flex: 1, minWidth: 0, marginRight: 7 },
   editButton: {
+    width: 30,
+    height: 30,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  viewButton: {
     width: 30,
     height: 30,
     borderRadius: 9,

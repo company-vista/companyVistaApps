@@ -156,6 +156,19 @@ export async function updateAdminInvoice({ id, payload, token }) {
   return response.data;
 }
 
+export async function recordAdminInvoicePayment({ id, payload, token }) {
+  if (!id) throw new Error('Invoice ID is missing.');
+  const response = await request(
+    {
+      method: 'post',
+      url: `${API_ROOT}/invoices/${encodeURIComponent(id)}/payment`,
+      data: payload,
+    },
+    token,
+  );
+  return response.data?.data || response.data;
+}
+
 export async function saveAdminInvoice({ payload, token }) {
   const response = await request(
     {

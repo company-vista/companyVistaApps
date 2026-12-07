@@ -11,7 +11,7 @@ import { font } from '../../../../theme/typography';
 import { formatDate } from '../../../../constants/dateFormatter';
 import StripeOneTimePayment from '../../../../stripe_pament_section/StripeOneTimePayment';
 import RazorpayOneTimePayment from '../../../../stripe_pament_section/RazorpayOneTimePayment';
-import { buildInvoiceHtml } from './invoiceHtmlTemplate';
+import { buildInvoiceHtml, formatAmount, numberToWords } from './invoiceHtmlTemplate';
 import { capitalizeCompanyName } from '../../../../constants/convertFirstChar';
 import { s } from '../../../../theme/responsive';
 import { themePalette, makeThemeStyles } from '../../../../theme/colors';
@@ -32,68 +32,6 @@ function getNumberValue(...values) {
         }
     }
     return 0;
-}
-export function formatAmount(value, currency = 'USD') {
-    return new Intl.NumberFormat('en-US', {
-        currency,
-        style: 'currency',
-    }).format(value);
-}
-// नंबर को इंग्लिश शब्दों में बदलने का बेसिक हेल्पर (Amount in Words के लिए)
-function numberToWords(num, currency = 'USD') {
-    if (num === 0)
-        return currency === 'INR' ? 'Zero Indian Rupees Only' : 'Zero US Dollars Only';
-    const ones = [
-        '', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
-        'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen',
-        'Seventeen', 'Eighteen', 'Nineteen',
-    ];
-    const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
-    function twoDigits(n) {
-        if (n < 20)
-            return ones[n];
-        const t = Math.floor(n / 10);
-        const o = n % 10;
-        return tens[t] + (o ? ' ' + ones[o] : '');
-    }
-    function threeDigits(n) {
-        const h = Math.floor(n / 100);
-        const rem = n % 100;
-        let result = '';
-        if (h > 0)
-            result += ones[h] + ' Hundred';
-        if (rem > 0)
-            result += (result ? ' and ' : '') + twoDigits(rem);
-        return result;
-    }
-    const currencyName = currency === 'INR' ? 'Indian Rupees' : 'US Dollars';
-    if (currency === 'INR') {
-        const crore = Math.floor(num / 10000000);
-        const lakh = Math.floor((num % 10000000) / 100000);
-        const thousand = Math.floor((num % 100000) / 1000);
-        const hundred = Math.floor(num % 1000);
-        let result = '';
-        if (crore > 0)
-            result += twoDigits(crore) + ' Crore ';
-        if (lakh > 0)
-            result += twoDigits(lakh) + ' Lakh ';
-        if (thousand > 0)
-            result += twoDigits(thousand) + ' Thousand ';
-        if (hundred > 0)
-            result += threeDigits(hundred);
-        return (result.trim() || 'Zero') + ' ' + currencyName + ' Only';
-    }
-    const millions = Math.floor(num / 1000000);
-    const thousands = Math.floor((num % 1000000) / 1000);
-    const remainder = Math.floor(num % 1000);
-    let result = '';
-    if (millions > 0)
-        result += twoDigits(millions) + ' Million ';
-    if (thousands > 0)
-        result += twoDigits(thousands) + ' Thousand ';
-    if (remainder > 0)
-        result += threeDigits(remainder);
-    return (result.trim() || 'Zero') + ' ' + currencyName + ' Only';
 }
 function InvoiceDetailScreen() {
     const navigation = useNavigation();

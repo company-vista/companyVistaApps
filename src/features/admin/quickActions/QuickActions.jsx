@@ -11,7 +11,7 @@ export const QUICK_ACTIONS = [
   { key: 'add-client', title: 'Clients', icon: 'people-outline' },
   { key: 'crm', title: 'CRM', icon: 'briefcase-outline' },
   // { key: 'record-payment', title: 'Payment record', icon: 'card-outline' },
-  { key: 'blogs', title: 'Blogs', icon: 'newspaper-outline' },
+  { key: 'reminder', title: 'Reminder', icon: 'alarm-outline' },
 ];
 
 const withAlpha = (color, alpha = '80') => {
@@ -31,8 +31,8 @@ const QuickActions = () => {
       navigation.navigate('AdminClients');
     } else if (action.key === 'crm') {
       navigation.navigate('AdminCRM');
-    } else if (action.key === 'blogs') {
-      navigation.navigate('AdminBlogs');
+    } else if (action.key === 'reminder') {
+      navigation.navigate('AdminReminders');
     }
   };
 

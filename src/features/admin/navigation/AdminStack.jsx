@@ -18,6 +18,7 @@ import AdminChatListScreen from '../messages/screens/AdminChatListScreen';
 import AdminMessageScreen from '../messages/screens/AdminMessageScreen';
 import AdminNotificationsScreen from '../notifications/screens/AdminNotificationsScreen';
 import AdminCreateInvoiceScreen from '../invoices/screens/AdminCreateInvoiceScreen';
+import AdminInvoiceDetailScreen from '../invoices/screens/AdminInvoiceDetailScreen';
 import AdminInvoicesScreen from '../invoices/screens/AdminInvoicesScreen';
 import AdminTransactionsScreen from '../transactions/screens/AdminTransactionsScreen';
 import AdminEditTransactionScreen from '../transactions/screens/AdminEditTransactionScreen';
@@ -35,6 +36,7 @@ import {
 } from '../company/screens/AdminCompanyDetailsScreen';
 import AdminLayout from '../components/AdminLayout';
 import AdminBlogsScreen from '../blogs/AdminBlogsScreen';
+import AdminRemindersScreen from '../reminder/screens/AdminRemindersScreen';
 import CRM from '../crm/crm';
 import RecentActivityScreen from '../crm/screens/RecentActivityScreen';
 import AdminChangeRequest from '../services/components/AdminChangeRequest';
@@ -101,6 +103,11 @@ export default function AdminStack() {
         layout={FullScreenLayout}
       />
       <Stack.Screen
+        name="AdminReminders"
+        component={AdminRemindersScreen}
+        layout={FullScreenLayout}
+      />
+      <Stack.Screen
         name="AdminProfile"
         component={AdminProfileScreen}
         layout={FullScreenLayout}
@@ -161,6 +168,11 @@ export default function AdminStack() {
       <Stack.Screen
         name="AdminInvoices"
         component={AdminInvoicesScreen}
+        layout={FullScreenLayout}
+      />
+      <Stack.Screen
+        name="AdminInvoiceDetail"
+        component={AdminInvoiceDetailScreen}
         layout={FullScreenLayout}
       />
       <Stack.Screen
