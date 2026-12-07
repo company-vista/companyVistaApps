@@ -527,7 +527,7 @@ const makeStyles = colors => StyleSheet.create({
   statLabel: { color: colors.muted, fontSize: font.xs },
   statValue: { color: colors.text, fontSize: font.xl, fontWeight: '800', marginTop: s(4) },
   searchBox: {
-    minHeight: s(44),
+    minHeight: s(48),
     flexDirection: 'row',
     alignItems: 'center',
     gap: s(8),
@@ -537,7 +537,7 @@ const makeStyles = colors => StyleSheet.create({
     borderColor: colors.inputBorder,
     borderRadius: s(10),
   },
-  searchInput: { flex: 1, color: colors.text, fontSize: font.sm, paddingVertical: s(8) },
+  searchInput: { flex: 1, color: colors.text, fontSize: font.md, paddingVertical: s(8) },
   filterRow: { flexDirection: 'row', gap: s(8), paddingVertical: s(10) },
   itinFilterRow: { paddingTop: 0 },
   filterChip: {
@@ -549,9 +549,9 @@ const makeStyles = colors => StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  filterChipActive: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
-  filterText: { color: colors.muted, fontSize: font.xs, fontWeight: '600' },
-  filterTextActive: { color: colors.accent },
+    filterChipActive: { backgroundColor: colors.buttonBackground, borderColor: colors.buttonBackground },
+    filterText: { color: colors.muted, fontSize: font.xs, fontWeight: '600' },
+    filterTextActive: { color: colors.buttonText },
   resultsText: { color: colors.muted, fontSize: font.xs, marginBottom: s(8) },
   inlineError: { color: colors.danger, fontSize: font.xs, paddingVertical: s(6) },
   clientCard: {

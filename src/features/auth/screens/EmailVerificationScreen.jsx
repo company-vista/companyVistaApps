@@ -1,3 +1,4 @@
+import ContinueButton from '../../../components/buttons/ContinueButton';
 ﻿import React, { useState, useEffect, useRef } from 'react';
 import {
   StyleSheet,
@@ -20,7 +21,6 @@ import { verifyAdminEmailToken } from '../api/forgotPasswordApi';
 import { s } from '../../../theme/responsive';
 import { useThemeColors, themePalette } from '../../../theme/colors';
 import { APP_FONT, font } from '../../../theme/typography';
-import { AppLogo } from '../../../components/AppLogo';
 
 const VerifyEmailScreen = (props) => {
   const { navigation, route } = props;
@@ -181,8 +181,7 @@ const VerifyEmailScreen = (props) => {
         <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
 
           <View style={styles.logoSection}>
-            <AppLogo />
-          </View>
+</View>
 
           <View style={styles.textSection}>
             <Text style={[styles.title, { color: colors.text }]}>
@@ -236,21 +235,7 @@ const VerifyEmailScreen = (props) => {
           </View>
 
           <View style={styles.footer}>
-            <TouchableOpacity
-              style={[styles.submitButton, !isDark && { backgroundColor: themePalette.hex_2563eb }, (!isCodeComplete || verifying) && styles.submitButtonDisabled]}
-              activeOpacity={0.8}
-              onPress={handleVerify}
-              disabled={!isCodeComplete || verifying}
-            >
-              {verifying ? (
-                <ActivityIndicator color={isDark ? themePalette.hex_070a12 : themePalette.hex_ffffff} />
-              ) : (
-                <>
-                  <Text style={[styles.submitButtonText, !isDark && { color: themePalette.hex_ffffff }]}>Verify</Text>
-                  <Text style={[styles.arrowIcon, !isDark && { color: themePalette.hex_ffffff }]}>→</Text>
-                </>
-              )}
-            </TouchableOpacity>
+            <ContinueButton label="Verify ?" onPress={handleVerify} disabled={!isCodeComplete || verifying} loading={verifying} />
           </View>
 
         </ScrollView>
@@ -289,8 +274,7 @@ function AdminEmailVerification({ navigation, token, colors, isDark }) {
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
-      <AppLogo style={styles.adminLogo} />
-      <View style={styles.adminVerifyContent}>
+<View style={styles.adminVerifyContent}>
         {status === 'verifying' ? (
           <>
             <ActivityIndicator size="large" color={isDark ? themePalette.hex_d4af37 : colors.primary} />

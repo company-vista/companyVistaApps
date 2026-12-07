@@ -12,12 +12,11 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowRight, Clock, Check, RefreshCw } from 'lucide-react-native';
 import BackButton from '../../../../../components/buttons/BackButton';
-import { AppLogo } from '../../../../../components/AppLogo';
 import { font } from '../../../../../theme/typography';
 import { useThemeColors, themePalette, makeThemeStyles } from '../../../../../theme/colors';
 import { s } from '../../../../../theme/responsive';
 import { useAppSelector } from '../../../../../store/hooks';
-import { fetchQuote, isQuoteReady, formatCurrency } from './api/quoteApi';
+import { fetchQuote, formatCurrency } from './api/quoteApi';
 import { fetchReviewApi } from '../../../../../features/auth/api/orderApi';
 
 const OrderDetailsScreen = ({
@@ -129,7 +128,6 @@ const OrderDetailsScreen = ({
   const effectiveQuote = quote;
   // review pricing via GET /review/:companyId — company.totalAmount || computeOrderTotal(data) yahi se aata hai
   const reviewAmount = review?.pricing?.totalAmount ?? review?.company?.totalAmount ?? 0;
-  const reviewPricingType = review?.pricingType;
   // Xyz LLC: admin ne totalAmount bheja ho to wo bhi pick karo, 0 ko skip karke first positive amount lo — review amount ko priority do
   const rawAmount = [
     reviewAmount,
@@ -139,7 +137,13 @@ const OrderDetailsScreen = ({
     effectiveQuote?.total, effectiveQuote?.totalAmount, effectiveQuote?.raw?.total, effectiveQuote?.raw?.totalAmount,
   ].find(v => Number(v) > 0) ?? reviewAmount ?? 0;
   const numericAmount = Number(rawAmount) || 0;
-  const hasAmount = !loadingQuote && isQuoteReady(effectiveQuote) && numericAmount > 0;
+  const effectiveCurrency =
+    effectiveQuote?.currency ||
+    review?.pricing?.currency ||
+    review?.company?.currency ||
+    pendingOrder?.currency ||
+    'USD';
+  const hasAmount = !loadingQuote && numericAmount > 0;
   // progress: 1 = only Details submitted, 2 = Quote being prepared done -> Review & approve active
   const derivedProgress = (() => {
     if (progress) return progress;
@@ -168,21 +172,21 @@ const OrderDetailsScreen = ({
   return (
     <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom, backgroundColor: colors.background }]}>
       <StatusBar barStyle={isLight ? 'dark-content' : 'light-content'} backgroundColor={colors.background} />
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        
-        {/* Header */}
-        <View style={[styles.header, { marginTop: s(8) }]}>
-          <BackButton onPress={handleBack} />
-          <AppLogo style={styles.logoImage} />
-          <View style={{ width: 40 }} />
+      {/* Header */}
+      <View style={[styles.header, { marginTop: s(8) }]}>
+        <BackButton onPress={handleBack} />
+        <View style={styles.headerTitleWrap}>
+          <Text numberOfLines={1} style={[styles.mainTitle, styles.headerTitle, { color: colors.text }]}>
+            Your{' '}
+            <Text style={[styles.headerTitle, styles.italicTitle]}>order</Text>
+          </Text>
         </View>
-
+        <View style={{ width: 40 }} />
+      </View>
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Title */}
         <View style={styles.titleContainer}>
-          <Text style={[styles.mainTitle, { color: colors.text }]}>
-            Your <Text style={styles.italicTitle}>order</Text>
-          </Text>
-          <Text style={[styles.subTitle, { color: colors.muted }]}>Track your company registration — status updates appear here.</Text>
+          <Text style={[styles.subTitle, { color: colors.muted }]}>Track your company registration ? status updates appear here.</Text>
         </View>
 
         {/* Preparing Quote Banner - changes when admin quote ready */}
@@ -193,7 +197,7 @@ const OrderDetailsScreen = ({
           <View style={styles.bannerTextContainer}>
             <Text style={[styles.bannerTitle, { color: colors.text }]}>{hasAmount ? 'Quote ready!' : 'Preparing your quote'}</Text>
             <Text style={[styles.bannerDescription, { color: colors.muted }]}>
-              {hasAmount ? `Admin has prepared your quote — ${formatCurrency(numericAmount, effectiveQuote?.currency)} ready for review.` : 'Our German desk is confirming notary and register fees for your structure.'}
+              {hasAmount ? `Admin has prepared your quote — ${formatCurrency(numericAmount, effectiveCurrency)} ready for review.` : 'Our German desk is confirming notary and register fees for your structure.'}
             </Text>
           </View>
         </View>
@@ -338,7 +342,7 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     backgroundColor: themePalette.hex_070d1e,
   },
   scrollContent: {
-    paddingHorizontal: s(20),
+    paddingHorizontal: s(12),
     paddingBottom: s(30),
   },
   header: {
@@ -346,7 +350,7 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: s(20),
-    paddingHorizontal: s(0),
+    paddingHorizontal: s(20),
   },
   iconButton: {
     width: 40,
@@ -358,10 +362,6 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  logoImage: {
-    width: 130,
-    height: 32,
-  },
   titleContainer: {
     marginBottom: s(20),
   },
@@ -369,6 +369,16 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     color: themePalette.hex_ffffff,
     fontSize: font.display,
     fontWeight: '400',
+  },
+  headerTitleWrap: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerTitle: {
+    textAlign: 'center',
+    marginBottom: 0,
+    fontSize: font.display,
   },
   italicTitle: {
     fontStyle: 'italic',

@@ -14,7 +14,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import Toast from 'react-native-toast-message';
 import BackButton from '../../../../../components/buttons/BackButton';
-import { AppLogo } from '../../../../../components/AppLogo';
 import { useThemeColors, themePalette, makeThemeStyles } from '../../../../../theme/colors';
 import StripeOneTimePayment from '../../../../../stripe_pament_section/StripeOneTimePayment';
 import RazorpayOneTimePayment from '../../../../../stripe_pament_section/RazorpayOneTimePayment';
@@ -162,7 +161,11 @@ const PaymentMethodScreen = ({ onBackPress, onSelectPayment, invoice, amount = 3
         <View style={{ opacity: isPaymentPending ? 0.4 : 1 }}>
           <BackButton onPress={handleBackPress} disabled={isPaymentPending} />
         </View>
-        <AppLogo style={styles.logoImage} />
+        <View style={styles.headerTitleWrap}>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={[styles.mainTitle, styles.headerTitle, { color: colors.text }]}>
+            Choose <Text style={styles.italicTitle}>payment</Text>
+          </Text>
+        </View>
         <View style={{ width: 34 }} />
       </View>
       {isPaymentPending && (
@@ -174,9 +177,6 @@ const PaymentMethodScreen = ({ onBackPress, onSelectPayment, invoice, amount = 3
 
       <ScrollView contentContainerStyle={styles.scrollContainer} showsVerticalScrollIndicator={false}>
         <View style={styles.titleContainer}>
-          <Text style={[styles.mainTitle, { color: colors.text }]}>
-            Choose <Text style={styles.italicTitle}>payment</Text>
-          </Text>
           <Text style={[styles.subTitle, { color: colors.muted }]}>Select your preferred payment method</Text>
         </View>
 
@@ -273,11 +273,12 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: s(16),
+    paddingHorizontal: s(10),
     paddingBottom: s(8),
   },
-  logoImage: { width: 130, height: 32 },
-  scrollContainer: { paddingHorizontal: s(16), paddingTop: s(8), paddingBottom: s(110) },
+  headerTitleWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { textAlign: 'center', marginBottom: 0, fontSize: font.display },
+  scrollContainer: { paddingHorizontal: s(10), paddingTop: s(8), paddingBottom: s(110) },
   titleContainer: { marginVertical: s(16) },
   mainTitle: { fontSize: font.display, color: themePalette.hex_ffffff, fontWeight: '400' },
   italicTitle: { fontStyle: 'italic', color: themePalette.hex_eab308, fontWeight: 'normal' },

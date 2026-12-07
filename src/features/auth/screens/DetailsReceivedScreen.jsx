@@ -1,3 +1,4 @@
+import ContinueButton from '../../../components/buttons/ContinueButton';
 import { font } from '../../../theme/typography';
 import React from 'react';
 import {
@@ -11,7 +12,6 @@ import {
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import Feather from 'react-native-vector-icons/Feather';
-import { AppLogo } from '../../../components/AppLogo';
 import { s } from '../../../theme/responsive';
 import { themePalette, makeThemeStyles } from '../../../theme/colors';
 
@@ -41,8 +41,7 @@ export default function DetailsReceivedScreen({ navigation, route }) {
       <StatusBar barStyle="light-content" backgroundColor={themePalette.hex_080e18} />
 
       <View style={styles.topBar}>
-        <AppLogo style={styles.topLogo} />
-      </View>
+</View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* Top Summary Cards - as per design */}
@@ -157,10 +156,7 @@ export default function DetailsReceivedScreen({ navigation, route }) {
       </ScrollView>
 
       <View style={styles.footerContainer}>
-        <TouchableOpacity style={styles.dashboardButton} activeOpacity={0.8} onPress={() => navigation.reset({ index: 0, routes: [{ name: 'Login' }] })}>
-          <Text style={styles.dashboardButtonText}>Go to Dashboard</Text>
-          <Ionicons name="arrow-forward" size={18} color={themePalette.hex_0a111d} />
-        </TouchableOpacity>
+        <ContinueButton label="Go to Dashboard ?" onPress={() => navigation.reset({ index: 0, routes: [{ name: 'Login' }] })} />
 
         <TouchableOpacity style={styles.speakButton} activeOpacity={0.8} onPress={() => {}}>
           <Feather name="headphones" size={18} color={themePalette.hex_ffffff} style={styles.speakIcon} />
@@ -174,7 +170,6 @@ export default function DetailsReceivedScreen({ navigation, route }) {
 const styles = makeThemeStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: themePalette.hex_080e18 },
   topBar: { alignItems: 'center', paddingVertical: 16, marginTop: 10 },
-  topLogo: { width: 150, height: 38, resizeMode: 'contain' },
   scrollContent: { paddingHorizontal: s(20), paddingBottom: 20, alignItems: 'center' },
   summarySection: { width: '100%', gap: 12, marginBottom: 10 },
   summaryCard: { width: '100%', backgroundColor: themePalette.hex_0c1622, borderRadius: 16, borderWidth: 1, borderColor: themePalette.rgba_255_255_255_0_08, padding: 14, borderTopWidth: 1, borderTopColor: themePalette.rgba_212_175_55_0_15 },

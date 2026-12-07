@@ -1,3 +1,4 @@
+import ContinueButton from '../../../components/buttons/ContinueButton';
 import { APP_FONT, font } from '../../../theme/typography';
 import React, { useState, useRef, useEffect } from 'react';
 import {
@@ -88,7 +89,7 @@ const CompanyNamingScreen = ({ navigation, route }) => {
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
 
-        <AuthHeader onBack={() => navigation.goBack()} style={styles.headerRow} logoStyle={styles.topLogo} />
+        <AuthHeader onBack={() => navigation.goBack()} style={styles.headerRow} />
 
         <Animated.View style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}>
 
@@ -191,18 +192,16 @@ const CompanyNamingScreen = ({ navigation, route }) => {
 
       {/* Bottom Fixed Button */}
       <View style={[styles.bottomBar, { paddingBottom: s(12) + insets.bottom, backgroundColor: colors.background, borderTopColor: isDark ? themePalette.rgba_255_255_255_0_05 : colors.border }]}>
-        <TouchableOpacity
-          style={[styles.continueBtn, !isDark && { backgroundColor: themePalette.hex_2563eb }, (!companyName.trim() || (entityOptions.length > 0 && !selectedEntity)) && styles.continueBtnDisabled]}
-          activeOpacity={0.85}
-          onPress={() => {
-            if (!companyName.trim() || (entityOptions.length > 0 && !selectedEntity)) return;
-            const baseParams = { ...(route.params || {}), companyName: companyName.trim(), selectedEntity, selectedEnding, selectedState, selectedCountry };
-            navigation.navigate('StructureSelection', baseParams);
-          }}
+        <ContinueButton
+          label="Continue ?"
           disabled={!companyName.trim() || (entityOptions.length > 0 && !selectedEntity)}
-        >
-          <Text style={[styles.continueBtnText, !isDark && { color: themePalette.hex_ffffff }]}>Continue  →</Text>
-        </TouchableOpacity>
+          onPress={() => {
+            if (route.params?.companyId) {
+              dispatch(updateCompanyBasic({ companyId: route.params.companyId, companyName: companyName.trim(), ...(selectedEntity ? { jurisdictionStructureId: selectedEntity, entityTypeId: selectedEntity } : {}) })).catch(() => { });
+            }
+            navigation.navigate('ReviewAndConfirm', { ...route.params, companyName, entityType: selectedEntity });
+          }}
+        />
       </View>
     </SafeAreaView>
   );
@@ -217,7 +216,6 @@ const styles = makeThemeStyles(() => StyleSheet.create({
   progressActive: { backgroundColor: themePalette.hex_c9a84c },
   scrollContent: { paddingHorizontal: s(16), paddingBottom: s(90), gap: s(2) },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: s(12), marginTop: s(34) },
-  topLogo: { width: 150, height: 38, resizeMode: 'contain', marginTop: s(10) },
   mainTitle: { fontSize: s(24), fontWeight: '500', lineHeight: s(38), marginBottom: s(10) },
   italicTitle: { color: themePalette.hex_c9a84c, fontStyle: 'italic', fontFamily: APP_FONT },
   subtitle: { fontSize: s(14), lineHeight: s(21), marginBottom: s(22) },

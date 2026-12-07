@@ -413,37 +413,35 @@ const AdminNotificationsScreen = () => {
           return (
             <TouchableOpacity
               key={tab.key}
-              style={[
-                styles.tab,
-                active && styles.tabActive,
-                {
-                  backgroundColor: active ? colors.accentSoft : colors.surface,
-                  borderColor: active ? colors.accent : colors.border,
-                },
-              ]}
-              onPress={() => setFilter(tab.key)}>
-              <Text style={[styles.tabText, active && styles.tabTextActive]}>
-                {tab.label}
-              </Text>
-              <View
                 style={[
-                  styles.tabCount,
-                  active && styles.tabCountActive,
+                  styles.tab,
+                  active && styles.tabActive,
                   {
-                    backgroundColor: active
-                      ? isDark
-                        ? colors.accentSoft
-                        : colors.palette.hex_dbeafe
-                      : colors.sheet,
+                    backgroundColor: active ? colors.buttonBackground : colors.surface,
+                    borderColor: active ? colors.buttonBackground : colors.border,
                   },
-                ]}>
-                <Text
-                  style={[
-                    styles.tabCountText,
-                    active && styles.tabCountTextActive,
-                  ]}>
-                  {count}
+                ]}
+                onPress={() => setFilter(tab.key)}>
+                <Text style={[styles.tabText, active && styles.tabTextActive]}>
+                  {tab.label}
                 </Text>
+                <View
+                  style={[
+                    styles.tabCount,
+                    active && styles.tabCountActive,
+                    {
+                      backgroundColor: active
+                        ? (isDark ? colors.surfaceAlt || colors.surface : 'rgba(255,255,255,0.2)')
+                        : colors.sheet,
+                    },
+                  ]}>
+                  <Text
+                    style={[
+                      styles.tabCountText,
+                      active && styles.tabCountTextActive,
+                    ]}>
+                    {count}
+                  </Text>
               </View>
             </TouchableOpacity>
           );
@@ -623,31 +621,31 @@ const makeStyles = colors => StyleSheet.create({
     gap: 6,
     minHeight: 38,
     borderRadius: 10,
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  tabActive: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
-  tabText: { color: colors.muted, fontSize: font.xm, fontWeight: '700' },
-  tabTextActive: { color: colors.accent },
-  tabCount: {
-    minWidth: 20,
-    paddingHorizontal: 5,
-    paddingVertical: 1,
-    borderRadius: 10,
-    backgroundColor: colors.sheet,
-    alignItems: 'center',
-  },
-  tabCountActive: { backgroundColor: colors.accentSoft },
-  tabCountText: { color: colors.muted, fontSize: font.xm, fontWeight: '800' },
-  tabCountTextActive: { color: colors.accent },
+    tabActive: { borderColor: colors.buttonBackground, backgroundColor: colors.buttonBackground },
+    tabText: { color: colors.muted, fontSize: font.xm, fontWeight: '700' },
+    tabTextActive: { color: colors.buttonText },
+    tabCount: {
+      minWidth: 20,
+      paddingHorizontal: 5,
+      paddingVertical: 1,
+      borderRadius: 10,
+      backgroundColor: colors.sheet,
+      alignItems: 'center',
+    },
+    tabCountActive: { backgroundColor: colors.mode === 'dark' ? (colors.surfaceAlt || colors.surface) : 'rgba(255,255,255,0.2)' },
+    tabCountText: { color: colors.muted, fontSize: font.xm, fontWeight: '800' },
+    tabCountTextActive: { color: colors.buttonText },
   list: { flex: 1 },
   listContent: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 20 },
   emptyContent: { flexGrow: 1 },
   notificationCard: {
     position: 'relative',
     backgroundColor: colors.surface,
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderColor: colors.border,
     borderRadius: 14,
     padding: 13,
@@ -699,7 +697,7 @@ const makeStyles = colors => StyleSheet.create({
     justifyContent: 'space-between',
     marginTop: 11,
     paddingTop: 9,
-    borderTopWidth: 1,
+    borderTopWidth: 0.4,
     borderTopColor: colors.border,
   },
   readButton: {

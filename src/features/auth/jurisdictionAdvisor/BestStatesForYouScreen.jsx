@@ -11,9 +11,10 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BackButton from '../../../components/buttons/BackButton';
-import { AppLogo } from '../../../components/AppLogo';
+import ContinueButton from '../../../components/buttons/ContinueButton';
 import { APP_FONT, font } from '../../../theme/typography';
 import { themePalette, useThemeColors } from '../../../theme/colors';
+import { getStateData } from '../../../utils/jurisdictionData';
 
 const FILTER_TAGS = [
   { id: '1', label: '🌐 Fully remote' },
@@ -116,8 +117,7 @@ export default function BestStatesForYouScreen({ navigation, route }) {
       {/* Header */}
       <View style={styles.header}>
         <BackButton onPress={() => { if (navigation.canGoBack()) navigation.goBack(); else navigation.navigate('RegistrationLanding'); }} />
-        <AppLogo style={styles.topLogo} />
-      </View>
+</View>
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
@@ -226,13 +226,11 @@ export default function BestStatesForYouScreen({ navigation, route }) {
       </ScrollView>
 
       <View style={[styles.bottomContainer, { paddingBottom: s(20) + insets.bottom, backgroundColor: colors.background }]}>
-        <TouchableOpacity style={[styles.actionButton, !isDark && { backgroundColor: themePalette.hex_2563eb }]} activeOpacity={0.8} onPress={() => {
-          const priceNum = Number(selected.totalFirstYear) || Number(String(selected.price).replace(/[^0-9]/g, '')) || 399;
-          const govFee = selected.govtFees?.formation ?? 0;
-          navigation.navigate('CompanyNaming', { ...(route?.params || {}), bestState: selected.name, bestStatePrice: priceNum, bestStatePriceNote: selected.priceNote, bestStateTimeframe: selected.timeline || selected.timeframe, bestStateGovFee: govFee, bestStateCode: selected.code, advisorFlow: true, selectedCountry: 'US', selectedState: selected.name });
-        }}>
-          <Text style={[styles.actionButtonText, !isDark && { color: themePalette.hex_ffffff }]}>Continue with {selected.name} · {stateFeeLabel} state fee  →</Text>
-        </TouchableOpacity>
+        <ContinueButton label={`Continue with ${selected.name} ? ${stateFeeLabel} state fee ?`} onPress={() => {
+          const structPrice = route.params?.structurePrice || 299;
+          const structLabel = route.params?.structureLabel || route.params?.selectedStructure || 'LLC';
+          navigation.navigate('CompanyNaming', { ...route.params, selectedCountry: 'US', selectedState: selected.id, selectedStateName: selected.name, selectedStructure: structLabel, selectedStructurePrice: structPrice, bestState: selected.name, bestStateId: selected.id, bestStatePrice: selected.price, bestStateGovFee: selected.govFee, bestStateProcessing: selected.processing, bestCountryFee: selected.price, bestCountryCurrency: 'USD', bestCountryPrice: selected.price, bestCountryName: 'United States', advisorFlow: true, skipStructureScreen: true, stateData: getStateData(selected.id) || null });
+        }} />
 
         <TouchableOpacity style={styles.browseButton} activeOpacity={0.7}>
           <Text style={[styles.browseText, { color: colors.muted }]}>Compare all 51 states</Text>
@@ -244,7 +242,6 @@ export default function BestStatesForYouScreen({ navigation, route }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  topLogo: { width: 150, height: 38, resizeMode: 'contain', marginTop: s(10) },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: s(8), paddingHorizontal: s(16), paddingVertical: s(12), marginTop: s(24) },
   scrollContent: { paddingHorizontal: s(20), paddingBottom: s(20) },
   title: { fontSize: font.display, fontWeight: '500', marginTop: s(8) },

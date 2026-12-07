@@ -506,7 +506,7 @@ const makeStyles = colors => {
       marginTop: s(2),
     },
     searchContainer: {
-      minHeight: s(44),
+      minHeight: s(48),
       flexDirection: 'row',
       alignItems: 'center',
       gap: s(10),
@@ -516,14 +516,14 @@ const makeStyles = colors => {
       paddingHorizontal: s(12),
       borderWidth: 1,
       borderColor: colors.inputBorder,
-      borderRadius: s(24),
+      borderRadius: s(12),
       backgroundColor: colors.inputBackground,
     },
     searchInput: {
       flex: 1,
       paddingVertical: s(8),
       color: colors.inputText,
-      fontSize: font.sm,
+      fontSize: font.md,
     },
     channelTabsViewport: {
       flexGrow: 0,

@@ -46,9 +46,8 @@ function ExploreServicesScreen({ onBackPress, selectedCompany }) {
     const colors = useThemeColors();
     const safeAreaInsets = useSafeAreaInsets();
     const categories = getServiceCategories();
-    const headerBg = colors.mode === 'light' ? themePalette.hex_ffffff : colors.background;
     return (<View style={[styles.screen, { backgroundColor: colors.background }]}>
-      <View style={[styles.header, { backgroundColor: headerBg, paddingTop: safeAreaInsets.top + 12 }]}>
+      <View style={[styles.header, { backgroundColor: colors.cardHighlight, paddingTop: safeAreaInsets.top + 12 }]}>
         <BackButton onPress={onBackPress}/>
         <Text style={[styles.title, { color: colors.text }]}>Request an Add-on Service</Text>
       </View>
@@ -65,7 +64,7 @@ function ExploreServicesScreen({ onBackPress, selectedCompany }) {
                     if (screen) {
                         navigation.navigate(screen, { companyId: selectedCompany?.id });
                     }
-                }} style={styles.card}>
+                }} style={[styles.card, { backgroundColor: colors.cardHighlight }]}>
               <View style={[styles.iconBox, { backgroundColor: tone.iconBg }]}>
                 <FontAwesome name={item?.icon ?? 'th-large'} size={20} color={tone.iconColor}/>
               </View>

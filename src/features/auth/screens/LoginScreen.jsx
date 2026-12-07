@@ -17,6 +17,7 @@ import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { loginUser, googleLoginUser, loginSendOtp, clearLoginError } from '../../../store/slices/authSlice';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
+import ContinueButton from '../../../components/buttons/ContinueButton';
 import AuthHeader from '../../../components/AuthHeader';
 import Toast from 'react-native-toast-message';
 import { s } from '../../../theme/responsive';
@@ -61,7 +62,7 @@ const LoginScreen = ({ navigation, route }) => {
   const colors = useThemeColors();
   const isDark = colors.mode === 'dark';
   const inputBorderColor = isDark ? themePalette.rgba_255_255_255_0_25 : themePalette.hex_94a3b8;
-  const activeTabColor = isDark ? themePalette.hex_c9a84c : colors.accent;
+  const activeTabColor = isDark ? themePalette.hex_c9a84c : themePalette.hex_ffffff;
 
   async function handleLogin() {
     if (isLoading) return;
@@ -144,7 +145,7 @@ const LoginScreen = ({ navigation, route }) => {
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
 
         {/* Header */}
-        <AuthHeader onBack={() => navigation.goBack()} style={styles.headerRow} logoStyle={styles.topLogo} />
+        <AuthHeader onBack={() => navigation.goBack()} style={styles.headerRow} />
 
         <Text style={[styles.subtitle, { color: colors.muted }]}>
           Sign in to manage companies, compliance, and invoices.
@@ -153,7 +154,7 @@ const LoginScreen = ({ navigation, route }) => {
         {/* Account Type Toggle */}
         <View style={[styles.tabContainer, { backgroundColor: isDark ? themePalette.rgba_255_255_255_0_03 : null, borderColor: colors.border, marginBottom: s(12) }]}>
           <TouchableOpacity
-            style={[styles.tabButton, accountType === 'client' && (isDark ? styles.activeTabButton : { backgroundColor: colors.accentSoft })]}
+            style={[styles.tabButton, accountType === 'client' && styles.activeTabButton]}
             onPress={() => setAccountType('client')}
             activeOpacity={0.8}
           >
@@ -163,7 +164,7 @@ const LoginScreen = ({ navigation, route }) => {
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.tabButton, accountType === 'admin' && (isDark ? styles.activeTabButton : { backgroundColor: colors.accentSoft })]}
+            style={[styles.tabButton, accountType === 'admin' && styles.activeTabButton]}
             onPress={() => {
               setAccountType('admin');
               setLoginMethod('email');
@@ -255,16 +256,7 @@ const LoginScreen = ({ navigation, route }) => {
         </View>
 
         {/* Log In Button */}
-        <TouchableOpacity
-          style={[styles.loginBtn, !isDark && { backgroundColor: themePalette.hex_2563eb }, (!isFormValid || isLoading) && styles.loginBtnDisabled]}
-          activeOpacity={0.85}
-          onPress={handleLogin}
-          disabled={!isFormValid || isLoading}
-        >
-          <Text style={[styles.loginBtnText, !isDark && { color: themePalette.hex_ffffff }]}>
-            {isLoading ? 'Logging in...' : 'Log In  →'}
-          </Text>
-        </TouchableOpacity>
+        <ContinueButton label={isLoading ? 'Logging in...' : 'Log In ?'} onPress={handleLogin} disabled={!isFormValid || isLoading} loading={isLoading} />
 
         {accountType === 'client' && (
           <TouchableOpacity
@@ -367,7 +359,6 @@ const styles = makeThemeStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: themePalette.hex_060913 },
   scrollContent: { paddingHorizontal: s(16), paddingBottom: s(24) },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: s(16), marginTop: s(34) },
-  topLogo: { width: 150, height: 38, resizeMode: 'contain', marginTop: s(10.4) },
   mainTitle: { color: themePalette.hex_ffffff, fontSize: s(26), fontWeight: '500', lineHeight: s(34), marginBottom: s(6), marginTop: s(10), marginLeft: s(2) },
   italicTitle: { color: themePalette.hex_c9a84c, fontStyle: 'italic', fontFamily: APP_FONT },
   subtitle: { color: themePalette.hex_94a3b8, fontSize: font.base, lineHeight: 22, marginBottom: s(20) },
@@ -377,7 +368,7 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     marginBottom: s(20),
   },
   tabButton: { flex: 1, paddingVertical: s(10), alignItems: 'center', borderRadius: 9, flexDirection: 'row', justifyContent: 'center', gap: 6 },
-  activeTabButton: { backgroundColor: themePalette.rgba_255_255_255_0_08 },
+  activeTabButton: { backgroundColor: themePalette.hex_000000 },
   tabText: { color: themePalette.hex_64748b, fontSize: font.base, fontWeight: '600' },
   activeTabText: { fontWeight: 'bold' },
   inputLabel: { color: themePalette.hex_64748b, fontSize: font.sm, fontWeight: 'bold', letterSpacing: 1.2, marginBottom: s(8), marginTop: s(4) },
@@ -385,7 +376,7 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     width: '100%',
     flexDirection: 'row', alignItems: 'center',
     backgroundColor: themePalette.rgba_255_255_255_0_02, borderRadius: s(12),
-    borderWidth: 1, borderColor: themePalette.rgba_255_255_255_0_1,
+    borderWidth: 0.4, borderColor: themePalette.rgba_255_255_255_0_1,
     paddingHorizontal: s(14), height: s(48), marginBottom: s(16),
   },
   inputContainerError: { borderColor: themePalette.hex_ef4444 },
@@ -395,14 +386,14 @@ const styles = makeThemeStyles(() => StyleSheet.create({
   countryCodePicker: {
     flexDirection: 'row', alignItems: 'center',
     backgroundColor: themePalette.rgba_255_255_255_0_02, borderRadius: 12,
-    borderWidth: 1, borderColor: themePalette.rgba_255_255_255_0_1,
+    borderWidth: 0.4, borderColor: themePalette.rgba_255_255_255_0_1,
     paddingHorizontal: s(12), height: 48, gap: 6,
   },
   flagText: { color: themePalette.hex_64748b, fontSize: font.xs, fontWeight: 'bold' },
   codeText: { color: themePalette.hex_ffffff, fontSize: font.bodySmall, fontWeight: 'bold' },
   phoneInputContainer: {
     flex: 1, backgroundColor: themePalette.rgba_255_255_255_0_02, borderRadius: 12,
-    borderWidth: 1, borderColor: themePalette.rgba_255_255_255_0_1,
+    borderWidth: 0.4, borderColor: themePalette.rgba_255_255_255_0_1,
     paddingHorizontal: s(14), height: 48, justifyContent: 'center',
   },
   optionsRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: s(20) },
@@ -410,7 +401,7 @@ const styles = makeThemeStyles(() => StyleSheet.create({
   checkbox: {
     width: 16, height: 16, borderRadius: 4, backgroundColor: themePalette.rgba_255_255_255_0_1,
     alignItems: 'center', justifyContent: 'center', marginRight: s(8),
-    borderWidth: 1, borderColor: themePalette.rgba_255_255_255_0_2,
+    borderWidth: 0.4, borderColor: themePalette.rgba_255_255_255_0_2,
   },
   checkboxChecked: { backgroundColor: themePalette.hex_c9a84c, borderColor: themePalette.hex_c9a84c },
   rememberText: { color: themePalette.hex_64748b, fontSize: font.sm },
@@ -432,7 +423,7 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     borderWidth: 1, borderColor: themePalette.rgba_255_255_255_0_08, paddingVertical: s(12), gap: s(8),
   },
   socialBtnText: { color: themePalette.hex_ffffff, fontSize: font.base, fontWeight: 'bold' },
-  signupText: { color: themePalette.hex_64748b, fontSize: font.base, textAlign: 'center', marginBottom: s(20) },
+  signupText: { color: themePalette.hex_64748b, fontSize: font.base, textAlign: 'center', marginBottom: s(20), marginTop: s(10) },
   createAccountLink: { color: themePalette.hex_c9a84c, fontWeight: 'bold', fontSize: font.md },
   supportContainer: { alignItems: 'center' },
   supportBtn: {

@@ -20,7 +20,6 @@ import {
   Check,
 } from 'lucide-react-native';
 import BackButton from '../../../../../components/buttons/BackButton';
-import { AppLogo } from '../../../../../components/AppLogo';
 import { font } from '../../../../../theme/typography';
 import { useThemeColors, themePalette, makeThemeStyles } from '../../../../../theme/colors';
 import RequestChangesScreen from './RequestChangesScreen';
@@ -114,10 +113,6 @@ const QuoteBreakdownScreen = ({ onBackPress, onAccept, onDecline, quote }) => {
   };
 
   const handleDecline = async () => {
-    if (!isReady) {
-      Toast.show({ type: 'info', text1: 'Quote not ready yet' });
-      return;
-    }
     if (effectiveQuote?.isDummy || !companyId) {
       Toast.show({ type: 'info', text1: 'Quote declined (demo)' });
       onDecline?.(effectiveQuote);
@@ -179,7 +174,11 @@ const QuoteBreakdownScreen = ({ onBackPress, onAccept, onDecline, quote }) => {
       {/* Header Navigation */}
       <View style={[styles.header, { marginTop: s(8) }]}>
         <BackButton onPress={onBackPress} />
-        <AppLogo style={styles.logoImage} />
+        <View style={styles.headerTitleWrap}>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={[styles.mainTitle, styles.headerTitle, { color: colors.text }]}>
+            Quote <Text style={styles.italicTitle}>breakdown</Text>
+          </Text>
+        </View>
         <TouchableOpacity style={[styles.iconButton]}>
           <HelpCircle color={themePalette.hex_9ca3af} size={20} />
         </TouchableOpacity>
@@ -188,9 +187,6 @@ const QuoteBreakdownScreen = ({ onBackPress, onAccept, onDecline, quote }) => {
       <ScrollView contentContainerStyle={styles.scrollContainer} showsVerticalScrollIndicator={false}>
         {/* Title Section */}
         <View style={styles.titleContainer}>
-          <Text style={[styles.mainTitle, { color: colors.text }]}>
-            Quote <Text style={styles.italicTitle}>breakdown</Text>
-          </Text>
           <Text style={[styles.subTitle, { color: colors.muted }]}>
             #{effectiveQuote?.quoteId || 'Q-2026-0412'} · {effectiveQuote?.companyId ? `Company ${String(effectiveQuote.companyId).slice(-6)}` : 'Meridian Global Ventures GmbH'} {effectiveQuote?.isDummy ? '(Dummy)' : ''}
           </Text>
@@ -346,8 +342,8 @@ const QuoteBreakdownScreen = ({ onBackPress, onAccept, onDecline, quote }) => {
         </Text>
         {/* Decline quote - API: POST /quote/:companyId/decline - only when quote ready */}
         <TouchableOpacity
-          disabled={declining || !isReady}
-          style={{ marginTop: s(8), alignSelf: 'center', opacity: declining || !isReady ? 0.6 : 1 }}
+          disabled={declining}
+          style={{ marginTop: s(8), alignSelf: 'center', opacity: declining ? 0.6 : 1 }}
           onPress={() => setShowDeclineModal(true)}
         >
           <Text style={{ color: colors.danger, fontSize: font.bodySmall, fontWeight: '600' }}>
@@ -407,8 +403,18 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: s(16),
+    paddingHorizontal: s(12),
     paddingBottom: s(8),
+  },
+  headerTitleWrap: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerTitle: {
+    textAlign: 'center',
+    marginBottom: 0,
+    fontSize: font.display,
   },
   iconButton: {
     width: 36,
@@ -420,12 +426,8 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     borderWidth: 1,
     borderColor: themePalette.hex_1f2937,
   },
-  logoImage: {
-    width: 130,
-    height: 32,
-  },
   scrollContainer: {
-    paddingHorizontal: s(16),
+    paddingHorizontal: s(12),
     paddingBottom: s(110),
   },
   titleContainer: {
@@ -545,7 +547,7 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     right: 0,
     backgroundColor: themePalette.hex_070c16,
     paddingHorizontal: s(16),
-    paddingTop: s(12),
+    paddingTop: s(6),
     borderTopWidth: 1,
     borderTopColor: themePalette.hex_1e293b,
   },

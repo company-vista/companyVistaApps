@@ -1,14 +1,12 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import BackButton from './buttons/BackButton';
-import { AppLogo } from './AppLogo';
 import { s } from '../theme/responsive';
 
-export default function AuthHeader({ onBack, back, trailing, style, logoStyle }) {
+export default function AuthHeader({ onBack, back, trailing, style }) {
   return (
     <View style={[styles.headerRow, style]}>
       {back ?? (onBack ? <BackButton onPress={onBack} /> : null)}
-      <AppLogo style={logoStyle} />
       {trailing}
     </View>
   );

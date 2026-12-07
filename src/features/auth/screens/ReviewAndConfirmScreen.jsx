@@ -1,3 +1,4 @@
+import ContinueButton from '../../../components/buttons/ContinueButton';
 import { font } from '../../../theme/typography';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
@@ -552,7 +553,6 @@ export default function ReviewAndConfirmScreen({ navigation, route }) {
           }
         }}
         style={styles.header}
-        logoStyle={styles.topLogo}
         trailing={<View style={{ width: 38 }} />}
       />
 
@@ -793,11 +793,7 @@ export default function ReviewAndConfirmScreen({ navigation, route }) {
       </ScrollView>
 
       <View style={[styles.footerContainer, { paddingBottom: s(16) + insets.bottom }]}>
-        <TouchableOpacity style={[styles.confirmButton, (confirming || !isChecked) && { opacity: 0.5 }]} activeOpacity={0.8} onPress={handleConfirm} disabled={confirming || !isChecked}>
-          {/* quoted -> "Your Order" (OrderDetails pe le jata hai), fixed -> "Continue" (payment ke liye) */}
-          <Text style={styles.confirmButtonText}>{confirming ? 'Creating…' : loadingTotal ? 'Confirm & Continue' : isQuotedForBtn ? 'Your Order' : 'Continue'}</Text>
-          <Ionicons name="arrow-forward" size={18} color={colors.buttonText} />
-        </TouchableOpacity>
+        <ContinueButton label={confirming ? 'Creating?' : loadingTotal ? 'Confirm & Continue' : isQuotedForBtn ? 'Your Order' : 'Continue'} onPress={handleConfirm} disabled={confirming || !isChecked} loading={confirming} rightIcon={<Ionicons name="arrow-forward" size={18} color={colors.buttonText} />} />
 
         <Text style={styles.footerSubtext} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
           {isQuotedForBtn ? 'Your Order · Quote will be prepared' : <>Secure payment · <Text style={styles.footerSubtextBold}>100% refund if we can't form</Text></>}
@@ -810,7 +806,6 @@ export default function ReviewAndConfirmScreen({ navigation, route }) {
 const makeStyles = (colors, isDark) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   header: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: s(34), marginBottom: s(8), paddingHorizontal: s(16) },
-  topLogo: { width: 150, height: 38, resizeMode: 'contain', marginTop: s(10) },
   progressContainer: { flexDirection: 'row', paddingHorizontal: s(20), marginTop: s(6), marginBottom: s(10), gap: 8 },
   progressStepActive: { flex: 1, height: 3, backgroundColor: themePalette.hex_d4af37, borderRadius: 2 },
   scrollArea: { flex: 1 },

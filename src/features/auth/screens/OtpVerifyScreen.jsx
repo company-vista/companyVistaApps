@@ -19,6 +19,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import AuthHeader from '../../../components/AuthHeader';
 import { forgotPassword } from '../api/forgotPasswordApi';
 import { s } from '../../../theme/responsive';
+import ContinueButton from '../../../components/buttons/ContinueButton';
 import { useThemeColors, themePalette } from '../../../theme/colors';
 import { APP_FONT, font } from '../../../theme/typography';
 
@@ -118,7 +119,7 @@ export default function OtpVerifyScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
 
-          <AuthHeader onBack={() => navigation.goBack()} style={styles.headerRow} logoStyle={styles.topLogo} />
+          <AuthHeader onBack={() => navigation.goBack()} style={styles.headerRow} />
 
           <View style={styles.textSection}>
             <Text style={[styles.title, { color: colors.text }]}>
@@ -226,7 +227,6 @@ const styles = StyleSheet.create({
   keyboardView: { flex: 1 },
   scrollContent: { flexGrow: 1, paddingHorizontal: s(16), paddingBottom: s(20), justifyContent: 'space-between' },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: s(12), marginTop: s(10) },
-  topLogo: { width: 150, height: 38, resizeMode: 'contain', marginTop: s(10) },
   textSection: { alignItems: 'center', marginVertical: s(15) },
   title: { fontSize: font.displayMedium, fontWeight: '600', textAlign: 'center' },
   italicTitle: { fontStyle: 'italic', fontWeight: '400' },

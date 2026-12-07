@@ -101,7 +101,7 @@ function NotificationScreen() {
                     })}
                 </View>
 
-                {filteredNotifications.length > 0 ? (<View style={[styles.listCard,]}>
+                {filteredNotifications.length > 0 ? (<View style={styles.listCard}>
                     {filteredNotifications.map(item => (<Pressable key={item.id} onPress={async () => {
                         if (!item.isRead) {
                             setNotificationList(prev => prev.map(notification => notification.id === item.id
@@ -123,7 +123,7 @@ function NotificationScreen() {
                     }} onLongPress={() => {
                         setSelectedNotification(item);
                         setIsDeleteModalVisible(true);
-                    }} delayLongPress={500} style={[styles.notificationRow, { borderBottomColor: colors.border }]}>
+                    }} delayLongPress={500} style={[styles.notificationRow, { backgroundColor: colors.cardHighlight, borderColor: colors.border }]}>
                         <View style={[
                             styles.notificationIcon,
                             { backgroundColor: colors.accentSoft },
@@ -267,8 +267,8 @@ const styles = makeThemeStyles(() => StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         borderWidth: 1,
-        borderRadius: 22,
-        paddingHorizontal: s(24),
+        borderRadius: 10,
+        paddingHorizontal: s(28),
         paddingVertical: 10
     },
     activeFilterButton: {},
@@ -278,13 +278,12 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     },
     activeFilterButtonText: {},
     listCard: {
-        borderRadius: 18,
+        gap: 6,
         marginTop: 16,
-        paddingHorizontal: s(4),
     },
     emptyCard: {
         alignItems: 'center',
-        borderRadius: 18,
+        borderRadius: 10,
         marginTop: 24,
         paddingHorizontal: s(24),
         paddingVertical: 40,
@@ -313,10 +312,11 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     },
     notificationRow: {
         flexDirection: 'row',
-        gap: 14,
-        borderBottomWidth: 1,
-        borderBottomColor: themePalette.hex_e5e7eb,
-        paddingVertical: 16,
+        gap: 2,
+        borderWidth: 0.4,
+        borderRadius: 10,
+        paddingHorizontal: s(12),
+        paddingVertical: 8,
     },
     notificationIcon: {
         width: 44,

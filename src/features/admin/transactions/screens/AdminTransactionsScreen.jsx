@@ -948,7 +948,7 @@ const AdminTransactionsScreen = () => {
         <TouchableOpacity
           style={[styles.filterButton, filterVisible && styles.filterButtonActive]}
           onPress={() => setFilterVisible(value => !value)}>
-          <Ionicons name="options-outline" size={17} color={filterVisible ? colors.accent : colors.text} />
+            <Ionicons name="options-outline" size={17} color={filterVisible ? colors.buttonText : colors.text} />
           {filterBadgeCount > 0 ? (
             <View style={styles.filterCount}><Text style={styles.filterCountText}>{filterBadgeCount}</Text></View>
           ) : null}
@@ -1168,7 +1168,7 @@ const makeStyles = colors => StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 12,
     backgroundColor: colors.surface,
-    borderBottomWidth: 1,
+    borderBottomWidth: 0.4,
     borderBottomColor: colors.border,
   },
   backButton: {
@@ -1200,28 +1200,28 @@ const makeStyles = colors => StyleSheet.create({
   },
   searchBox: {
     flex: 1,
-    minHeight: 42,
+    minHeight: 48,
     backgroundColor: colors.inputBackground,
     borderColor: colors.inputBorder,
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderRadius: 11,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 11,
     gap: 8,
   },
-  searchInput: { flex: 1, color: colors.text, fontSize: font.sm, paddingVertical: 8 },
+  searchInput: { flex: 1, color: colors.text, fontSize: font.md, paddingVertical: 8 },
   filterButton: {
-    width: 42,
-    height: 42,
+    width: 46,
+    height: 48,
     borderRadius: 11,
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderColor: colors.inputBorder,
     backgroundColor: colors.surface,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  filterButtonActive: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
+    filterButtonActive: { backgroundColor: colors.buttonBackground, borderColor: colors.buttonBackground },
   filterCount: {
     position: 'absolute',
     top: -4,
@@ -1239,7 +1239,7 @@ const makeStyles = colors => StyleSheet.create({
     marginBottom: 8,
     backgroundColor: colors.surface,
     borderRadius: 13,
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderColor: colors.border,
     padding: 12,
   },
@@ -1248,7 +1248,7 @@ const makeStyles = colors => StyleSheet.create({
   filterDateField: { flex: 1 },
   dateInput: {
     height: 36,
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderColor: colors.inputBorder,
     borderRadius: 8,
     color: colors.text,
@@ -1267,13 +1267,13 @@ const makeStyles = colors => StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 7,
     borderRadius: 20,
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  filterChipActive: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
-  filterChipText: { color: colors.muted, fontSize: font.xs, textTransform: 'capitalize' },
-  filterChipTextActive: { color: colors.accent, fontWeight: '700' },
+    filterChipActive: { borderColor: colors.buttonBackground, backgroundColor: colors.buttonBackground },
+    filterChipText: { color: colors.muted, fontSize: font.xs, textTransform: 'capitalize' },
+    filterChipTextActive: { color: colors.buttonText, fontWeight: '700' },
   filterFooter: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -1297,7 +1297,7 @@ const makeStyles = colors => StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: 12,
     padding: 9,
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderColor: colors.border,
   },
   statMain: { flexDirection: 'row', alignItems: 'center', gap: 7 },
@@ -1315,7 +1315,7 @@ const makeStyles = colors => StyleSheet.create({
   emptyContent: { flexGrow: 1 },
   transactionCard: {
     backgroundColor: colors.surface,
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderColor: colors.border,
     borderRadius: 14,
     padding: 13,
@@ -1398,7 +1398,7 @@ const makeStyles = colors => StyleSheet.create({
   emptyActionText: { color: colors.buttonText, fontSize: font.small, fontWeight: '700' },
   pagination: {
     backgroundColor: colors.surface,
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderColor: colors.border,
     borderRadius: 12,
     padding: 12,
@@ -1416,7 +1416,7 @@ const makeStyles = colors => StyleSheet.create({
     alignItems: 'center',
     gap: 3,
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderColor: colors.border,
     paddingHorizontal: 10,
     paddingVertical: 7,
@@ -1448,7 +1448,7 @@ const makeStyles = colors => StyleSheet.create({
   modalBody: { padding: 15 },
   formCard: {
     backgroundColor: colors.surface,
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderColor: colors.border,
     borderRadius: 14,
     padding: 14,
@@ -1465,7 +1465,7 @@ const makeStyles = colors => StyleSheet.create({
   },
   formInput: {
     minHeight: 42,
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderColor: colors.inputBorder,
     borderRadius: 9,
     backgroundColor: colors.inputBackground,
@@ -1482,7 +1482,7 @@ const makeStyles = colors => StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 7,
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
@@ -1528,7 +1528,7 @@ const makeStyles = colors => StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 5,
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderColor: colors.inputBorder,
     alignItems: 'center',
     justifyContent: 'center',

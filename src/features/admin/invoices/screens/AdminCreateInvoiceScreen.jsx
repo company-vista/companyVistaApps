@@ -652,16 +652,16 @@ const AdminCreateInvoiceScreen = () => {
               style={[
                 styles.choice,
                 columns === 2 && styles.choiceHalf,
-                {
-                  borderColor: active ? colors.accent : colors.border,
-                  backgroundColor: active ? colors.accentSoft : colors.surface,
-                },
-              ]}
-              onPress={() => onSelect(value)}
-              activeOpacity={0.75}>
-              <Text style={[styles.choiceText, { color: active ? colors.accent : colors.muted }]}>
-                {title}
-              </Text>
+                  {
+                    borderColor: active ? colors.buttonBackground : colors.border,
+                    backgroundColor: active ? colors.buttonBackground : colors.surface,
+                  },
+                ]}
+                onPress={() => onSelect(value)}
+                activeOpacity={0.75}>
+                <Text style={[styles.choiceText, { color: active ? colors.buttonText : colors.muted }]}>
+                  {title}
+                </Text>
             </TouchableOpacity>
           );
         })}
@@ -745,20 +745,20 @@ const AdminCreateInvoiceScreen = () => {
                 return (
                   <TouchableOpacity
                     key={option.value}
-                    style={[styles.typeCard, {
-                      borderColor: active ? colors.accent : colors.border,
-                      backgroundColor: active ? colors.accentSoft : colors.surface,
-                    }]}
-                    onPress={() => changeInvoiceType(option.value)}
-                    activeOpacity={0.75}>
-                    <Ionicons
-                      name={option.icon}
-                      size={20}
-                      color={active ? colors.accent : colors.muted}
-                    />
-                    <Text style={[styles.typeTitle, { color: active ? colors.accent : colors.text }]}>{option.title}</Text>
-                    <Text style={[styles.typeSubtitle, { color: colors.muted }]}>{option.subtitle}</Text>
-                    {active ? <Ionicons name="checkmark-circle" size={17} color={colors.accent} style={styles.typeCheck} /> : null}
+                      style={[styles.typeCard, {
+                        borderColor: active ? colors.buttonBackground : colors.border,
+                        backgroundColor: active ? colors.buttonBackground : colors.surface,
+                      }]}
+                      onPress={() => changeInvoiceType(option.value)}
+                      activeOpacity={0.75}>
+                      <Ionicons
+                        name={option.icon}
+                        size={20}
+                        color={active ? colors.buttonText : colors.muted}
+                      />
+                      <Text style={[styles.typeTitle, { color: active ? colors.buttonText : colors.text }]}>{option.title}</Text>
+                      <Text style={[styles.typeSubtitle, { color: active ? colors.buttonText : colors.muted, opacity: active ? 0.85 : 1 }]}>{option.subtitle}</Text>
+                      {active ? <Ionicons name="checkmark-circle" size={17} color={colors.buttonText} style={styles.typeCheck} /> : null}
                   </TouchableOpacity>
                 );
               })}
@@ -1350,7 +1350,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     marginBottom: 14,
-    borderWidth: 1,
+    borderWidth: 0.4,
   },
   sectionHeader: {
     flexDirection: 'row',
@@ -1386,7 +1386,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 112,
     borderRadius: 12,
-    borderWidth: 1.5,
+    borderWidth: 0.4,
     padding: 10,
     alignItems: 'flex-start',
     justifyContent: 'center',
@@ -1419,7 +1419,7 @@ const styles = StyleSheet.create({
   },
   input: {
     minHeight: 44,
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -1445,7 +1445,7 @@ const styles = StyleSheet.create({
     flexBasis: 0,
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderRadius: 9,
     paddingHorizontal: 9,
     paddingVertical: 8,
@@ -1469,7 +1469,7 @@ const styles = StyleSheet.create({
   selectedCompany: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderRadius: 12,
     padding: 12,
   },
@@ -1503,7 +1503,7 @@ const styles = StyleSheet.create({
   resultList: {
     borderRadius: 12,
     overflow: 'hidden',
-    borderWidth: 1,
+    borderWidth: 0.4,
     marginBottom: 8,
   },
   resultRow: {
@@ -1512,7 +1512,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 10,
     paddingVertical: 8,
-    borderBottomWidth: 1,
+    borderBottomWidth: 0.4,
   },
   resultIcon: {
     width: 34,
@@ -1551,7 +1551,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   itemCard: {
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderRadius: 13,
     padding: 12,
     marginBottom: 10,
@@ -1582,7 +1582,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 9,
-    borderWidth: 1,
+    borderWidth: 0.4,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1590,7 +1590,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingTop: 10,
-    borderTopWidth: 1,
+    borderTopWidth: 0.4,
   },
   lineTotalLabel: {
     fontSize: font.xs,
@@ -1605,7 +1605,7 @@ const styles = StyleSheet.create({
     minHeight: 42,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderStyle: 'dashed',
     borderRadius: 10,
     marginTop: 2,
@@ -1625,7 +1625,7 @@ const styles = StyleSheet.create({
     width: 22,
     height: 22,
     borderRadius: 6,
-    borderWidth: 1,
+    borderWidth: 0.4,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 10,
@@ -1663,7 +1663,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   grandTotalRow: {
-    borderTopWidth: 1,
+    borderTopWidth: 0.4,
     marginTop: 5,
     paddingTop: 11,
   },
@@ -1684,7 +1684,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   previewCard: {
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderRadius: 14,
     padding: 16,
     marginBottom: 14,

@@ -113,7 +113,6 @@ const RegistrationProgressScreen = ({ navigation, route, onActive }) => {
       <AuthHeader
         back={<View style={{ opacity: isLockedPending ? 0.4 : 1 }}><BackButton onPress={handleBack} disabled={false} /></View>}
         style={styles.headerRow}
-        logoStyle={styles.topLogo}
         trailing={<View style={{ width: 38, alignItems: 'center' }}>{isLockedPending ? <Clock size={14} color={themePalette.hex_eab308} /> : null}</View>}
       />
       {isLockedPending ? <Text style={{ color: themePalette.hex_eab308, fontSize: font.small, textAlign: 'center', marginBottom: 8 }}>Status: pending — waiting for active</Text> : null}
@@ -314,7 +313,6 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     backgroundColor: themePalette.hex_070c15,
   },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8, marginTop: 34 },
-  topLogo: { width: 150, height: 38, resizeMode: 'contain', marginTop: 10 },
   scrollContent: {
     paddingHorizontal: s(16),
     paddingVertical: 16,

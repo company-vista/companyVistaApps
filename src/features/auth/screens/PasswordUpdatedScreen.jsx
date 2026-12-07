@@ -1,3 +1,4 @@
+import ContinueButton from '../../../components/buttons/ContinueButton';
 ﻿import React from 'react';
 import {
   StyleSheet,
@@ -14,7 +15,6 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { s } from '../../../theme/responsive';
 import { useThemeColors, themePalette } from '../../../theme/colors';
 import { font } from '../../../theme/typography';
-import { AppLogo } from '../../../components/AppLogo';
 
 const PasswordUpdatedScreen = () => {
   const navigation = useNavigation();
@@ -39,8 +39,7 @@ const PasswordUpdatedScreen = () => {
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
 
         <View style={styles.logoSection}>
-          <AppLogo />
-        </View>
+</View>
 
         <View style={styles.heroSection}>
           <View style={[styles.outerCircle, { borderColor: isDark ? themePalette.hex_064e3b : themePalette.rgba_16_185_129_0_3, backgroundColor: isDark ? themePalette.rgba_6_78_59_0_1 : themePalette.rgba_16_185_129_0_08 }]}>
@@ -84,10 +83,7 @@ const PasswordUpdatedScreen = () => {
         </View>
 
         <View style={styles.footer}>
-          <TouchableOpacity style={[styles.submitButton, !isDark && { backgroundColor: themePalette.hex_2563eb }]} activeOpacity={0.8} onPress={handleContinue}>
-            <Text style={[styles.submitButtonText, !isDark && { color: themePalette.hex_ffffff }]}>Continue to Log In</Text>
-            <Text style={[styles.arrowIcon, !isDark && { color: themePalette.hex_ffffff }]}>→</Text>
-          </TouchableOpacity>
+          <ContinueButton label="Continue to Log In ?" onPress={handleContinue} />
         </View>
 
       </ScrollView>

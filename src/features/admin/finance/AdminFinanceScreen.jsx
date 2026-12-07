@@ -77,7 +77,7 @@ export default AdminFinanceScreen;
 const makeStyles = colors => StyleSheet.create({
   container: {
     backgroundColor: 'transparent',
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderRadius: 12,
     padding: 12,
     marginBottom: 16,

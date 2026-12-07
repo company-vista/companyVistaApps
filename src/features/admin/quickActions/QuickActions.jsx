@@ -82,7 +82,7 @@ const makeStyles = colors => StyleSheet.create({
   },
   quickActionsSection: {
     marginTop: 10,
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderRadius: 12,
     padding: 12,
   },

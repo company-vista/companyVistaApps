@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BackButton from '../../../components/buttons/BackButton';
-import { AppLogo } from '../../../components/AppLogo';
+import ContinueButton from '../../../components/buttons/ContinueButton';
 import { APP_FONT, font } from '../../../theme/typography';
 import { themePalette, useThemeColors } from '../../../theme/colors';
 
@@ -257,7 +257,6 @@ export default function CompanyPurposeScreen({ navigation, route }) {
       {/* Top Navigation Bar */}
       <View style={styles.header}>
         <BackButton onPress={() => { if (navigation.canGoBack()) navigation.goBack(); else navigation.navigate('RegistrationLanding'); }} />
-        <AppLogo style={styles.topLogo} />
       </View>
 
       <ScrollView
@@ -317,14 +316,10 @@ export default function CompanyPurposeScreen({ navigation, route }) {
       </ScrollView>
 
       <View style={[styles.bottomContainer, { paddingBottom: s(20) + insets.bottom, backgroundColor: colors.background }]}>
-        <TouchableOpacity
-          style={[styles.nextButton, !isDark && { backgroundColor: themePalette.hex_2563eb }, !selectedId && { backgroundColor: isDark ? themePalette.hex_1e293b : '#E2E8F0', opacity: 0.8 }]}
-          activeOpacity={0.8}
-          disabled={!selectedId}
-          onPress={() => navigation.navigate('CustomerLocation', { ...(route?.params || {}), purpose: selectedId })}
-        >
-          <Text style={[styles.nextButtonText, !isDark && { color: themePalette.hex_ffffff }, !selectedId && { color: isDark ? themePalette.hex_64748b : colors.subtle }]}>Next  →</Text>
-        </TouchableOpacity>
+        <ContinueButton label="Next ?" onPress={() => {
+          const selected = PURPOSES.find(p => (p.code || p.id) === selectedId);
+          navigation.navigate('CustomerLocation', { ...(route?.params || {}), purposeCode: selectedId, purposeLabel: selected?.name || selected?.title });
+        }} disabled={!selectedId} />
 
         <TouchableOpacity style={styles.skipButton} activeOpacity={0.7} onPress={() => navigation.navigate('RegisterJurisdiction')}>
           <Text style={[styles.skipText, { color: colors.muted }]}>
@@ -340,7 +335,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  topLogo: { width: 150, height: 38, resizeMode: 'contain', marginTop: s(10) },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

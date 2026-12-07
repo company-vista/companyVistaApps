@@ -16,6 +16,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppSelector } from '../../../store/hooks';
+import { useThemeColors } from '../../../theme/colors';
 import {
   fetchCompaniesWithoutDocuments,
   setMissingDocumentFlag,
@@ -32,26 +33,29 @@ const formatDate = value => {
   });
 };
 
-const getStatusStyle = status => {
+const getStatusStyle = (status, colors, isDark) => {
   switch (String(status || '').toLowerCase()) {
     case 'active':
-      return { color: '#15803D', backgroundColor: '#DCFCE7' };
+      return isDark ? { color: '#34D399', backgroundColor: 'rgba(16,185,129,0.15)' } : { color: '#15803D', backgroundColor: '#DCFCE7' };
     case 'pending':
-      return { color: '#B45309', backgroundColor: '#FEF3C7' };
+      return isDark ? { color: '#FBBF24', backgroundColor: 'rgba(234,179,8,0.15)' } : { color: '#B45309', backgroundColor: '#FEF3C7' };
     case 'in review':
-      return { color: '#6D28D9', backgroundColor: '#EDE9FE' };
+      return isDark ? { color: '#A78BFA', backgroundColor: 'rgba(139,92,246,0.15)' } : { color: '#6D28D9', backgroundColor: '#EDE9FE' };
     case 'rejected':
-      return { color: '#B91C1C', backgroundColor: '#FEE2E2' };
+      return isDark ? { color: '#F87171', backgroundColor: 'rgba(239,68,68,0.15)' } : { color: '#B91C1C', backgroundColor: '#FEE2E2' };
     case 'inactive':
-      return { color: '#475569', backgroundColor: '#F1F5F9' };
+      return isDark ? { color: colors.muted, backgroundColor: colors.surfaceAlt || colors.surface } : { color: '#475569', backgroundColor: '#F1F5F9' };
     default:
-      return { color: '#475569', backgroundColor: '#F1F5F9' };
+      return isDark ? { color: colors.muted, backgroundColor: colors.surfaceAlt || colors.surface } : { color: '#475569', backgroundColor: '#F1F5F9' };
   }
 };
 
 const AdminCompaniesWithoutDocumentsScreen = () => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
+  const colors = useThemeColors();
+  const isDark = colors.mode === 'dark';
+  const styles = useMemo(() => makeStyles(colors, isDark), [colors, isDark]);
   const token = useAppSelector(state => state.auth.token);
   const [companies, setCompanies] = useState([]);
   const [totalCompanies, setTotalCompanies] = useState(0);
@@ -141,7 +145,7 @@ const AdminCompaniesWithoutDocumentsScreen = () => {
   };
 
   const renderCompany = ({ item }) => {
-    const status = getStatusStyle(item.registrationStatus);
+    const status = getStatusStyle(item.registrationStatus, colors, isDark);
     const selected = Boolean(item.missingDocumentFlagged);
     const location = [item.countryOfIncorporation, item.stateOfRegistration]
       .filter(Boolean)
@@ -206,13 +210,13 @@ const AdminCompaniesWithoutDocumentsScreen = () => {
             onPress={() => toggleSelected(item)}
           >
             {updatingCompanyId === item._id ? (
-              <ActivityIndicator size="small" color="#4F46E5" />
+              <ActivityIndicator size="small" color={colors.accent} />
             ) : (
               <View
                 style={[styles.checkbox, selected && styles.checkboxSelected]}
               >
                 {selected ? (
-                  <Ionicons name="checkmark" size={14} color="#FFFFFF" />
+                  <Ionicons name="checkmark" size={14} color={colors.buttonText} />
                 ) : null}
               </View>
             )}
@@ -234,7 +238,7 @@ const AdminCompaniesWithoutDocumentsScreen = () => {
               })
             }
           >
-            <Ionicons name="cloud-upload-outline" size={16} color="#FFFFFF" />
+            <Ionicons name="cloud-upload-outline" size={16} color={colors.buttonText} />
             <Text style={styles.uploadButtonText}>Upload</Text>
           </TouchableOpacity>
         </View>
@@ -261,7 +265,7 @@ const AdminCompaniesWithoutDocumentsScreen = () => {
 
   return (
     <View style={styles.screen}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F8FAFC" />
+      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
       <View
         style={[styles.header, { paddingTop: Math.max(insets.top, 10) + 8 }]}
       >
@@ -271,7 +275,7 @@ const AdminCompaniesWithoutDocumentsScreen = () => {
           accessibilityLabel="Go back"
           onPress={() => navigation.goBack()}
         >
-          <Ionicons name="arrow-back" size={21} color="#1E293B" />
+          <Ionicons name="arrow-back" size={21} color={colors.text} />
         </TouchableOpacity>
         <View style={styles.headerCopy}>
           <Text style={styles.title}>Missing Documents</Text>
@@ -287,9 +291,9 @@ const AdminCompaniesWithoutDocumentsScreen = () => {
           disabled={refreshing}
         >
           {refreshing ? (
-            <ActivityIndicator size="small" color="#4F46E5" />
+            <ActivityIndicator size="small" color={colors.accent} />
           ) : (
-            <Ionicons name="refresh-outline" size={20} color="#4F46E5" />
+            <Ionicons name="refresh-outline" size={20} color={colors.accent} />
           )}
         </TouchableOpacity>
       </View>
@@ -304,14 +308,14 @@ const AdminCompaniesWithoutDocumentsScreen = () => {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={() => loadCompanies(true)}
-            tintColor="#4F46E5"
-            colors={['#4F46E5']}
+            tintColor={colors.accent}
+            colors={[colors.accent]}
           />
         }
       >
         <View style={styles.summaryCard}>
           <View style={styles.summaryIcon}>
-            <Ionicons name="document-text-outline" size={21} color="#4F46E5" />
+            <Ionicons name="document-text-outline" size={21} color={colors.accent} />
           </View>
           <Text style={styles.summaryText}>
             <Text style={styles.summaryCount}>{companies.length}</Text>
@@ -322,13 +326,13 @@ const AdminCompaniesWithoutDocumentsScreen = () => {
         </View>
 
         <View style={styles.searchWrap}>
-          <Ionicons name="search-outline" size={18} color="#94A3B8" />
+          <Ionicons name="search-outline" size={18} color={colors.subtle} />
           <TextInput
             style={styles.searchInput}
             value={search}
             onChangeText={setSearch}
             placeholder="Search company name"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={colors.subtle}
             returnKeyType="search"
           />
           {search ? (
@@ -337,14 +341,14 @@ const AdminCompaniesWithoutDocumentsScreen = () => {
               accessibilityLabel="Clear search"
               onPress={() => setSearch('')}
             >
-              <Ionicons name="close-circle" size={18} color="#94A3B8" />
+              <Ionicons name="close-circle" size={18} color={colors.subtle} />
             </TouchableOpacity>
           ) : null}
         </View>
 
         {error ? (
           <View style={styles.errorCard}>
-            <Ionicons name="alert-circle-outline" size={20} color="#B91C1C" />
+            <Ionicons name="alert-circle-outline" size={20} color={colors.danger} />
             <View style={styles.errorCopy}>
               <Text style={styles.errorText}>{error}</Text>
               <TouchableOpacity onPress={() => loadCompanies()}>
@@ -355,7 +359,7 @@ const AdminCompaniesWithoutDocumentsScreen = () => {
         ) : null}
         {loading ? (
           <View style={styles.loadingState}>
-            <ActivityIndicator size="large" color="#4F46E5" />
+            <ActivityIndicator size="large" color={colors.accent} />
             <Text style={styles.loadingText}>Loading companies...</Text>
           </View>
         ) : filteredCompanies.length === 0 && !error ? (
@@ -363,7 +367,7 @@ const AdminCompaniesWithoutDocumentsScreen = () => {
             <Ionicons
               name="checkmark-circle-outline"
               size={34}
-              color="#16A34A"
+              color={colors.success || "#16A34A"}
             />
             <Text style={styles.emptyText}>
               {companies.length
@@ -396,38 +400,38 @@ const AdminCompaniesWithoutDocumentsScreen = () => {
 
 export default AdminCompaniesWithoutDocumentsScreen;
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F8FAFC' },
+const makeStyles = (colors, isDark) => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 14,
     paddingBottom: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: colors.border,
   },
   backButton: { padding: 6, marginRight: 8 },
   headerCopy: { flex: 1 },
-  title: { color: '#0F172A', fontSize: font.md, fontWeight: '800' },
-  subtitle: { color: '#64748B', fontSize: font.xs, marginTop: 2 },
+  title: { color: colors.text, fontSize: font.md, fontWeight: '800' },
+  subtitle: { color: colors.muted, fontSize: font.xs, marginTop: 2 },
   refreshButton: {
     width: 38,
     height: 38,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 10,
-    backgroundColor: '#EEF2FF',
+    backgroundColor: isDark ? colors.surfaceAlt || colors.surface : '#EEF2FF',
   },
   content: { padding: 16 },
   summaryCard: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: 14,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
     marginBottom: 12,
   },
   summaryIcon: {
@@ -436,64 +440,64 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 12,
-    backgroundColor: '#EEF2FF',
+    backgroundColor: isDark ? colors.surfaceAlt || colors.surface : '#EEF2FF',
     marginRight: 11,
   },
-  summaryText: { flex: 1, color: '#475569', fontSize: font.sm, lineHeight: 20 },
-  summaryCount: { color: '#0F172A', fontWeight: '800' },
+  summaryText: { flex: 1, color: colors.muted, fontSize: font.sm, lineHeight: 20 },
+  summaryCount: { color: colors.text, fontWeight: '800' },
   searchWrap: {
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: 44,
     paddingHorizontal: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: colors.border,
     marginBottom: 14,
   },
   searchInput: {
     flex: 1,
     paddingVertical: 9,
     paddingHorizontal: 8,
-    color: '#0F172A',
+    color: colors.text,
     fontSize: font.sm,
   },
   section: {
     marginBottom: 14,
     padding: 13,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   sectionHeader: { marginBottom: 10 },
   sectionTitleWrap: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  sectionTitle: { color: '#0F172A', fontSize: font.base, fontWeight: '800' },
+  sectionTitle: { color: colors.text, fontSize: font.base, fontWeight: '800' },
   sectionCount: {
-    color: '#475569',
+    color: colors.muted,
     fontSize: font.xs,
     fontWeight: '700',
-    backgroundColor: '#F1F5F9',
+    backgroundColor: isDark ? colors.surfaceAlt || colors.surface : '#F1F5F9',
     overflow: 'hidden',
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 10,
   },
-  sectionSubtitle: { color: '#64748B', fontSize: font.xs, marginTop: 4 },
+  sectionSubtitle: { color: colors.muted, fontSize: font.xs, marginTop: 4 },
   companyCard: {
     padding: 11,
     marginTop: 8,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderWidth: 0.4,
+    borderColor: colors.border,
     borderRadius: 10,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
   },
-  selectedCard: { backgroundColor: '#EEF2FF', borderColor: '#C7D2FE' },
+  selectedCard: { backgroundColor: isDark ? colors.surfaceAlt || colors.surface : '#EEF2FF', borderColor: '#C7D2FE' },
   companyTitleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   companyName: {
     flex: 1,
-    color: '#0F172A',
+    color: colors.text,
     fontSize: font.sm,
     fontWeight: '700',
   },
@@ -503,15 +507,15 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     textTransform: 'capitalize',
   },
-  companyMeta: { color: '#64748B', fontSize: font.xs, marginTop: 5 },
+  companyMeta: { color: colors.muted, fontSize: font.xs, marginTop: 5 },
   cardActions: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     marginTop: 10,
     paddingTop: 9,
-    borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopWidth: 0.4,
+    borderTopColor: colors.border,
   },
   selectAction: {
     flexDirection: 'row',
@@ -525,13 +529,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#94A3B8',
+    borderColor: colors.border,
     borderRadius: 5,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     marginRight: 7,
   },
-  checkboxSelected: { backgroundColor: '#4F46E5', borderColor: '#4F46E5' },
-  selectText: { color: '#475569', fontSize: font.xs, fontWeight: '600' },
+  checkboxSelected: { backgroundColor: colors.accent, borderColor: colors.accent },
+  selectText: { color: colors.muted, fontSize: font.xs, fontWeight: '600' },
   uploadButton: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -539,28 +543,28 @@ const styles = StyleSheet.create({
     paddingHorizontal: 11,
     paddingVertical: 8,
     borderRadius: 8,
-    backgroundColor: '#4F46E5',
+    backgroundColor: colors.accent,
   },
-  uploadButtonText: { color: '#FFFFFF', fontSize: font.xs, fontWeight: '700' },
+  uploadButtonText: { color: colors.buttonText, fontSize: font.xs, fontWeight: '700' },
   emptySectionText: {
-    color: '#64748B',
+    color: colors.muted,
     fontSize: font.sm,
     textAlign: 'center',
     paddingVertical: 14,
   },
   loadingState: { alignItems: 'center', paddingVertical: 35 },
-  loadingText: { color: '#64748B', fontSize: font.sm, marginTop: 10 },
+  loadingText: { color: colors.muted, fontSize: font.sm, marginTop: 10 },
   emptyCard: {
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 34,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: colors.border,
   },
   emptyText: {
-    color: '#64748B',
+    color: colors.muted,
     fontSize: font.sm,
     textAlign: 'center',
     marginTop: 9,
@@ -571,12 +575,12 @@ const styles = StyleSheet.create({
     padding: 12,
     marginBottom: 12,
     borderRadius: 10,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: isDark ? 'rgba(239,68,68,0.12)' : '#FEF2F2',
   },
   errorCopy: { flex: 1, marginLeft: 8 },
-  errorText: { color: '#B91C1C', fontSize: font.xs },
+  errorText: { color: colors.danger, fontSize: font.xs },
   retryText: {
-    color: '#1D4ED8',
+    color: colors.accent,
     fontSize: font.xs,
     fontWeight: '700',
     marginTop: 7,

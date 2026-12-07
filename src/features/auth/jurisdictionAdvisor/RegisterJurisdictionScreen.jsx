@@ -14,7 +14,7 @@ import {
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BackButton from '../../../components/buttons/BackButton';
-import { AppLogo } from '../../../components/AppLogo';
+import ContinueButton from '../../../components/buttons/ContinueButton';
 import { APP_FONT, font } from '../../../theme/typography';
 import { COUNTRIES, getCountryPriceLabel } from '../../../constants/countries';
 import { useThemeColors, themePalette } from '../../../theme/colors';
@@ -1024,7 +1024,7 @@ export default function RegisterJurisdictionScreen({ navigation, route }) {
     : allCountries;
   const filteredCountries = selectedCountry ? baseFiltered.filter(c => c.id === selectedCountry) : baseFiltered;
 
-  const handleContinue = () => {
+  const handleNextAction = () => {
     const stateName = usStates.find(s => (s.code || s.id) === selectedState)?.name || selectedState;
     const selectedCountryObj = allCountries.find(c => c.id === selectedCountry);
     const countryPriceRaw = selectedCountryObj?.price || '';
@@ -1047,8 +1047,7 @@ export default function RegisterJurisdictionScreen({ navigation, route }) {
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
       <View style={styles.header}>
         <BackButton onPress={() => { if (navigation.canGoBack()) navigation.goBack(); else navigation.navigate('RegistrationLanding'); }} />
-        <AppLogo style={styles.topLogo} />
-      </View>
+</View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <Animated.View style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}>
@@ -1224,23 +1223,13 @@ export default function RegisterJurisdictionScreen({ navigation, route }) {
       </ScrollView>
 
       <View style={[styles.bottomBar, { paddingBottom: s(12) + insets.bottom, backgroundColor: colors.background, borderTopColor: isDark ? themePalette.hex_1e293b : colors.border }]}>
-        <TouchableOpacity
-          style={[styles.submitButton, (!selectedCountry || (selectedCountry === 'US' && !selectedState)) && styles.submitButtonDisabled]}
-          activeOpacity={0.8}
-          disabled={!selectedCountry || (selectedCountry === 'US' && !selectedState)}
-          onPress={handleContinue}
-        >
-          <Text style={styles.submitButtonText}>
-            {!selectedCountry ? 'Select a country to continue' : selectedCountry === 'US' && !selectedState ? 'Select a state to continue' : `Continue with ${usStates.find(s => (s.code || s.id) === selectedState)?.name || selectedState || allCountries.find(c => c.id === selectedCountry)?.name}  →`}
-          </Text>
-        </TouchableOpacity>
+        <ContinueButton label="Next ?" onPress={handleNextAction} disabled={!selectedCountry || (selectedCountry === 'US' && !selectedState)} />
       </View>
     </SafeAreaView>
   );
 }
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  topLogo: { width: 150, height: 38, resizeMode: 'contain', marginTop: s(10) },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: s(8), paddingHorizontal: s(10), paddingVertical: s(12), marginTop: s(24) },
   scrollContent: { paddingHorizontal: s(16), paddingBottom: s(90) },
   title: { fontSize: font.hero, fontWeight: '500', lineHeight: 34, marginTop: s(8) },

@@ -700,7 +700,7 @@ const styles = StyleSheet.create({
   heroCard: {
     padding: s(14),
     borderRadius: s(14),
-    borderWidth: 1,
+    borderWidth: 0.4,
     marginBottom: s(18),
   },
   heroTop: { flexDirection: 'row', alignItems: 'center' },
@@ -747,7 +747,7 @@ const styles = StyleSheet.create({
   },
   sectionCard: {
     borderRadius: s(14),
-    borderWidth: 1,
+    borderWidth: 0.4,
     padding: s(14),
     marginBottom: s(18),
   },
@@ -783,7 +783,7 @@ const styles = StyleSheet.create({
   messageBox: {
     padding: s(12),
     borderRadius: s(10),
-    borderWidth: 1,
+    borderWidth: 0.4,
   },
   messageText: { fontSize: font.sm, lineHeight: s(21) },
   block: { marginTop: s(14) },
@@ -815,7 +815,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: s(12),
     paddingVertical: s(10),
     borderRadius: s(11),
-    borderWidth: 1.5,
+    borderWidth: 0.4,
   },
   statusOptionCopy: { flex: 1 },
   statusOptionLabel: { fontSize: font.sm, fontWeight: '700' },
@@ -825,7 +825,7 @@ const styles = StyleSheet.create({
     minHeight: s(96),
     padding: s(11),
     borderRadius: s(10),
-    borderWidth: 1,
+    borderWidth: 0.4,
     fontSize: font.sm,
   },
   saveButton: {
@@ -869,7 +869,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: s(11),
     paddingVertical: s(9),
     borderRadius: s(10),
-    borderWidth: 1,
+    borderWidth: 0.4,
     fontSize: font.sm,
   },
   sendButton: {

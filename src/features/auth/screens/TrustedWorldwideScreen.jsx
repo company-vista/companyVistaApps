@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import ContinueButton from '../../../components/buttons/ContinueButton';
 import AuthHeader from '../../../components/AuthHeader';
 import { useThemeColors, themePalette, makeThemeStyles } from '../../../theme/colors';
 import { s } from '../../../theme/responsive';
@@ -35,7 +36,7 @@ const TrustedWorldwideScreen = ({ navigation }) => {
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} transparent backgroundColor="transparent" />
       <ScrollView contentContainerStyle={[styles.scrollContent, { paddingBottom: s(16) }]} showsVerticalScrollIndicator={false}>
 
-        <AuthHeader onBack={() => navigation.goBack()} style={styles.headerRow} logoStyle={styles.topLogo} />
+        <AuthHeader onBack={() => navigation.goBack()} style={styles.headerRow} />
 
         <Animated.View style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}>
 
@@ -118,9 +119,7 @@ const TrustedWorldwideScreen = ({ navigation }) => {
       </ScrollView>
 
       <View style={[styles.footerBar, { paddingBottom: s(12) + insets.bottom }]}>
-        <TouchableOpacity style={styles.getStartedBtn} activeOpacity={0.8} onPress={() => navigation.navigate('RegistrationLanding')}>
-          <Text style={styles.btnText}>Get Started →</Text>
-        </TouchableOpacity>
+        <ContinueButton label="Get Started ?" onPress={() => navigation.navigate('RegistrationLanding')} />
       </View>
     </SafeAreaView>
   );
@@ -143,7 +142,6 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     backgroundColor: 'transparent',
   },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: s(16), marginTop: s(16) },
-  topLogo: { width: 150, height: 38, marginTop: s(10), resizeMode: 'contain' },
   counterSection: {
     flexDirection: 'row',
     alignItems: 'center',

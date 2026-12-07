@@ -17,6 +17,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import Toast from 'react-native-toast-message';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import BackButton from '../../../components/buttons/BackButton';
+import ContinueButton from '../../../components/buttons/ContinueButton';
 import { forgotPassword, saveResetPasswordContext } from '../api/forgotPasswordApi';
 import { s } from '../../../theme/responsive';
 import { useThemeColors, themePalette } from '../../../theme/colors';
@@ -155,27 +156,12 @@ export default function ForgotPasswordScreen() {
           </View>
 
           <View style={styles.footer}>
-            <TouchableOpacity
-              style={[styles.submitButton, !isDark && { backgroundColor: themePalette.hex_2563eb }, loading && { opacity: 0.7 }]}
+            <ContinueButton
+              label={linkSent ? 'Link sent - check your email ✓' : accountType === 'admin' ? 'Send Reset Link →' : 'Send Verification Code →'}
               onPress={handleSubmit}
               disabled={loading || linkSent}
-              activeOpacity={0.85}>
-              {loading ? (
-                <ActivityIndicator color={isDark ? themePalette.hex_070a12 : themePalette.hex_ffffff} />
-              ) : linkSent ? (
-                <>
-                  <Text style={[styles.submitButtonText, !isDark && { color: themePalette.hex_ffffff }]}>Link sent — check your email</Text>
-                  <Text style={[styles.arrowIcon, !isDark && { color: themePalette.hex_ffffff }]}>✓</Text>
-                </>
-              ) : (
-                <>
-                  <Text style={[styles.submitButtonText, !isDark && { color: themePalette.hex_ffffff }]}>
-                    {accountType === 'admin' ? 'Send Reset Link' : 'Send Verification Code'}
-                  </Text>
-                  <Text style={[styles.arrowIcon, !isDark && { color: themePalette.hex_ffffff }]}>→</Text>
-                </>
-              )}
-            </TouchableOpacity>
+              loading={loading}
+            />
 
             {linkSent && (
               <Text style={[styles.linkSentHint, { color: colors.subtle }]}>
@@ -217,10 +203,7 @@ const styles = StyleSheet.create({
   infoTextBold: { fontSize: font.base, fontWeight: '600', flex: 1 },
   boldText: { fontWeight: '700' },
   footer: { marginTop: s(12), alignItems: 'center' },
-  submitButton: { backgroundColor: themePalette.hex_d4af37, width: '100%', paddingVertical: s(14), borderRadius: s(24), flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8 },
-  submitButtonText: { color: themePalette.hex_070a12, fontSize: font.lg, fontWeight: '700' },
   linkSentHint: { fontSize: font.sm, textAlign: 'center', marginTop: s(8) },
-  arrowIcon: { color: themePalette.hex_070a12, fontSize: font.xl, fontWeight: 'bold' },
   bottomLinkContainer: { flexDirection: 'row', marginTop: s(10) },
   bottomText: { fontSize: font.base },
   linkText: { fontSize: font.base, fontWeight: '600' },

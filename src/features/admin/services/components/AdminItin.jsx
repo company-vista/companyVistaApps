@@ -727,19 +727,19 @@ const AdminItin = () => {
               onPress={() => setStatusFilter(filter.key)}
               accessibilityRole="button"
               accessibilityState={{ selected: active }}
-              style={[
-                styles.filterChip,
-                { backgroundColor: colors.surface, borderColor: colors.border },
-                active && { backgroundColor: colors.accentSoft, borderColor: colors.accent },
-              ]}>
-              <Text
                 style={[
-                  styles.filterText,
-                  { color: colors.muted },
-                  active && { color: colors.accent },
+                  styles.filterChip,
+                  { backgroundColor: colors.surface, borderColor: colors.border },
+                  active && { backgroundColor: colors.buttonBackground, borderColor: colors.buttonBackground },
                 ]}>
-                {filter.label}
-              </Text>
+                <Text
+                  style={[
+                    styles.filterText,
+                    { color: colors.muted },
+                    active && { color: colors.buttonText },
+                  ]}>
+                  {filter.label}
+                </Text>
             </Pressable>
           );
         })}
@@ -839,7 +839,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: s(14),
     paddingVertical: s(11),
     borderRadius: s(12),
-    borderWidth: 1,
+    borderWidth: 0.4,
   },
   statValue: { fontSize: font.xl, fontWeight: '800' },
   statLabel: { fontSize: font.xs, marginTop: s(3) },
@@ -849,7 +849,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: s(8),
     paddingHorizontal: s(12),
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderRadius: s(10),
   },
   searchInput: { flex: 1, fontSize: font.sm, paddingVertical: s(8) },
@@ -859,7 +859,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: s(12),
     justifyContent: 'center',
     borderRadius: s(18),
-    borderWidth: 1,
+    borderWidth: 0.4,
   },
   filterText: { fontSize: font.xs, fontWeight: '600' },
   resultsText: { fontSize: font.xs, marginBottom: s(8) },
@@ -868,7 +868,7 @@ const styles = StyleSheet.create({
     padding: s(13),
     marginBottom: s(10),
     borderRadius: s(13),
-    borderWidth: 1,
+    borderWidth: 0.4,
   },
   cardHeader: { flexDirection: 'row', alignItems: 'center' },
   avatar: {
@@ -924,7 +924,7 @@ const styles = StyleSheet.create({
   expandedPanel: {
     marginTop: s(11),
     paddingTop: s(11),
-    borderTopWidth: 1,
+    borderTopWidth: 0.4,
   },
   sectionTitle: {
     fontSize: font.sm,
@@ -952,7 +952,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: s(10),
     marginTop: s(6),
     borderRadius: s(8),
-    borderWidth: 1,
+    borderWidth: 0.4,
   },
   documentName: { flex: 1, fontSize: font.xs },
   noDocuments: { fontSize: font.xs },
@@ -968,7 +968,7 @@ const styles = StyleSheet.create({
     minHeight: s(78),
     padding: s(11),
     borderRadius: s(10),
-    borderWidth: 1,
+    borderWidth: 0.4,
     fontSize: font.sm,
   },
   statusOptions: { flexDirection: 'row', flexWrap: 'wrap', gap: s(7) },
@@ -976,7 +976,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: s(11),
     paddingVertical: s(7),
     borderRadius: s(16),
-    borderWidth: 1,
+    borderWidth: 0.4,
   },
   statusOptionText: { fontSize: font.xs, fontWeight: '600' },
   saveButton: {

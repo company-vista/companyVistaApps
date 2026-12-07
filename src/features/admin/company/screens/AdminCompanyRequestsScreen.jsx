@@ -618,18 +618,18 @@ const makeStyles = colors => StyleSheet.create({
     borderColor: colors.border,
     marginRight: 8,
   },
-  filterChipActive: {
-    backgroundColor: colors.palette.hex_4f46e5,
-    borderColor: colors.palette.hex_4f46e5,
-  },
-  filterChipText: {
-    color: colors.muted,
-    fontSize: font.sm,
-    fontWeight: '600',
-  },
-  filterChipTextActive: {
-    color: colors.palette.hex_ffffff,
-  },
+    filterChipActive: {
+      backgroundColor: colors.buttonBackground,
+      borderColor: colors.buttonBackground,
+    },
+    filterChipText: {
+      color: colors.muted,
+      fontSize: font.sm,
+      fontWeight: '600',
+    },
+    filterChipTextActive: {
+      color: colors.buttonText,
+    },
   resultsCount: {
     color: colors.muted,
     fontSize: font.sm,

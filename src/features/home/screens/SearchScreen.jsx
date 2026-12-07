@@ -116,7 +116,7 @@ export default function SearchScreen({ route }) {
         <View style={styles.listContent}>
           <AnimatedAppear index={1}>
             <View style={styles.settingsList}>
-              {filteredItems.map((item) => (<TouchableOpacity key={`${item.group}-${item.id}`} style={styles.settingsRow} onPress={() => handleItemPress(item)}>
+              {filteredItems.map((item) => (<TouchableOpacity key={`${item.group}-${item.id}`} style={[styles.settingsRow, { backgroundColor: colors.cardHighlight }]} onPress={() => handleItemPress(item)}>
                   <View style={[styles.settingsIcon, { backgroundColor: `${item.color}15` }]}>
                     <FontAwesome name={item.icon} size={18} color={item.color}/>
                   </View>
@@ -151,14 +151,14 @@ const styles = StyleSheet.create({
     },
     settingsList: {
         marginHorizontal: 16,
-        borderRadius: 12,
-        overflow: 'hidden',
+        gap: 10,
     },
     settingsRow: {
         flexDirection: 'row',
         alignItems: 'center',
         paddingVertical: 14,
         paddingHorizontal: s(14),
+        borderRadius: 12,
     },
     settingsIcon: {
         width: 33,

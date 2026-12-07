@@ -1,3 +1,4 @@
+import ContinueButton from '../../../components/buttons/ContinueButton';
 import { font } from '../../../theme/typography';
 import React from 'react';
 import {
@@ -63,7 +64,6 @@ export default function WhatsIncludedScreen({ navigation, route }) {
       <AuthHeader
         onBack={handleBack}
         style={styles.header}
-        logoStyle={styles.topLogo}
         trailing={<View style={{ width: 38 }} />}
       />
 
@@ -167,10 +167,7 @@ export default function WhatsIncludedScreen({ navigation, route }) {
 
       {/* Bottom Sticky Action Button Area */}
       <View style={[styles.footerContainer, { paddingBottom: s(24) + insets.bottom, paddingTop: s(14), backgroundColor: colors.background }]}>
-        <TouchableOpacity style={[styles.continueButton, !isDark && { backgroundColor: themePalette.hex_2563eb }]} activeOpacity={0.8} onPress={handleContinue}>
-          <Text style={[styles.continueButtonText, !isDark && { color: themePalette.hex_ffffff }]}>Continue</Text>
-          <Ionicons name="arrow-forward" size={18} color={!isDark ? themePalette.hex_ffffff : colors.buttonText} />
-        </TouchableOpacity>
+        <ContinueButton label="Continue ?" onPress={handleContinue} />
 
         <Text style={[styles.footerSubtext, { color: colors.subtle }]}>
           {(() => {
@@ -217,7 +214,6 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     marginBottom: s(16),
     paddingHorizontal: s(16),
   },
-  topLogo: { width: 150, height: 38, resizeMode: 'contain', marginTop: s(10) },
   scrollContent: {
     paddingHorizontal: s(16),
     paddingBottom: s(20),

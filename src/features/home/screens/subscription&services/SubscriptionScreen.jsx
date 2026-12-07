@@ -131,7 +131,6 @@ function buildCompanyData(selected, apiData) {
 export default function SubscriptionOverview({ onBackPress, selectedCompany }) {
     const colors = useThemeColors();
     const safeAreaInsets = useSafeAreaInsets();
-    const isLight = colors.mode === 'light';
     const token = useAppSelector(state => state.auth.token);
     const userName = useAppSelector(state => state.auth.user?.name || '');
     const [complianceData, setComplianceData] = useState(null);
@@ -167,8 +166,8 @@ export default function SubscriptionOverview({ onBackPress, selectedCompany }) {
         documentsLeft: 0,
         expiredPlans: 0,
     };
-    return (<View style={{ flex: 1 }}>
-      <View style={[styles.headerArea, { backgroundColor: isLight ? themePalette.hex_ffffff : undefined, paddingTop: safeAreaInsets.top + 12 }]}>
+    return (<View style={{ flex: 1, backgroundColor: colors.background }}>
+      <View style={[styles.headerArea, { backgroundColor: colors.background, paddingTop: safeAreaInsets.top + 12 }]}>
         <View style={styles.header}>
           <BackButton onPress={onBackPress}/>
           <Text style={[styles.headerTitle, { color: colors.text }]}>Active Services</Text>

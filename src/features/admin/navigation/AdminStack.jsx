@@ -41,6 +41,8 @@ import AdminChangeRequest from '../services/components/AdminChangeRequest';
 import AdminChangeRequestDetails from '../services/components/AdminChangeRequestDetails';
 import AdminServicesRequest from '../services/components/AdminServicesRequest';
 import AdminItin from '../services/components/AdminItin';
+import AdminComplianceScreen from '../compliance/screens/AdminComplianceScreen';
+import AdminComplianceRecordsScreen from '../compliance/screens/AdminComplianceRecordsScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -81,6 +83,16 @@ export default function AdminStack() {
       <Stack.Screen
         name="AdminItin"
         component={AdminItin}
+        layout={FullScreenLayout}
+      />
+      <Stack.Screen
+        name="AdminCompliance"
+        component={AdminComplianceScreen}
+        layout={FullScreenLayout}
+      />
+      <Stack.Screen
+        name="AdminComplianceRecords"
+        component={AdminComplianceRecordsScreen}
         layout={FullScreenLayout}
       />
       <Stack.Screen

@@ -288,14 +288,14 @@ const AdminChangeRequest = () => {
               onPress={() => setStatusFilter(filter.key)}
               accessibilityRole="button"
               accessibilityState={{ selected: active }}
-              style={[
-                styles.filterChip,
-                { backgroundColor: colors.surface, borderColor: colors.border },
-                active && { backgroundColor: colors.accentSoft, borderColor: colors.accent },
-              ]}>
-              <Text style={[styles.filterText, { color: colors.muted }, active && { color: colors.accent }]}>
-                {filter.label}
-              </Text>
+                style={[
+                  styles.filterChip,
+                  { backgroundColor: colors.surface, borderColor: colors.border },
+                  active && { backgroundColor: colors.buttonBackground, borderColor: colors.buttonBackground },
+                ]}>
+                <Text style={[styles.filterText, { color: colors.muted }, active && { color: colors.buttonText }]}>
+                  {filter.label}
+                </Text>
             </Pressable>
           );
         })}

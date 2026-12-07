@@ -345,7 +345,7 @@ const styles = StyleSheet.create({
     height: 120,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 3,
+    borderWidth: 0.4,
     borderRadius: 60,
     overflow: 'hidden',
   },
@@ -361,7 +361,7 @@ const styles = StyleSheet.create({
     height: 36,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
+    borderWidth: 0.4,
     borderRadius: 18,
   },
   name: {

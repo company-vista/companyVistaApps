@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
+import ContinueButton from '../../../components/buttons/ContinueButton';
 import AuthHeader from '../../../components/AuthHeader';
 import Toast from 'react-native-toast-message';
 import { ActivityIndicator, Alert } from 'react-native';
@@ -273,7 +274,6 @@ export default function CompletePaymentScreen({ navigation, route }) {
       <AuthHeader
         onBack={() => { handleCancelPayment(); navigation.goBack(); }}
         style={styles.header}
-        logoStyle={styles.topLogo}
         trailing={<View style={{ width: 38 }} />}
       />
 
@@ -346,10 +346,7 @@ export default function CompletePaymentScreen({ navigation, route }) {
       <View style={styles.footerContainer}>
         {!pendingSession ? (
           <>
-            <TouchableOpacity style={[styles.payButton, paying && { opacity: 0.6 }]} activeOpacity={0.8} onPress={handlePay} disabled={paying}>
-              {paying ? <ActivityIndicator size="small" color={themePalette.hex_0a111d} style={styles.lockIcon} /> : <Ionicons name="lock-closed" size={16} color={themePalette.hex_0a111d} style={styles.lockIcon} />}
-              <Text style={styles.payButtonText}>{paying ? 'Processing...' : `Pay $${dueNow} Securely`}</Text>
-            </TouchableOpacity>
+            <ContinueButton label={paying ? 'Processing...' : `Pay ${dueNow} Securely`} onPress={handlePay} disabled={paying} loading={paying} />
             <TouchableOpacity style={styles.cancelBtn} activeOpacity={0.8} onPress={() => { handleCancelPayment(); navigation.goBack(); }} disabled={paying}>
               <Text style={styles.cancelBtnText}>Cancel</Text>
             </TouchableOpacity>
@@ -360,10 +357,7 @@ export default function CompletePaymentScreen({ navigation, route }) {
               <Text style={{ color: themePalette.hex_10b981, fontSize: font.sm, fontWeight: '700' }}>Stripe checkout opened</Text>
               <Text style={{ color: themePalette.hex_94a3b8, fontSize: font.small, marginTop: 4 }}>Session: {pendingSession.sessionId.slice(0,20)}... · Complete payment then verify</Text>
             </View>
-            <TouchableOpacity style={[styles.payButton, { backgroundColor: themePalette.hex_10b981 }, verifying && { opacity: 0.6 }]} activeOpacity={0.8} onPress={handleFinalize} disabled={verifying}>
-              {verifying ? <ActivityIndicator size="small" color={themePalette.hex_fff} style={styles.lockIcon} /> : <Ionicons name="checkmark-circle" size={16} color={themePalette.hex_fff} style={styles.lockIcon} />}
-              <Text style={[styles.payButtonText, { color: themePalette.hex_fff }]}>{verifying ? 'Verifying...' : 'Verify Payment'}</Text>
-            </TouchableOpacity>
+            <ContinueButton label={verifying ? 'Verifying...' : 'Verify Payment'} onPress={handleFinalize} disabled={verifying} loading={verifying} style={{ backgroundColor: themePalette.hex_10b981 }} textStyle={{ color: themePalette.hex_fff }} />
             <TouchableOpacity style={{ marginTop: 10, alignItems: 'center' }} onPress={handleCancelPayment}>
               <Text style={{ color: themePalette.hex_64748b, fontSize: font.small }}>Cancel</Text>
             </TouchableOpacity>
@@ -385,7 +379,6 @@ export default function CompletePaymentScreen({ navigation, route }) {
 const styles = makeThemeStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: themePalette.hex_080e18 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: s(34), marginBottom: s(16), paddingHorizontal: s(16) },
-  topLogo: { width: 150, height: 38, resizeMode: 'contain', marginTop: s(10) },
   scrollContent: { paddingHorizontal: s(16), paddingBottom: s(20) },
   titleContainer: { marginVertical: s(10) },
   mainTitle: { fontSize: font.displayXL, fontWeight: '700', color: themePalette.hex_ffffff, marginBottom: s(4) },

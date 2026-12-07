@@ -1,4 +1,5 @@
 ﻿import { font } from '../../../theme/typography';
+import ContinueButton from '../../../components/buttons/ContinueButton';
 import React, { useState, useRef, useEffect } from 'react';
 import {
   StyleSheet,
@@ -11,7 +12,6 @@ import {
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import Toast from 'react-native-toast-message';
-import { AppLogo } from '../../../components/AppLogo';
 import { s } from '../../../theme/responsive';
 import { loginVerifyOtp } from '../../../store/slices/authSlice';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
@@ -112,8 +112,7 @@ const VerifyNumberScreen = ({ navigation, route }) => {
         <TouchableOpacity style={styles.backBtn} onPress={() => navigation?.goBack()}>
           <Ionicons name="chevron-back" size={22} color={themePalette.hex_c9a84c} />
         </TouchableOpacity>
-        <AppLogo style={styles.headerLogo} />
-        <TouchableOpacity style={[styles.iconButton, { backgroundColor: isDark ? themePalette.hex_161928 : colors.surface }]}>
+<TouchableOpacity style={[styles.iconButton, { backgroundColor: isDark ? themePalette.hex_161928 : colors.surface }]}>
           <Ionicons name="help-circle-outline" size={22} color={colors.subtle} />
         </TouchableOpacity>
       </View>
@@ -194,16 +193,7 @@ const VerifyNumberScreen = ({ navigation, route }) => {
           <Text style={[styles.changePhoneText, { color: colors.muted }]}>Change phone number</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity
-          style={[styles.verifyButtonInline, !isDark && { backgroundColor: themePalette.hex_2563eb }, isDark && { backgroundColor: colors.buttonBackground }, (isLocked || isLoading) && styles.verifyButtonDisabled]}
-          activeOpacity={0.85}
-          onPress={handleVerify}
-          disabled={isLocked || isLoading}
-        >
-          <Text style={[styles.verifyButtonText, !isDark ? { color: themePalette.hex_ffffff } : { color: colors.buttonText }]}>
-            {isLocked ? `Locked ${formatRemaining(remainingSec)}` : isLoading ? 'Verifying...' : 'Verify & Continue'}
-          </Text>
-        </TouchableOpacity>
+        <ContinueButton label={isLoading ? 'Verifying...' : isLocked ? `Locked (${lockSecondsLeft}s)` : 'Verify & Continue ?'} onPress={handleVerify} disabled={isLocked || isLoading} loading={isLoading} />
       </View>
     </SafeAreaView>
   );

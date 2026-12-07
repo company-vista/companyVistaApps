@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import BackButton from '../../../components/buttons/BackButton';
+import ContinueButton from '../../../components/buttons/ContinueButton';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { setPendingAddCompany, setPendingOrderData } from '../../../store/slices/authSlice';
 import { setPasswordApi } from '../api/orderApi';
@@ -228,14 +229,7 @@ export default function SetNewPasswordScreen(props) {
           </View>
 
           <View style={styles.footer}>
-            <TouchableOpacity style={[styles.submitButton, !isDark && { backgroundColor: themePalette.hex_2563eb }, loading && { opacity: 0.7 }]} onPress={handleSetPassword} disabled={loading} activeOpacity={0.85}>
-              {loading ? <ActivityIndicator color={isDark ? themePalette.hex_070a12 : themePalette.hex_ffffff} /> : (
-                <>
-                  <Text style={[styles.submitButtonText, !isDark && { color: themePalette.hex_ffffff }]}>Set Password & Continue</Text>
-                  <Text style={[styles.arrowIcon, !isDark && { color: themePalette.hex_ffffff }]}>→</Text>
-                </>
-              )}
-            </TouchableOpacity>
+            <ContinueButton label="Set Password & Continue ?" onPress={handleSetPassword} disabled={loading} loading={loading} />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

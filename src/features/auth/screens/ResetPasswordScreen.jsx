@@ -1,3 +1,4 @@
+import ContinueButton from '../../../components/buttons/ContinueButton';
 ﻿import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -105,7 +106,7 @@ export default function ResetPasswordScreen() {
         style={styles.keyboardView}>
         <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
 
-          <AuthHeader onBack={() => navigation.goBack()} style={styles.headerRow} logoStyle={styles.topLogo} />
+          <AuthHeader onBack={() => navigation.goBack()} style={styles.headerRow} />
 
           <View style={styles.textSection}>
             <Text style={[styles.title, { color: colors.text }]}>
@@ -186,18 +187,7 @@ export default function ResetPasswordScreen() {
           </View>
 
           <View style={styles.footer}>
-            <TouchableOpacity
-              style={[styles.submitButton, !isDark && { backgroundColor: themePalette.hex_2563eb }, loading && { opacity: 0.7 }]}
-              onPress={handleReset}
-              disabled={loading}
-              activeOpacity={0.85}>
-              {loading ? <ActivityIndicator color={isDark ? themePalette.hex_070a12 : themePalette.hex_ffffff} /> : (
-                <>
-                  <Text style={[styles.submitButtonText, !isDark && { color: themePalette.hex_ffffff }]}>Reset Password</Text>
-                  <Text style={[styles.arrowIcon, !isDark && { color: themePalette.hex_ffffff }]}>→</Text>
-                </>
-              )}
-            </TouchableOpacity>
+            <ContinueButton label="Reset Password ?" onPress={handleReset} disabled={loading} loading={loading} />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -221,7 +211,6 @@ const styles = StyleSheet.create({
   keyboardView: { flex: 1 },
   scrollContent: { flexGrow: 1, paddingHorizontal: s(20), paddingBottom: 20, justifyContent: 'space-between' },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 12, marginTop: 10 },
-  topLogo: { width: 150, height: 38, resizeMode: 'contain', marginTop: 10 },
   textSection: { alignItems: 'center', marginVertical: 10 },
   title: { fontSize: font.displayMedium, fontWeight: '400', textAlign: 'center' },
   italicTitle: { fontStyle: 'italic', fontWeight: '400' },

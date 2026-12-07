@@ -118,7 +118,7 @@ const makeStyles = colors => StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
     borderRadius: 10,
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderColor: colors.border,
     padding: 12,
     marginBottom: 10,
@@ -147,7 +147,7 @@ const makeStyles = colors => StyleSheet.create({
     justifyContent: 'space-between',
     marginTop: 10,
     paddingTop: 10,
-    borderTopWidth: 1,
+    borderTopWidth: 0.4,
     borderTopColor: colors.sheet,
   },
   dateWrap: {

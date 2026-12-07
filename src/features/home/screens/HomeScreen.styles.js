@@ -8,7 +8,7 @@ const styles = makeThemeStyles(() => StyleSheet.create({
         backgroundColor: 'transparent',
     },
     content: {
-        paddingHorizontal: s(18),
+        paddingHorizontal: s(8),
     },
     pendingPaymentBanner: {
         backgroundColor: themePalette.hex_0c1622,

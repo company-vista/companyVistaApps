@@ -1,9 +1,9 @@
+import ContinueButton from '../../../components/buttons/ContinueButton';
 import { APP_FONT, font } from '../../../theme/typography';
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, StatusBar, Animated, ScrollView } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import FastImage from 'react-native-fast-image';
-import { AppLogo } from '../../../components/AppLogo';
 import globeLogo from '../../../assets/images/companyvista_globe_320.gif';
 import globeLogoLight from '../../../assets/images/onboadingScreenLogo.png';
 import { s } from '../../../theme/responsive';
@@ -82,13 +82,11 @@ const OnboardingSlide = ({ navigation }) => {
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} transparent backgroundColor="transparent" />
-
-      <AppLogo style={styles.topLogo} />
-      <Animated.View style={[styles.remoteButton, { transform: [{ translateY: slideAnim }] }]}>
+<Animated.View style={[styles.remoteButton, { transform: [{ translateY: slideAnim }] }]}>
         <Text style={styles.remoteButtonText}>100% Remote</Text>
       </Animated.View>
 
-      <LinearGradient colors={isDark ? slide.artGradient : slide.artGradientLight} style={styles.artSection}>
+      <LinearGradient colors={isDark ? slide.artGradient : [colors.background, colors.surface]} style={styles.artSection}>
         <View style={[styles.globeContainer, !isDark && styles.globeContainerLight]}>
           <FastImage
             source={isDark ? globeLogo : globeLogoLight}
@@ -112,7 +110,7 @@ const OnboardingSlide = ({ navigation }) => {
       </LinearGradient>
 
       <LinearGradient
-        colors={isDark ? [themePalette.hex_0a0f1e, themePalette.hex_070b16] : [themePalette.hex_ffffff, themePalette.hex_f3f4f6]}
+        colors={isDark ? [themePalette.hex_0a0f1e, themePalette.hex_070b16] : [colors.background, colors.surface]}
         style={[styles.contentSection, { paddingBottom: s(4) + insets.bottom }]}
       >
         <View style={styles.goldLine} />
@@ -172,18 +170,7 @@ const OnboardingSlide = ({ navigation }) => {
           ))}
         </View>
 
-        <TouchableOpacity style={styles.nextButton} onPress={handleNext} activeOpacity={0.8}>
-          <LinearGradient
-            colors={[buttonBg, buttonBg, buttonBg]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.gradientButton}
-          >
-            <Text style={[styles.nextButtonText, { color: buttonTextColor }]}>
-              {currentIndex === SLIDES_DATA.length - 1 ? 'Get Started' : 'Continue →'}
-            </Text>
-          </LinearGradient>
-        </TouchableOpacity>
+        <ContinueButton label={currentIndex === SLIDES_DATA.length - 1 ? 'Get Started' : 'Continue ?'} onPress={handleNext} />
 
         <TouchableOpacity style={styles.skipButton} onPress={() => navigation.navigate('BusinessServices')}>
           <Text style={[styles.skipText, { color: colors.subtle }]}>Skip introduction</Text>
@@ -195,7 +182,6 @@ const OnboardingSlide = ({ navigation }) => {
 
 const styles = makeThemeStyles(() => StyleSheet.create({
   container: { flex: 1 },
-  topLogo: { position: 'absolute', top: 50, left: 12, width: 180, height: 38, resizeMode: 'contain', zIndex: 10 },
   remoteButton: { position: 'absolute', top: 98, left: 20, backgroundColor: themePalette.rgba_201_168_76_0_15, borderWidth: 1, borderColor: themePalette.rgba_201_168_76_0_3, borderRadius: 20, paddingHorizontal: s(14), paddingVertical: s(6), zIndex: 10 },
   remoteButtonText: { fontSize: font.sm, fontWeight: '600', color: themePalette.hex_c9a84c, letterSpacing: 0.5 },
   artSection: { height: '50%', alignItems: 'center', justifyContent: 'center' },

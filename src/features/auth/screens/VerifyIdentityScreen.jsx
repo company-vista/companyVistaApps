@@ -1,3 +1,4 @@
+import ContinueButton from '../../../components/buttons/ContinueButton';
 import { APP_FONT, font } from '../../../theme/typography';
 import React from 'react';
 import {
@@ -272,7 +273,7 @@ const VerifyIdentityScreen = ({ navigation, route }) => {
       <StatusBar barStyle="light-content" backgroundColor={themePalette.hex_070c15} />
 
       {/* CompanyNaming jaisa Back + Logo header */}
-      <AuthHeader onBack={() => navigation?.goBack?.()} style={styles.headerRow} logoStyle={styles.topLogo} />
+      <AuthHeader onBack={() => navigation?.goBack?.()} style={styles.headerRow} />
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {/* Title Section */}
@@ -361,9 +362,7 @@ const VerifyIdentityScreen = ({ navigation, route }) => {
         {!companyId || !clientId ? <Text style={{ color: themePalette.hex_ef4444, fontSize: font.small, textAlign: 'center', marginTop: 6 }}>Missing companyId/clientId — upload will fail</Text> : null}
 
         {/* Bottom Button - KYC complete -> direct RegistrationTracking */}
-        <TouchableOpacity style={[styles.continueButton, kycStatus !== 'complete' && { opacity: 0.7 }]} activeOpacity={0.85} onPress={handleContinue}>
-          <Text style={styles.continueButtonText}>Continue{kycStatus !== 'complete' ? ' (skip KYC)' : ''}</Text>
-        </TouchableOpacity>
+        <ContinueButton label={`Continue${kycStatus !== 'complete' ? ' (skip KYC)' : ''}`} onPress={handleContinue} />
 
         <Text style={styles.footerNote}>Filing starts once all KYC is verified</Text>
       </ScrollView>
@@ -379,7 +378,6 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     backgroundColor: themePalette.hex_070c15,
   },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8, marginTop: 34 },
-  topLogo: { width: 150, height: 38, resizeMode: 'contain', marginTop: 10 },
   stepProgressBar: {
     flexDirection: 'row',
     height: 3,

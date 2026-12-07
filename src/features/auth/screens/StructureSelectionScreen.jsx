@@ -1,3 +1,4 @@
+import ContinueButton from '../../../components/buttons/ContinueButton';
 import { APP_FONT, font } from '../../../theme/typography';
 import React, { useState, useRef, useEffect } from 'react';
 import {
@@ -140,7 +141,7 @@ const StructureSelectionScreen = ({ navigation, route }) => {
         showsVerticalScrollIndicator={false}
       >
 
-        <AuthHeader onBack={() => navigation.goBack()} style={styles.headerRow} logoStyle={styles.topLogo} />
+        <AuthHeader onBack={() => navigation.goBack()} style={styles.headerRow} />
 
         <Animated.View style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}>
 
@@ -217,40 +218,7 @@ const StructureSelectionScreen = ({ navigation, route }) => {
       </ScrollView>
 
       <View style={[styles.bottomBar, { paddingBottom: s(12) + insets.bottom, backgroundColor: colors.background, borderTopColor: isDark ? themePalette.rgba_255_255_255_0_05 : colors.border }]}>
-        <TouchableOpacity
-          style={[styles.continueBtn, !isDark && { backgroundColor: themePalette.hex_2563eb }, !selectedStructure && styles.continueBtnDisabled]}
-          activeOpacity={0.85}
-          disabled={!selectedStructure}
-          onPress={() => {
-            const { selectedEnding: _omit, selectedEntity: _omitEntity, ...restParams } = route.params || {};
-            const structPrice = getStructurePrice(selectedStructure);
-            const combinedTotal = getTotalForStructure(selectedStructure);
-            const structureMeta = getEntityByStructureId(selectedStructure);
-            const matchedStructure = structures.find((item) => item.id === selectedStructure);
-            const isQuotedCountry = !isUS && !(countryPrice > 0);
-            navigation.navigate('WhatsIncluded', {
-              ...restParams,
-              selectedStructure,
-              selectedEntity: structureMeta?.key || matchedStructure?.entityKey || '',
-              selectedStructurePrice: isQuotedCountry ? 0 : structPrice,
-              selectedCountryPrice: countryPrice || restParams.selectedCountryPrice,
-              selectedStatePrice: isUS && stateFee > 0 ? stateFee : restParams.selectedStatePrice,
-              combinedTotal,
-              runningTotal: combinedTotal,
-              totalAmount: combinedTotal,
-              companyName,
-              selectedEnding: structureMeta?.ending || matchedStructure?.ending || '',
-              selectedState,
-              selectedCountry,
-              bestState: restParams.bestState || selectedState,
-              advisorFlow: restParams.advisorFlow || advisorFlow,
-            });
-          }}
-        >
-          <Text style={[styles.continueBtnText, !isDark && { color: themePalette.hex_ffffff }, !selectedStructure && styles.continueBtnTextDisabled]}>
-            {selectedStructure ? 'Continue  →' : 'Select a structure to continue'}
-          </Text>
-        </TouchableOpacity>
+        <ContinueButton label="Continue ?" onPress={handleContinue} disabled={!selectedStructure || savingStructure} loading={savingStructure} />
       </View>
     </SafeAreaView>
   );
@@ -263,7 +231,6 @@ const styles = makeThemeStyles(() => StyleSheet.create({
   scrollArea: { flex: 1 },
   scrollContent: { paddingHorizontal: s(16), paddingBottom: s(24) },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: s(16), marginTop: s(34) },
-  topLogo: { width: 150, height: 38, resizeMode: 'contain', marginTop: s(10) },
   mainTitle: { fontSize: s(24), fontWeight: '500', lineHeight: s(38), marginBottom: s(8) },
   italicTitle: { color: themePalette.hex_c9a84c, fontStyle: 'italic', fontFamily: APP_FONT },
   goldText: { color: themePalette.hex_c9a84c },

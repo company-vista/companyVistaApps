@@ -22,7 +22,7 @@ export function useResolvedThemeMode() {
 const sharedPalette = {
   hex_ffffff: "#ffffff",
   hex_64748b: "#64748b",
-  hex_eab308: "#eab308",
+  hex_eab308: "#1e293b",
   hex_94a3b8: "#94a3b8",
   hex_10b981: "#10b981",
   hex_1e293b: "#1e293b",
@@ -618,9 +618,9 @@ export const appThemes = {
         accentSoft: lightTokenKit.primaryDisabled,
 
         // Buttons
-        buttonBackground: lightTokenKit.primary,
-        buttonText: lightTokenKit.textOnPrimary,
-        bottomButtonBackground: lightTokenKit.accent,
+        buttonBackground: lightTokenKit.text,
+        buttonText: lightTokenKit.textOnAccent,
+        bottomButtonBackground: lightTokenKit.text,
         bottomButtonText: lightTokenKit.textOnAccent,
 
         // Navigation & States

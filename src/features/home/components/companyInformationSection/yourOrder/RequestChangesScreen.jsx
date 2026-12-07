@@ -18,7 +18,6 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import Toast from 'react-native-toast-message';
 import { useThemeColors, themePalette, makeThemeStyles } from '../../../../../theme/colors';
 import BackButton from '../../../../../components/buttons/BackButton';
-import { AppLogo } from '../../../../../components/AppLogo';
 import { s } from '../../../../../theme/responsive';
 import { useAppSelector } from '../../../../../store/hooks';
 import { requestQuoteChange } from './api/quoteApi';
@@ -26,7 +25,6 @@ import { requestQuoteChange } from './api/quoteApi';
 const RequestChangesScreen = ({ onBackPress, companyId: companyIdProp = null, quote = null }) => {
   const colors = useThemeColors();
   const isLight = colors.mode === 'light';
-  const bottomButtonBg = colors.bottomButtonBackground;
   const insets = useSafeAreaInsets();
   const scrollRef = useRef(null);
   const user = useAppSelector(s => s.auth.user);
@@ -106,7 +104,11 @@ const RequestChangesScreen = ({ onBackPress, companyId: companyIdProp = null, qu
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={0}>
         <View style={[styles.header, { borderBottomColor: colors.border }]}>
           <BackButton onPress={onBackPress} />
-          <AppLogo style={{ width: 120, height: 32 }} />
+          <View style={styles.headerTitleWrap}>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={[styles.title, styles.headerTitle, { color: colors.text }]}>
+              Request <Text style={[styles.titleItalic, styles.headerTitleItalic]}>changes</Text>
+            </Text>
+          </View>
           <TouchableOpacity style={[styles.iconButton, { backgroundColor: isLight ? themePalette.hex_f1f5f9 : themePalette.hex_161928, borderColor: colors.border }]}>
             <Ionicons name="help-circle-outline" size={22} color={isLight ? colors.muted : themePalette.hex_8e93a6} />
           </TouchableOpacity>
@@ -114,13 +116,11 @@ const RequestChangesScreen = ({ onBackPress, companyId: companyIdProp = null, qu
 
         <ScrollView
           ref={scrollRef}
+          style={styles.messageScroll}
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
           onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })}
         >
-          <Text style={[styles.title, { color: colors.text }]}>
-            Request <Text style={styles.titleItalic}>changes</Text>
-          </Text>
           <Text style={[styles.subtitle, { color: colors.muted }]}>Quote #{quote?.quoteId || 'Q-2026-0412'} · we'll revise within 2 hours</Text>
 
           <View style={styles.sectionHeader}>
@@ -134,11 +134,11 @@ const RequestChangesScreen = ({ onBackPress, companyId: companyIdProp = null, qu
               return (
                 <TouchableOpacity
                   key={cat}
-                  style={[styles.chip, { backgroundColor: isLight ? themePalette.hex_ffffff : themePalette.hex_141727, borderColor: isSelected ? themePalette.hex_d0a85c : colors.border }, isSelected && { backgroundColor: isLight ? themePalette.hex_fff7ed : themePalette.hex_1b1b1d }]}
+                  style={[styles.chip, { backgroundColor: themePalette.hex_000000, borderColor: isSelected ? themePalette.hex_d0a85c : colors.border }]}
                   onPress={() => setSelectedCategory(cat)}
                   activeOpacity={0.7}
                 >
-                  <Text style={[styles.chipText, { color: isSelected ? themePalette.hex_d0a85c : colors.muted }]}>{cat}</Text>
+                  <Text style={[styles.chipText, { color: isSelected ? themePalette.hex_d0a85c : themePalette.hex_ffffff }]}>{cat}</Text>
                 </TouchableOpacity>
               );
             })}
@@ -198,11 +198,11 @@ const RequestChangesScreen = ({ onBackPress, companyId: companyIdProp = null, qu
             </View>
             <TouchableOpacity
               disabled={sending || !inputText.trim()}
-              style={[styles.sendButtonSmall, { backgroundColor: bottomButtonBg, opacity: sending || !inputText.trim() ? 0.6 : 1 }]}
+              style={[styles.sendButtonSmall, { backgroundColor: themePalette.hex_000000, opacity: sending || !inputText.trim() ? 0.6 : 1 }]}
               activeOpacity={0.8}
               onPress={handleSend}
             >
-              {sending ? <ActivityIndicator size="small" color={colors.buttonText} /> : <Ionicons name="arrow-forward" size={18} color={colors.buttonText} />}
+              {sending ? <ActivityIndicator size="small" color={themePalette.hex_ffffff} /> : <Ionicons name="arrow-forward" size={18} color={themePalette.hex_ffffff} />}
             </TouchableOpacity>
           </View>
           <Text style={[styles.disclaimerText, { color: colors.muted }]}>Quote stays valid while under revision</Text>
@@ -215,10 +215,14 @@ const RequestChangesScreen = ({ onBackPress, companyId: companyIdProp = null, qu
 const styles = makeThemeStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: themePalette.hex_0b0d1b },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: s(16), paddingVertical: s(12) },
+  headerTitleWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { textAlign: 'center', marginTop: 0, fontSize: font.display },
+  headerTitleItalic: { fontSize: font.display },
   iconButton: { width: 36, height: 36, borderRadius: 10, backgroundColor: themePalette.hex_161928, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: themePalette.hex_1c2035 },
+  messageScroll: { flex: 1 },
   scrollContent: { paddingHorizontal: s(16), paddingBottom: s(20) },
   title: { fontSize: font.display, fontWeight: '400', color: themePalette.hex_ffffff, marginTop: s(8) },
-  titleItalic: { fontStyle: 'italic', color: themePalette.hex_d0a85c, fontWeight: 'normal' },
+  titleItalic: { fontStyle: 'italic', color: themePalette.hex_1e293b, fontWeight: 'normal' },
   subtitle: { fontSize: font.bodySmall, color: themePalette.hex_7b8cb2, marginTop: s(4), marginBottom: s(20) },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', marginVertical: s(14) },
   sectionTitle: { fontSize: font.small, fontWeight: '700', color: themePalette.hex_555c77, letterSpacing: 0.8 },

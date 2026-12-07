@@ -171,21 +171,20 @@ function BillingTabContent({ onInvoicePress, selectedCompany }) {
     return (<View style={styles.container}>
         
 
-        <View style={styles.listHeader}>
-            <View>
-                <Text style={[styles.foundSubtitle, { color: colors.muted }]}>
-                    {isLoading
-                        ? 'Loading invoices...'
-                        : `${invoices.length} invoice${invoices.length === 1 ? '' : 's'}`}
-                </Text>
+        <View style={styles.searchRow}>
+            <View style={[
+                styles.searchBox,
+                {
+                    backgroundColor: colors.mode === 'dark' ? colors.cardElevated : colors.cardHighlight,
+                    borderColor: colors.mode === 'dark' ? themePalette.rgba_255_255_255_0_08 : colors.border,
+                },
+            ]}>
+                <FontAwesome name="search" size={17} color={palette.accentText} />
+                <TextInput editable={!isLoading} placeholder="Search by invoice no. or amount" placeholderTextColor={colors.muted} value={searchQuery} onChangeText={setSearchQuery} style={styles.searchInput} />
             </View>
             <View style={styles.sortRow}>
-                <FontAwesome name="filter" size={16} color={colors.muted} />
-                <Pressable onPress={() => setIsSortOpen(prev => !prev)} style={styles.sortDropdown}>
-                    <Text style={styles.sortValue}>
-                        {SORT_OPTIONS.find(opt => opt.value === sortOption)?.label}
-                    </Text>
-                    <FontAwesome name={isSortOpen ? 'angle-up' : 'angle-down'} size={18} color={palette.accentText} />
+                <Pressable onPress={() => setIsSortOpen(prev => !prev)} style={styles.sortDropdown} accessibilityRole="button" accessibilityLabel="Sort invoices" accessibilityState={{ expanded: isSortOpen }}>
+                    <FontAwesome name="filter" size={18} color={isSortOpen || sortOption !== 'newest' ? palette.link : colors.muted} />
                 </Pressable>
                 {isSortOpen ? (<View style={[styles.sortDropdownList, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                     {SORT_OPTIONS.map(option => (
@@ -199,19 +198,6 @@ function BillingTabContent({ onInvoicePress, selectedCompany }) {
                             {sortOption === option.value ? <FontAwesome name="check" size={14} color={palette.accentText} /> : null}
                         </Pressable>))}
                 </View>) : null}
-            </View>
-        </View>
-
-        <View style={styles.searchRow}>
-            <View style={[
-                styles.searchBox,
-                {
-                    backgroundColor: colors.mode === 'dark' ? colors.cardElevated : colors.cardHighlight,
-                    borderColor: colors.mode === 'dark' ? themePalette.rgba_255_255_255_0_08 : colors.border,
-                },
-            ]}>
-                <FontAwesome name="search" size={17} color={palette.accentText} />
-                <TextInput editable={!isLoading} placeholder="Search by invoice no. or amount" placeholderTextColor={colors.muted} value={searchQuery} onChangeText={setSearchQuery} style={styles.searchInput} />
             </View>
         </View>
 
@@ -303,17 +289,18 @@ const getStyles = (colors) => {
             marginHorizontal: s(4),
         },
         searchRow: {
+            alignItems: 'center',
             flexDirection: 'row',
             gap: 10,
             marginTop: 10,
         },
         searchBox: {
             alignItems: 'center',
-            borderRadius: 24,
-            borderWidth: 1,
+            borderRadius: 10,
+            borderWidth: 0.4,
             flex: 1,
             flexDirection: 'row',
-            height: 50,
+            height: 48,
             paddingHorizontal: s(14),
         },
         searchInput: {
@@ -324,41 +311,31 @@ const getStyles = (colors) => {
             marginLeft: 12,
             padding: 0,
         },
-        listHeader: {
-            alignItems: 'flex-start',
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            marginTop: 18,
-        },
-        foundSubtitle: {
-            fontSize: font.lg,
-            fontWeight: '400',
-        },
         sortRow: {
             alignItems: 'center',
+            backgroundColor: colors.mode === 'dark' ? colors.cardElevated : colors.cardHighlight,
+            borderColor: colors.mode === 'dark' ? themePalette.rgba_255_255_255_0_08 : colors.border,
+            borderRadius: 10,
+            borderWidth: 0.4,
             flexDirection: 'row',
-            gap: 8,
-            paddingTop: 4,
+            height: 50,
+            justifyContent: 'center',
             position: 'relative',
+            width: 48,
         },
         sortDropdown: {
             alignItems: 'center',
-            flexDirection: 'row',
-            gap: 8,
-        },
-        sortValue: {
-            color: palette.link,
-            fontSize: font.lg,
-            fontWeight: '400',
+            flex: 1,
+            justifyContent: 'center',
         },
         sortDropdownList: {
             position: 'absolute',
             right: 0,
-            top: 34,
+            top: 56,
             zIndex: 20,
             elevation: 6,
             minWidth: 190,
-            borderWidth: 1,
+            borderWidth: 0.4,
             borderRadius: 10,
             overflow: 'hidden',
             paddingVertical: 4,
@@ -403,8 +380,8 @@ const getStyles = (colors) => {
             marginTop: 50
         },
         invoiceCard: {
-            borderRadius: 20,
-            borderWidth: 1,
+            borderRadius: 10,
+            borderWidth: 0.4,
             minHeight: 120,
             padding: 12,
         },
@@ -416,8 +393,8 @@ const getStyles = (colors) => {
             alignItems: 'center',
             backgroundColor: palette.iconSurface,
             borderColor: palette.actionBorder,
-            borderWidth: 1,
-            borderRadius: 18,
+            borderWidth: 0.4,
+            borderRadius: 10,
             height: 38,
             justifyContent: 'center',
             marginRight: 12,
@@ -492,8 +469,8 @@ const getStyles = (colors) => {
             alignItems: 'center',
             backgroundColor: palette.actionSurface,
             borderColor: palette.actionBorder,
-            borderRadius: 18,
-            borderWidth: 1,
+            borderRadius: 10,
+            borderWidth: 0.4,
             height: 31,
             justifyContent: 'center',
             width: 50,

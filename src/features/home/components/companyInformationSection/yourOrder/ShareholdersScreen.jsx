@@ -10,7 +10,6 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BackButton from '../../../../../components/buttons/BackButton';
-import { AppLogo } from '../../../../../components/AppLogo';
 import { useThemeColors, themePalette, makeThemeStyles } from '../../../../../theme/colors';
 import { s } from '../../../../../theme/responsive';
 import { ArrowRight } from 'lucide-react-native';
@@ -24,7 +23,11 @@ const ShareholdersScreen2 = ({ onBackPress, onContinue }) => {
       <StatusBar barStyle={isLight ? 'dark-content' : 'light-content'} backgroundColor={colors.background} />
       <View style={[styles.header, { marginTop: s(8) }]}>
         <BackButton onPress={onBackPress} />
-        <AppLogo style={styles.logoImage} />
+        <View style={styles.headerTitleWrap}>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={[styles.mainTitle, styles.headerTitle, { color: colors.text }]}>
+            Shareholders & <Text style={styles.italicTitle}>ownership</Text>
+          </Text>
+        </View>
         <View style={[styles.iconButton, { backgroundColor: isLight ? themePalette.hex_ffffff : themePalette.hex_111827, borderColor: colors.border }]}>
           <Text style={[styles.iconText, { color: colors.muted }]}>?</Text>
         </View>
@@ -37,9 +40,6 @@ const ShareholdersScreen2 = ({ onBackPress, onContinue }) => {
 
       <ScrollView contentContainerStyle={styles.scrollContainer} showsVerticalScrollIndicator={false}>
         <View style={styles.titleContainer}>
-          <Text style={[styles.mainTitle, { color: colors.text }]}>
-            Shareholders & <Text style={styles.italicTitle}>ownership</Text>
-          </Text>
           <Text style={[styles.subTitle, { color: colors.muted }]}>Everyone with a stake in Meridian Global Ventures LLC.</Text>
         </View>
 
@@ -144,9 +144,10 @@ export default ShareholdersScreen2;
 const styles = makeThemeStyles(() => StyleSheet.create({
   container: { flex: 1, backgroundColor: themePalette.hex_070c16 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: s(16), paddingBottom: s(8) },
+  headerTitleWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { textAlign: 'center', marginBottom: 0, fontSize: font.display },
   iconButton: { width: 36, height: 36, borderRadius: 18, backgroundColor: themePalette.hex_111827, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: themePalette.hex_1f2937 },
   iconText: { color: themePalette.hex_9ca3af, fontSize: font.lg, fontWeight: 'bold' },
-  logoImage: { width: 130, height: 32 },
   progressContainer: { flexDirection: 'row', height: 2, marginTop: s(12) },
   activeProgress: { flex: 1, backgroundColor: themePalette.hex_eab308 },
   inactiveProgress: { flex: 1, backgroundColor: themePalette.hex_1e293b },

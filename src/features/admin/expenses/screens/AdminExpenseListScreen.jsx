@@ -353,7 +353,7 @@ const AdminExpenseListScreen = () => {
           onPress={() => setFiltersVisible(visible => !visible)}
           accessibilityRole="button"
           accessibilityLabel="Toggle expense filters">
-          <Ionicons name="options-outline" size={19} color={colors.text} />
+            <Ionicons name="options-outline" size={19} color={filtersVisible ? colors.buttonText : colors.text} />
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.headsButton}
@@ -555,7 +555,7 @@ const makeStyles = colors => StyleSheet.create({
     minWidth: 0,
     backgroundColor: colors.surface,
     borderRadius: 11,
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderColor: colors.border,
     padding: 9,
   },
@@ -572,10 +572,10 @@ const makeStyles = colors => StyleSheet.create({
   },
   searchBox: {
     flex: 1,
-    minHeight: 42,
+    minHeight: 48,
     backgroundColor: colors.inputBackground,
     borderColor: colors.inputBorder,
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderRadius: 11,
     flexDirection: 'row',
     alignItems: 'center',
@@ -584,21 +584,21 @@ const makeStyles = colors => StyleSheet.create({
   },
   searchInput: { flex: 1, color: colors.text, fontSize: font.small, paddingVertical: 8 },
   filterButton: {
-    width: 39,
-    height: 42,
+    width: 46,
+    height: 48,
     borderRadius: 11,
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderColor: colors.inputBorder,
     backgroundColor: colors.surface,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  filterButtonActive: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
+    filterButtonActive: { backgroundColor: colors.buttonBackground, borderColor: colors.buttonBackground },
   headsButton: {
-    width: 39,
-    height: 42,
+    width: 46,
+    height: 48,
     borderRadius: 11,
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderColor: colors.inputBorder,
     backgroundColor: colors.surface,
     justifyContent: 'center',
@@ -609,7 +609,7 @@ const makeStyles = colors => StyleSheet.create({
     marginBottom: 8,
     backgroundColor: colors.surface,
     borderRadius: 13,
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderColor: colors.border,
     padding: 11,
   },
@@ -625,17 +625,17 @@ const makeStyles = colors => StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 6,
     borderRadius: 18,
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderColor: colors.border,
   },
-  filterChipActive: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
-  filterChipText: { color: colors.muted, fontSize: font.caption },
-  filterChipTextActive: { color: colors.accent, fontWeight: '700' },
+    filterChipActive: { borderColor: colors.buttonBackground, backgroundColor: colors.buttonBackground },
+    filterChipText: { color: colors.muted, fontSize: font.caption },
+    filterChipTextActive: { color: colors.buttonText, fontWeight: '700' },
   dateRow: { flexDirection: 'row', gap: 8, marginTop: 8 },
   dateField: { flex: 1 },
   dateInput: {
     minHeight: 36,
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderColor: colors.inputBorder,
     backgroundColor: colors.inputBackground,
     borderRadius: 8,
@@ -644,7 +644,7 @@ const makeStyles = colors => StyleSheet.create({
     fontSize: font.xs,
   },
   headFilterResults: {
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderColor: colors.border,
     borderRadius: 8,
     marginTop: 4,
@@ -668,7 +668,7 @@ const makeStyles = colors => StyleSheet.create({
   emptyContent: { flexGrow: 1 },
   expenseCard: {
     backgroundColor: colors.surface,
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderColor: colors.border,
     borderRadius: 14,
     padding: 13,

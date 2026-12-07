@@ -10,6 +10,7 @@ import {
   SafeAreaView,
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import ContinueButton from '../../../components/buttons/ContinueButton';
 import AuthHeader from '../../../components/AuthHeader';
 import { APP_FONT, font } from '../../../theme/typography';
 import { s } from '../../../theme/responsive';
@@ -62,7 +63,7 @@ const RegistrationLandingScreen = ({ navigation }) => {
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} transparent backgroundColor="transparent" />
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
 
-        <AuthHeader onBack={() => navigation.goBack()} style={styles.headerRow} logoStyle={styles.topLogo} />
+        <AuthHeader onBack={() => navigation.goBack()} style={styles.headerRow} />
 
         <Animated.View style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}>
 
@@ -161,11 +162,11 @@ const RegistrationLandingScreen = ({ navigation }) => {
 
         {/* Action Buttons */}
         <View style={styles.authContainer}>
-          <TouchableOpacity style={styles.primaryBtn} activeOpacity={0.8} onPress={() => navigation.navigate('RegisterJurisdiction')}>
-            <Text style={styles.primaryBtnText}>🏢   Start My Company   →</Text>
-          </TouchableOpacity>
+          <ContinueButton label="??   Start My Company   ?" onPress={() => navigation.navigate('RegisterJurisdiction')} />
 
-          {/* Add-Company flow me user pehle se login hai. "Existing Client? Log in"
+          
+            <View style={{ height: 12 }} />
+{/* Add-Company flow me user pehle se login hai. "Existing Client? Log in"
               CTA yahan bekaar tha (Login route RegistrationStack me registered
               nahi hai), is liye logged-in state me chhupa diya. */}
           {!isAuthenticated && (
@@ -188,7 +189,6 @@ const styles = makeThemeStyles(() => StyleSheet.create({
   container: { flex: 1 },
   scrollContent: { paddingHorizontal: s(16), paddingBottom: s(24) },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: s(16), marginTop: s(38) },
-  topLogo: { width: 150, height: 38, resizeMode: 'contain', marginTop: s(10) },
   heroSection: { marginBottom: s(20) },
   mainTitle: {
     fontSize: font.display,

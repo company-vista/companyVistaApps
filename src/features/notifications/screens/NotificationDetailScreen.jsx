@@ -39,7 +39,7 @@ function NotificationDetailScreen() {
         });
     }, [navigation, isDropdownVisible, handleDelete, colors.border, colors.danger, colors.muted, colors.surface]);
     return (<View style={styles.screen}>
-        <View style={[styles.detailCard, { borderColor: colors.border }]}>
+        <View style={[styles.detailCard, { backgroundColor: colors.cardHighlight, borderColor: colors.border }]}>
             <View style={styles.headerRow}>
                 <View style={[styles.iconWrap, { backgroundColor: colors.accentSoft }]}>
                     <FontAwesome name="bell-o" size={16} color={colors.accent} />
@@ -64,8 +64,8 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     screen: {
         flex: 1,
         backgroundColor: 'transparent',
-        paddingHorizontal: s(20),
-        paddingTop: 8,
+        paddingHorizontal: s(14),
+        paddingTop: 2,
     },
     headerRow: {
         flexDirection: 'row',
@@ -116,10 +116,10 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     },
     detailCard: {
         borderRadius: 18,
-        borderWidth: 1,
-        marginTop: 24,
-        paddingHorizontal: s(20),
-        paddingVertical: 24,
+        borderWidth: 0.6,
+        marginTop: 14,
+        paddingHorizontal: s(14),
+        paddingVertical: 16,
     },
     iconWrap: {
         width: 42,
@@ -142,7 +142,7 @@ const styles = makeThemeStyles(() => StyleSheet.create({
         marginTop: 4,
     },
     divider: {
-        height: 1,
+        height: 0.6,
         backgroundColor: themePalette.hex_e5e7eb,
         marginVertical: 18,
     },

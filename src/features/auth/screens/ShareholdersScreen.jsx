@@ -1,3 +1,4 @@
+import ContinueButton from '../../../components/buttons/ContinueButton';
 import { APP_FONT, font } from '../../../theme/typography';
 import React, { useState } from 'react';
 import {
@@ -256,7 +257,7 @@ const ShareholdersScreen = ({ navigation, route }) => {
       <StatusBar barStyle="light-content" backgroundColor={themePalette.hex_070c15} />
 
       {/* CompanyNaming jaisa Back + Logo header - top se bahar nahi jayega */}
-      <AuthHeader onBack={() => navigation?.goBack?.()} style={styles.headerRow} logoStyle={styles.topLogo} />
+      <AuthHeader onBack={() => navigation?.goBack?.()} style={styles.headerRow} />
 
       {/* Step Progress Line */}
       <View style={styles.stepProgressBar}>
@@ -370,21 +371,11 @@ const ShareholdersScreen = ({ navigation, route }) => {
         </View>
 
         {/* Continue Button - percentage mandatory, total 100% not required */}
-        <TouchableOpacity
-          style={styles.continueButton}
-          activeOpacity={0.85}
-          onPress={() => {
-            // har shareholder ka ownership mandatory, total ka koi limit nahi
-            const hasEmptyOwnership = shareholders.some(s => !s.ownership || String(s.ownership).trim() === '' || String(s.ownership) === '0%');
-            if (hasEmptyOwnership) {
-              Toast.show({ type: 'error', text1: 'Please set ownership % for all shareholders (tap edit icon)' });
-              return;
-            }
-            navigation?.navigate?.('VerifyIdentity', { ...route?.params, shareholderCompleted: true, shareholders });
-          }}>
-          <Text style={styles.continueButtonText}>Continue to KYC</Text>
-          <ArrowRight color={themePalette.hex_070c15} size={20} />
-        </TouchableOpacity>
+        <ContinueButton label="Continue to KYC ?" onPress={() => {
+              const hasEmptyOwnership = shareholders.some(s => !s.ownership || String(s.ownership).trim() === '' || String(s.ownership) === '0%');
+              if (hasEmptyOwnership) { Toast.show({ type: 'error', text1: 'Please set ownership % for all shareholders (tap edit icon)' }); return; }
+              navigation?.navigate?.('VerifyIdentity', { ...route?.params, shareholderCompleted: true, shareholders });
+            }} />
       </ScrollView>
 
       {/* Add Shareholder Modal - backend fields: name, email, sharePercentage, phone, countryCode, country, designation */}
@@ -462,7 +453,6 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     backgroundColor: themePalette.hex_070c15,
   },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 16, marginTop: 34 },
-  topLogo: { width: 150, height: 38, resizeMode: 'contain', marginTop: 10 },
   topNav: {
     flexDirection: 'row',
     alignItems: 'center',

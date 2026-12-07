@@ -134,7 +134,7 @@ const styles = makeThemeStyles(() => StyleSheet.create({
         gap: s(8),
     },
     invoiceCard: {
-        borderWidth: 1,
+        borderWidth: 0.4,
         borderRadius: s(14),
         paddingHorizontal: s(12),
         paddingVertical: s(10),
@@ -205,7 +205,7 @@ const styles = makeThemeStyles(() => StyleSheet.create({
         fontWeight: '700',
     },
     emptyState: {
-        borderWidth: 1,
+        borderWidth: 0.4,
         borderRadius: s(14),
         paddingVertical: s(18),
         alignItems: 'center',

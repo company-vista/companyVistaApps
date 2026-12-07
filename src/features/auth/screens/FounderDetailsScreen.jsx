@@ -1,4 +1,5 @@
 import { APP_FONT, font } from '../../../theme/typography';
+import ContinueButton from '../../../components/buttons/ContinueButton';
 import React, { useState, useRef, useEffect } from 'react';
 import {
   StyleSheet,
@@ -416,7 +417,7 @@ const FounderDetailsScreen = ({ navigation, route }) => {
         showsVerticalScrollIndicator={false}
       >
 
-        <AuthHeader onBack={() => navigation.goBack()} style={styles.headerRow} logoStyle={styles.topLogo} />
+        <AuthHeader onBack={() => navigation.goBack()} style={styles.headerRow} />
 
         <Animated.View style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}>
 
@@ -559,23 +560,12 @@ const FounderDetailsScreen = ({ navigation, route }) => {
 
         </Animated.View>
 
-        <TouchableOpacity
-          style={[
-            styles.primaryBtn,
-            !isDark && { backgroundColor: themePalette.hex_2563eb },
-            !(fullName.trim() && isEmailValid && phone.trim() && countryCode && countryOfResidence && isChecked) && styles.primaryBtnDisabled,
-            verifyingEmail && styles.primaryBtnDisabled,
-          ]}
-          activeOpacity={0.85}
+        <ContinueButton
+          label={emailVerified ? 'Register Company' : 'Submit ?'}
+          onPress={handleRegister}
           disabled={!(fullName.trim() && isEmailValid && phone.trim() && countryCode && countryOfResidence && isChecked) || verifyingEmail}
-          onPress={handleRegisterCompany}
-        >
-          {verifyingEmail ? (
-            <ActivityIndicator size="small" color={!isDark ? themePalette.hex_ffffff : colors.buttonText} />
-          ) : (
-            <Text style={[styles.primaryBtnText, !isDark && { color: themePalette.hex_ffffff }]}>{emailVerified ? 'Register Company' : 'Submit  →'}</Text>
-          )}
-        </TouchableOpacity>
+          loading={verifyingEmail}
+        />
         {!emailVerified && email.length > 0 && !isEmailValid && (
           <Text style={styles.verifyWarning}>Enter a valid email to continue</Text>
         )}
@@ -674,7 +664,6 @@ const styles = makeThemeStyles(() => StyleSheet.create({
   scrollArea: { flex: 1 },
   scrollContent: { paddingHorizontal: s(16), paddingBottom: s(24) },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: s(16), marginTop: s(34) },
-  topLogo: { width: 150, height: 38, resizeMode: 'contain', marginTop: s(10) },
   mainTitle: { fontSize: font.hero, fontWeight: '500', lineHeight: 34, marginBottom: s(6) },
   italicTitle: { color: themePalette.hex_c9a84c, fontStyle: 'italic', fontFamily: APP_FONT },
   subtitle: { fontSize: font.sm, lineHeight: 18, marginBottom: s(16) },

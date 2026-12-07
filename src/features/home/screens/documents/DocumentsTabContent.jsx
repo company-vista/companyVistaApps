@@ -31,12 +31,12 @@ const SORT_OPTIONS = [
 function getDocumentPalette(colors) {
     const isDark = colors.mode === 'dark';
     return {
-        primaryText: isDark ? colors.text : HOME_HERO_COLORS.panel,
+        primaryText: colors.text,
         accentText: isDark ? HOME_HERO_COLORS.accentBlue : themePalette.hex_303b47,
         panelButton: isDark ? themePalette.hex_183a5c : HOME_HERO_COLORS.panel,
         actionSurface: isDark ? themePalette.hex_183a5c : themePalette.hex_eaf4ff,
         actionBorder: isDark ? themePalette.rgba_133_183_235_0_35 : themePalette.hex_c7dff6,
-        documentTypeText: isDark ? colors.muted : themePalette.hex_164066,
+        documentTypeText: colors.muted,
         iconSurface: isDark ? themePalette.rgba_133_183_235_0_14 : themePalette.hex_eaf4ff,
         iconColor: isDark ? HOME_HERO_COLORS.accentBlue : HOME_HERO_COLORS.panel,
         fileIconColor: isDark ? HOME_HERO_COLORS.accentBlue : HOME_HERO_COLORS.panel,
@@ -171,15 +171,15 @@ function DocumentsTabContent({ selectedCompany, onDocumentViewPress }) {
             return false;
         if (sortOption === 'locked' || sortOption === 'free')
             return false;
-        if (!searchQuery)
+        const normalizedQuery = searchQuery.trim().toLowerCase();
+        if (!normalizedQuery)
             return true;
-        const lowerQuery = searchQuery.toLowerCase();
-        const fileName = (doc.originalFileName ?? doc.fileName ?? '').toLowerCase();
-        const companyName = (doc.companyName ?? '').toLowerCase();
-        const documentType = (doc.documentType ?? '').toLowerCase();
-        return (fileName.includes(lowerQuery) ||
-            companyName.includes(lowerQuery) ||
-            documentType.includes(lowerQuery));
+        const fileName = String(doc.originalFileName ?? doc.fileName ?? '').toLowerCase();
+        const companyName = String(doc.companyName ?? selectedCompany?.name ?? '').toLowerCase();
+        const documentType = String(doc.documentType ?? '').toLowerCase();
+        return (fileName.includes(normalizedQuery) ||
+            companyName.includes(normalizedQuery) ||
+            documentType.includes(normalizedQuery));
     });
     const latestLockedRecord = lockedItems[0] ?? null;
     const lockedDocCount = latestLockedRecord ? parseInt(latestLockedRecord.countDocuments, 10) || 0 : 0;
@@ -205,9 +205,12 @@ function DocumentsTabContent({ selectedCompany, onDocumentViewPress }) {
       <View style={styles.filterRow}>
         <View style={styles.searchContainer}>
           <FontAwesome name="search" size={16} color={palette.accentText}/>
-          <TextInput style={styles.searchInput} placeholder="Search by last four digits, company, or type" placeholderTextColor={colors.subtle} value={searchQuery} onChangeText={setSearchQuery}/>
+          <TextInput style={styles.searchInput} placeholder="Search name, company, or type" placeholderTextColor={colors.subtle} value={searchQuery} onChangeText={setSearchQuery} autoCapitalize="none" autoCorrect={false} returnKeyType="search"/>
+          {searchQuery.length > 0 && (<Pressable onPress={() => setSearchQuery('')} style={styles.clearSearchButton} accessibilityRole="button" accessibilityLabel="Clear search">
+              <FontAwesome name="times-circle" size={16} color={colors.muted}/>
+            </Pressable>)}
         </View>
-        <Pressable onPress={() => setIsSortOpen(prev => !prev)} style={styles.sortButton}>
+        <Pressable onPress={() => setIsSortOpen(prev => !prev)} style={[styles.sortButton, sortOption !== 'all' && styles.sortButtonActive]} accessibilityRole="button" accessibilityLabel="Filter documents" accessibilityState={{ expanded: isSortOpen }}>
           <FontAwesome name="filter" size={18} color={sortOption === 'all' ? palette.accentText : palette.link}/>
         </Pressable>
         {isSortOpen ? (<View style={[styles.sortDropdownList, { backgroundColor: colors.surface, borderColor: colors.border }]}>
@@ -228,7 +231,7 @@ function DocumentsTabContent({ selectedCompany, onDocumentViewPress }) {
         <Pressable onPress={() => setActiveTab('registered')} style={[styles.tab, activeTab === 'registered' && styles.tabActive]}>
           <FontAwesome name="file-text-o" size={10} color={activeTab === 'registered' ? palette.link : colors.muted} style={styles.tabIcon}/>
           <Text style={[styles.tabText, activeTab === 'registered' && styles.tabTextActive]} numberOfLines={1}>
-            Company Docs
+            Documents
           </Text>
           <View style={[styles.tabCount, activeTab === 'registered' && styles.tabCountActive]}>
             <Text style={[styles.tabCountText, activeTab === 'registered' && styles.tabCountTextActive]}>{registeredDocsCount}</Text>
@@ -321,6 +324,7 @@ const getStyles = (colors) => {
     return StyleSheet.create({
         container: {
             flex: 1,
+            backgroundColor: colors.background,
             paddingTop: 2,
             paddingHorizontal: s(2),
             marginHorizontal: s(4),
@@ -328,7 +332,7 @@ const getStyles = (colors) => {
         filterRow: {
             flexDirection: 'row',
             alignItems: 'center',
-            gap: 8,
+            gap: 4,
             marginBottom: 20,
             position: 'relative',
         },
@@ -337,7 +341,7 @@ const getStyles = (colors) => {
             flexDirection: 'row',
             alignItems: 'center',
             backgroundColor: colors.mode === 'dark' ? colors.cardElevated : colors.cardHighlight,
-            borderRadius: 24,
+            borderRadius: 10,
             paddingHorizontal: s(16),
             height: 50,
             borderWidth: 1,
@@ -349,15 +353,23 @@ const getStyles = (colors) => {
             fontSize: font.base,
             color: palette.primaryText,
         },
+        clearSearchButton: {
+            padding: 4,
+            marginLeft: 4,
+        },
         sortButton: {
             width: 50,
             height: 50,
-            borderRadius: 24,
+            borderRadius: 10,
             backgroundColor: colors.mode === 'dark' ? colors.cardElevated : colors.cardHighlight,
             alignItems: 'center',
             justifyContent: 'center',
             borderWidth: 1,
             borderColor: colors.mode === 'dark' ? themePalette.rgba_255_255_255_0_08 : colors.border,
+        },
+        sortButtonActive: {
+            backgroundColor: palette.actionSurface,
+            borderColor: palette.actionBorder,
         },
         sortDropdownList: {
             position: 'absolute',
@@ -385,12 +397,12 @@ const getStyles = (colors) => {
         },
         tabsRow: {
             flexDirection: 'row',
-            backgroundColor: colors.mode === 'dark' ? colors.cardElevated : colors.cardHighlight,
-            borderRadius: 19,
+            backgroundColor: colors.mode === 'dark' ? colors.cardElevated : null,
+            borderRadius: 10,
             padding: 4,
             gap: 4,
-            marginBottom: 18,
-            borderWidth: 1,
+            marginBottom: 14,
+            // borderWidth: 1,
             borderColor: colors.mode === 'dark' ? themePalette.rgba_255_255_255_0_08 : colors.border,
         },
         tab: {
@@ -400,24 +412,24 @@ const getStyles = (colors) => {
             justifyContent: 'center',
             paddingVertical: 9,
             paddingHorizontal: s(6),
-            borderRadius: 19,
+            borderRadius: 10,
             gap: 4,
             minWidth: 0,
         },
         tabActive: {
-            backgroundColor: colors.mode === 'dark' ? themePalette.hex_1e293b : themePalette.hex_ffffff,
+            backgroundColor: colors.mode === 'dark' ? themePalette.hex_1e293b : themePalette.hex_0f172a,
             shadowColor: themePalette.hex_000,
             shadowOffset: { width: 0, height: 2 },
             shadowOpacity: 0.06,
             shadowRadius: 6,
             elevation: 2,
             borderWidth: 1,
-            borderColor: colors.mode === 'dark' ? themePalette.hex_334155 : themePalette.hex_ffffff,
+            borderColor: colors.mode === 'dark' ? themePalette.hex_334155 : themePalette.hex_0f172a,
         },
         tabText: {
             fontSize: font.sm,
             fontWeight: '600',
-            color: colors.mode === 'dark' ? themePalette.hex_94a3b8 : themePalette.hex_475569,
+            color: colors.muted,
             letterSpacing: -0.1,
             flexShrink: 1,
         },
@@ -447,7 +459,7 @@ const getStyles = (colors) => {
             color: themePalette.hex_ffffff,
         },
         tabTextActive: {
-            color: colors.mode === 'dark' ? themePalette.hex_f8fafc : themePalette.hex_0f172a,
+            color: colors.mode === 'dark' ? colors.text : themePalette.hex_ffffff,
             fontWeight: '700',
         },
         unlockAllBtn: {
@@ -456,7 +468,7 @@ const getStyles = (colors) => {
             justifyContent: 'center',
             paddingVertical: 10,
             paddingHorizontal: s(14),
-            borderRadius: 20,
+            borderRadius: 10,
         },
         unlockAllBtnText: {
             color: themePalette.hex_ffffff,
@@ -464,13 +476,13 @@ const getStyles = (colors) => {
             fontWeight: '700',
         },
         listContainer: {
-            gap: 16,
+            gap: 6,
         },
         card: {
             backgroundColor: colors.mode === 'dark' ? colors.cardElevated : colors.cardHighlight,
-            borderRadius: 14,
+            borderRadius: 10,
             padding: 12,
-            borderWidth: 1,
+            borderWidth: 0.4,
             borderColor: colors.mode === 'dark' ? themePalette.rgba_255_255_255_0_08 : colors.border,
         },
         cardTop: {
@@ -480,7 +492,7 @@ const getStyles = (colors) => {
         cardIconContainer: {
             width: 38,
             height: 38,
-            borderRadius: 19,
+            borderRadius: 10,
             backgroundColor: palette.iconSurface,
             justifyContent: 'center',
             alignItems: 'center',
@@ -549,7 +561,7 @@ const getStyles = (colors) => {
             backgroundColor: colors.mode === 'dark' ? colors.cardElevated : colors.cardHighlight,
             borderRadius: 10,
             padding: 6,
-            borderWidth: 1,
+            borderWidth: 0.4,
             borderColor: themePalette.rgba_252_165_165_0_3,
         },
         lockedCardTop: {

@@ -763,11 +763,11 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   scrollContent: {
-    padding: 16,
+    padding: 10,
   },
   card: {
     borderRadius: 16,
-    padding: 16,
+    padding: 10,
     marginBottom: 16,
     borderWidth: 1,
   },

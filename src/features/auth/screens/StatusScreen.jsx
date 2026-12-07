@@ -1,3 +1,4 @@
+import ContinueButton from '../../../components/buttons/ContinueButton';
 ﻿import React from 'react';
 import {
   StyleSheet,
@@ -79,7 +80,7 @@ const StatusScreen = ({ navigation, route }) => {
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <AuthHeader onBack={() => navigation?.goBack?.()} style={styles.headerRow} logoStyle={styles.topLogo} />
+        <AuthHeader onBack={() => navigation?.goBack?.()} style={styles.headerRow} />
 
         <View style={styles.iconWrapper}>
           <View style={[styles.outerCircle, { borderColor: isDark ? themePalette.rgba_34_197_94_0_2 : themePalette.rgba_16_185_129_0_25, backgroundColor: isDark ? themePalette.rgba_15_23_42_0_5 : themePalette.rgba_16_185_129_0_08 }]}>
@@ -147,10 +148,7 @@ const StatusScreen = ({ navigation, route }) => {
         )}
 
         <View style={styles.bottomSection}>
-          <TouchableOpacity style={[styles.primaryButton, !isDark && { backgroundColor: themePalette.hex_2563eb }, !isContinueEnabled && { opacity: 0.5 }]} activeOpacity={0.85} onPress={handlePrimaryPress} disabled={!isContinueEnabled}>
-            <Text style={[styles.primaryButtonText, !isDark && { color: themePalette.hex_ffffff }]}>{isContinueEnabled ? 'Continue' : 'Complete steps to continue'}</Text>
-            <ArrowRight color={isDark ? themePalette.hex_070c15 : themePalette.hex_ffffff} size={18} />
-          </TouchableOpacity>
+          <ContinueButton label={isContinueEnabled ? 'Continue ?' : 'Complete steps to continue'} onPress={handlePrimaryPress} disabled={!isContinueEnabled} />
           <Text style={[styles.footerNote, { color: colors.subtle }]}>{isContinueEnabled ? 'Filing begins — redirecting to progress' : 'Filing begins once both steps are complete'}</Text>
           {!isContinueEnabled && (
             <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 12, marginTop: 10 }}>
@@ -170,7 +168,6 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   scrollContent: { paddingHorizontal: s(20), paddingBottom: 24, alignItems: 'center' },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 16, marginTop: 34, alignSelf: 'stretch' },
-  topLogo: { width: 150, height: 38, resizeMode: 'contain', marginTop: 10 },
   iconWrapper: { marginVertical: 10, alignItems: 'center', justifyContent: 'center' },
   outerCircle: { width: 160, height: 160, borderRadius: 80, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   innerSquare: { width: 100, height: 100, borderRadius: 28, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },

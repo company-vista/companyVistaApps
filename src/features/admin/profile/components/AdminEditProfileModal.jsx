@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
   },
   modalInput: {
     minHeight: s(46),
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderRadius: s(8),
     paddingHorizontal: s(12),
     marginBottom: s(14),

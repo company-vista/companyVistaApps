@@ -61,7 +61,6 @@ const toneStyles = {
 export default function ServicesScreen({ onBackPress, onSubscriptionPress, onExploreServicesPress, onServicesHistoryPress, onRequestChangePress }) {
     const safeAreaInsets = useSafeAreaInsets();
     const colors = useThemeColors();
-    const isLight = colors.mode === 'light';
     function handleItemPress(item) {
         if (item.title === 'Active Services') {
             onSubscriptionPress?.();
@@ -76,10 +75,10 @@ export default function ServicesScreen({ onBackPress, onSubscriptionPress, onExp
             onRequestChangePress?.();
         }
     }
-    return (<View style={styles.screen}>
+    return (<View style={[styles.screen, { backgroundColor: colors.background }]}>
       <View style={[
             styles.headerArea,
-            { backgroundColor: isLight ? themePalette.hex_ffffff : undefined, paddingTop: safeAreaInsets.top + 12 },
+            { backgroundColor: colors.cardHighlight, paddingTop: safeAreaInsets.top + 12 },
         ]}>
         <View style={styles.header}>
           <BackButton onPress={onBackPress}/>
@@ -93,7 +92,7 @@ export default function ServicesScreen({ onBackPress, onSubscriptionPress, onExp
         }}>
         {serviceItems.map((item) => {
             const tone = toneStyles[item.tone];
-            return (<Pressable key={item.title} onPress={() => handleItemPress(item)} style={styles.card}>
+            return (<Pressable key={item.title} onPress={() => handleItemPress(item)} style={[styles.card, { backgroundColor: colors.cardHighlight }]}>
               <View style={[styles.iconBox, { backgroundColor: tone.iconBg }]}>
                 <FontAwesome name={item.icon} size={20} color={tone.iconColor}/>
                 {item.tag ? (<View style={[styles.badge, { backgroundColor: tone.tagBg }]}>

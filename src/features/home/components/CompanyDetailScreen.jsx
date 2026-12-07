@@ -98,7 +98,7 @@ const CompanyDetailScreen = ({ activeSection: controlledActiveSection, onBackPre
         <View style={styles.menuCard}>
             {menuItems.map((item) => (<TouchableOpacity key={item.id} activeOpacity={0.7} onPress={() => item.id && handleSectionPress(item.id)} style={[
                 styles.menuRow,
-                colors.mode === 'dark' ? { backgroundColor: colors.cardElevated } : null,
+                { backgroundColor: colors.cardHighlight },
             ]}>
 
                 {/* Icon bubble */}

@@ -21,6 +21,7 @@ function SettingsScreen() {
   const navigation = useNavigation();
   const dispatch = useAppDispatch();
   const colors = useThemeColors();
+  const menuItemStyle = [styles.menuItem, { backgroundColor: colors.cardHighlight }];
   const themeMode = useAppSelector(state => state.theme.mode);
   const effectiveMode = useResolvedThemeMode();
   function handleThemeChange(mode) {
@@ -55,7 +56,7 @@ function SettingsScreen() {
   }
   return (<ScrollView style={styles.scrollView} contentContainerStyle={styles.container}>
     <View style={styles.group}>
-      <View style={[styles.menuItem, styles.themeCard]}>
+      <View style={[menuItemStyle, styles.themeCard]}>
         <View style={styles.copy}>
           <Text style={[styles.title, { color: colors.text }]}>Theme</Text>
           <Text style={[styles.subtitle, { color: colors.muted }]}>
@@ -99,7 +100,7 @@ function SettingsScreen() {
         </View>
       </View>
 
-      <Pressable onPress={handleInviteFriends} style={[styles.menuItem, {}]}>
+      <Pressable onPress={handleInviteFriends} style={menuItemStyle}>
         <View style={[styles.iconWrap, { backgroundColor: colors.accentSoft }]}>
           <FontAwesome name="user-plus" size={17} color={colors.accent} />
         </View>
@@ -116,7 +117,7 @@ function SettingsScreen() {
     </View>
 
     <View style={styles.group}>
-      <Pressable onPress={() => navigation.navigate('HelpFeedback')} style={[styles.menuItem, {}]}>
+      <Pressable onPress={() => navigation.navigate('HelpFeedback')} style={menuItemStyle}>
         <View style={[styles.iconWrap, { backgroundColor: colors.accentSoft }]}>
           <FontAwesome name="life-ring" size={17} color={colors.accent} />
         </View>
@@ -131,7 +132,7 @@ function SettingsScreen() {
         <FontAwesome name="angle-right" size={22} color={colors.subtle} />
       </Pressable>
 
-      <Pressable onPress={() => navigation.navigate('Support')} style={[styles.menuItem, {}]}>
+      <Pressable onPress={() => navigation.navigate('Support')} style={menuItemStyle}>
         <View style={[styles.iconWrap, { backgroundColor: colors.accentSoft }]}>
           <FontAwesome name="headphones" size={17} color={colors.accent} />
         </View>
@@ -146,7 +147,7 @@ function SettingsScreen() {
         <FontAwesome name="angle-right" size={22} color={colors.subtle} />
       </Pressable>
 
-      <Pressable onPress={() => navigation.navigate('ChatSupport')} style={[styles.menuItem, {}]}>
+      <Pressable onPress={() => navigation.navigate('ChatSupport')} style={menuItemStyle}>
         <View style={[styles.iconWrap, { backgroundColor: colors.accentSoft }]}>
           <FontAwesome name="comments-o" size={17} color={colors.accent} />
         </View>
@@ -161,7 +162,7 @@ function SettingsScreen() {
         <FontAwesome name="angle-right" size={22} color={colors.subtle} />
       </Pressable>
 
-      <Pressable onPress={() => navigation.navigate('FollowUs')} style={[styles.menuItem, {}]}>
+      <Pressable onPress={() => navigation.navigate('FollowUs')} style={menuItemStyle}>
         <View style={[styles.iconWrap, { backgroundColor: colors.accentSoft }]}>
           <FontAwesome name="share-alt" size={17} color={colors.accent} />
         </View>
@@ -180,7 +181,7 @@ function SettingsScreen() {
     <View style={styles.group}>
       <Text style={[styles.sectionHeader, { color: colors.muted }]}>Privacy & Security</Text>
 
-      <Pressable onPress={() => Toast.show({ type: 'info', text1: 'Notifications' })} style={styles.menuItem}>
+      <Pressable onPress={() => Toast.show({ type: 'info', text1: 'Notifications' })} style={menuItemStyle}>
         <View style={[styles.iconWrap, { backgroundColor: colors.accentSoft }]}>
           <FontAwesome name="bell-o" size={17} color={colors.accent} />
         </View>
@@ -195,7 +196,7 @@ function SettingsScreen() {
         <FontAwesome name="angle-right" size={22} color={colors.subtle} />
       </Pressable>
 
-      <Pressable onPress={handleBatteryOptimization} style={styles.menuItem}>
+      <Pressable onPress={handleBatteryOptimization} style={menuItemStyle}>
         <View style={[styles.iconWrap, { backgroundColor: colors.accentSoft }]}>
           <FontAwesome name="bolt" size={17} color={colors.accent} />
         </View>
@@ -210,7 +211,7 @@ function SettingsScreen() {
         <FontAwesome name="angle-right" size={22} color={colors.subtle} />
       </Pressable>
 
-      <Pressable onPress={() => navigation.navigate('ChangePassword')} style={styles.menuItem}>
+      <Pressable onPress={() => navigation.navigate('ChangePassword')} style={menuItemStyle}>
         <View style={[styles.iconWrap, { backgroundColor: colors.accentSoft }]}>
           <FontAwesome name="lock" size={17} color={colors.accent} />
         </View>
@@ -225,7 +226,7 @@ function SettingsScreen() {
         <FontAwesome name="angle-right" size={22} color={colors.subtle} />
       </Pressable>
 
-      <Pressable onPress={() => Toast.show({ type: 'info', text1: 'Privacy Policy' })} style={styles.menuItem}>
+      <Pressable onPress={() => Toast.show({ type: 'info', text1: 'Privacy Policy' })} style={menuItemStyle}>
         <View style={[styles.iconWrap, { backgroundColor: colors.accentSoft }]}>
           <FontAwesome name="shield" size={17} color={colors.accent} />
         </View>
@@ -240,7 +241,7 @@ function SettingsScreen() {
         <FontAwesome name="angle-right" size={22} color={colors.subtle} />
       </Pressable>
 
-      <Pressable onPress={() => Linking.openURL('https://companyvista.com/privacy-policy')} style={styles.menuItem}>
+      <Pressable onPress={() => Linking.openURL('https://companyvista.com/privacy-policy')} style={menuItemStyle}>
         <View style={[styles.iconWrap, { backgroundColor: colors.accentSoft }]}>
           <FontAwesome name="file-text-o" size={17} color={colors.accent} />
         </View>
@@ -260,7 +261,7 @@ function SettingsScreen() {
     <View style={styles.group}>
       <Text style={[styles.sectionHeader, { color: colors.muted }]}>Account Management</Text>
 
-      <Pressable onPress={() => navigation.navigate('DeactivateAccount')} style={styles.menuItem}>
+      <Pressable onPress={() => navigation.navigate('DeactivateAccount')} style={menuItemStyle}>
         <View style={[styles.iconWrap, { backgroundColor: colors.accentSoft }]}>
           <FontAwesome name="pause-circle-o" size={17} color={colors.danger} />
         </View>
@@ -275,7 +276,7 @@ function SettingsScreen() {
         <FontAwesome name="angle-right" size={22} color={colors.subtle} />
       </Pressable>
 
-      <Pressable onPress={() => navigation.navigate('DeleteAccount')} style={styles.menuItem}>
+      <Pressable onPress={() => navigation.navigate('DeleteAccount')} style={menuItemStyle}>
         <View style={[styles.iconWrap, { backgroundColor: colors.accentSoft }]}>
           <FontAwesome name="trash-o" size={17} color={colors.danger} />
         </View>

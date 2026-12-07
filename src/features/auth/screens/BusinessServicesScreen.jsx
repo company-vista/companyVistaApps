@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import AuthHeader from '../../../components/AuthHeader';
+import ContinueButton from '../../../components/buttons/ContinueButton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThemeColors, themePalette, makeThemeStyles } from '../../../theme/colors';
 import { s } from '../../../theme/responsive';
@@ -60,7 +61,7 @@ const BusinessServicesScreen = ({ navigation }) => {
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} transparent backgroundColor="transparent" />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
 
-        <AuthHeader onBack={() => navigation.goBack()} style={styles.headerRow} logoStyle={styles.topLogo} />
+        <AuthHeader onBack={() => navigation.goBack()} style={styles.headerRow} />
 
         <Animated.View style={[styles.cardsContainer, { opacity: fadeAnim, transform: [{ translateY: slideAnim }] }]}>
 
@@ -155,9 +156,7 @@ const BusinessServicesScreen = ({ navigation }) => {
       </ScrollView>
 
       <View style={[styles.footerBar, { paddingBottom: s(12) + insets.bottom }]}>
-        <TouchableOpacity style={styles.continueBtn} activeOpacity={0.8} onPress={() => navigation.navigate('TrustedWorldwide')}>
-          <Text style={styles.continueBtnText}>Continue →</Text>
-        </TouchableOpacity>
+        <ContinueButton label="Continue ?" onPress={() => navigation.navigate('TrustedWorldwide')} />
 
         <TouchableOpacity style={styles.skipBtn} onPress={() => navigation.navigate('Login')}>
           <Text style={[styles.skipText, { color: colors.subtle }]}>Skip intro</Text>
@@ -184,7 +183,6 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     paddingHorizontal: s(16),
     paddingTop: s(8),
   },
-  topLogo: { width: 150, height: 38, resizeMode: 'contain', marginTop: s(10) },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: s(20), marginTop: s(6) },
   cardsContainer: {
     marginBottom: s(30),

@@ -203,22 +203,22 @@ const AdminInvoicesScreen = () => {
           return (
             <TouchableOpacity
               key={value}
-              style={[
-                styles.filterChip,
-                {
-                  backgroundColor: active ? colors.accentSoft : colors.surface,
-                  borderColor: active ? colors.accent : colors.border,
-                },
-              ]}
-              onPress={() => setFilter(key, value)}>
-              <Text
                 style={[
-                  styles.filterChipText,
-                  { color: active ? colors.accent : colors.muted },
-                  active && styles.filterChipTextActive,
-                ]}>
-                {value === 'all' ? 'All' : formatStatusLabel(value)}
-              </Text>
+                  styles.filterChip,
+                  {
+                    backgroundColor: active ? colors.buttonBackground : colors.surface,
+                    borderColor: active ? colors.buttonBackground : colors.border,
+                  },
+                ]}
+                onPress={() => setFilter(key, value)}>
+                <Text
+                  style={[
+                    styles.filterChipText,
+                    { color: active ? colors.buttonText : colors.muted },
+                    active && styles.filterChipTextActive,
+                  ]}>
+                  {value === 'all' ? 'All' : formatStatusLabel(value)}
+                </Text>
             </TouchableOpacity>
           );
         })}
@@ -706,7 +706,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
     borderRadius: 11,
     padding: 8,
-    borderWidth: 1,
+    borderWidth: 0.4,
   },
   statIcon: {
     width: 25,
@@ -727,8 +727,8 @@ const styles = StyleSheet.create({
   },
   searchBox: {
     flex: 1,
-    minHeight: 42,
-    borderWidth: 1,
+    minHeight: 48,
+    borderWidth: 0.4,
     borderRadius: 11,
     flexDirection: 'row',
     alignItems: 'center',
@@ -737,10 +737,10 @@ const styles = StyleSheet.create({
   },
   searchInput: { flex: 1, fontSize: font.sm, paddingVertical: 8 },
   filterButton: {
-    width: 42,
-    height: 42,
+    width: 46,
+    height: 48,
     borderRadius: 11,
-    borderWidth: 1,
+    borderWidth: 0.4,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -748,7 +748,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginBottom: 8,
     borderRadius: 13,
-    borderWidth: 1,
+    borderWidth: 0.4,
     padding: 12,
     maxHeight: 240,
   },
@@ -764,7 +764,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 6,
     borderRadius: 18,
-    borderWidth: 1,
+    borderWidth: 0.4,
   },
   filterChipText: { fontSize: font.caption },
   filterChipTextActive: { fontWeight: '700' },
@@ -780,7 +780,7 @@ const styles = StyleSheet.create({
   listContent: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 16 },
   emptyContent: { flexGrow: 1 },
   invoiceCard: {
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderRadius: 14,
     padding: 13,
     marginBottom: 10,
@@ -862,7 +862,7 @@ const styles = StyleSheet.create({
   errorText: { fontSize: font.xs, flex: 1, marginRight: 8 },
   retryText: { fontSize: font.xs, fontWeight: '700' },
   pagination: {
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderRadius: 12,
     padding: 12,
     marginHorizontal: 16,
@@ -879,7 +879,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 3,
     borderRadius: 8,
-    borderWidth: 1,
+    borderWidth: 0.4,
     paddingHorizontal: 10,
     paddingVertical: 7,
   },
@@ -921,7 +921,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingVertical: 9,
-    borderBottomWidth: 1,
+    borderBottomWidth: 0.4,
   },
   detailRowLabel: { fontSize: font.small },
   detailRowValue: { fontSize: font.small, fontWeight: '600' },

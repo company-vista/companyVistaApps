@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BackButton from '../../../components/buttons/BackButton';
-import { AppLogo } from '../../../components/AppLogo';
+import ContinueButton from '../../../components/buttons/ContinueButton';
 import { APP_FONT, font } from '../../../theme/typography';
 import { themePalette, useThemeColors } from '../../../theme/colors';
 
@@ -57,8 +57,7 @@ export default function USStatePhysicalPresenceScreen({ navigation, route }) {
 
       <View style={styles.header}>
         <BackButton onPress={() => { if (navigation.canGoBack()) navigation.goBack(); else navigation.navigate('RegistrationLanding'); }} />
-        <AppLogo style={styles.topLogo} />
-      </View>
+</View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <Text style={[styles.title, { color: colors.text }]}>
@@ -103,14 +102,7 @@ export default function USStatePhysicalPresenceScreen({ navigation, route }) {
       </ScrollView>
 
       <View style={[styles.bottomContainer, { paddingBottom: s(20) + insets.bottom, backgroundColor: colors.background }]}>
-        <TouchableOpacity
-          style={[styles.nextButton, !isDark && { backgroundColor: themePalette.hex_2563eb }, !selectedId && { backgroundColor: isDark ? themePalette.hex_1e293b : '#E2E8F0', opacity: 0.8 }]}
-          activeOpacity={0.8}
-          disabled={!selectedId}
-          onPress={() => navigation.navigate('USStatePriority', { ...(route?.params || {}), physicalPresence: selectedId })}
-        >
-          <Text style={[styles.nextButtonText, !isDark && { color: themePalette.hex_ffffff }, !selectedId && { color: isDark ? themePalette.hex_64748b : colors.subtle }]}>Next  →</Text>
-        </TouchableOpacity>
+        <ContinueButton label="Next ?" onPress={() => navigation.navigate('USStatePriority', { ...(route?.params||{}), physicalPresence: selectedId })} disabled={!selectedId} />
       </View>
     </SafeAreaView>
   );
@@ -118,7 +110,6 @@ export default function USStatePhysicalPresenceScreen({ navigation, route }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  topLogo: { width: 150, height: 38, resizeMode: 'contain', marginTop: s(10) },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: s(8), paddingHorizontal: s(16), paddingVertical: s(12), marginTop: s(24) },
   scrollContent: { paddingHorizontal: s(20), paddingBottom: s(20) },
   title: { fontSize: font.display, fontWeight: '500', lineHeight: 34 },

@@ -572,7 +572,7 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     searchContainer: { paddingHorizontal: s(20), marginBottom: s(16) },
     searchInput: {
         height: 50,
-        borderRadius: 24,
+        borderRadius: 10,
         borderWidth: 1,
         paddingHorizontal: s(12),
         borderColor: themePalette.hex_ccc,
@@ -596,7 +596,7 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     filterButton: {
         flex: 1,
         height: 34,
-        borderRadius: 24,
+        borderRadius: 10,
         borderWidth: 1,
         justifyContent: 'center',
         alignItems: 'center',

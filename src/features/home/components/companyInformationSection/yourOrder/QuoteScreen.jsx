@@ -18,7 +18,6 @@ import {
   ArrowRight,
 } from 'lucide-react-native';
 import BackButton from '../../../../../components/buttons/BackButton';
-import { AppLogo } from '../../../../../components/AppLogo';
 import { font } from '../../../../../theme/typography';
 import { useThemeColors, themePalette, makeThemeStyles } from '../../../../../theme/colors';
 import { s } from '../../../../../theme/responsive';
@@ -108,23 +107,20 @@ const QuoteScreen = ({ onBackPress, onViewBreakdown, amount = 0, selectedCompany
   return (
     <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom, backgroundColor: colors.background }]}>
       <StatusBar barStyle={isLight ? 'dark-content' : 'light-content'} backgroundColor={colors.background} />
-      <ScrollView contentContainerStyle={styles.scrollContainer} showsVerticalScrollIndicator={false}>
-        {/* Header Navigation */}
-        <View style={[styles.header, { marginTop: s(8) }]}>
-          <BackButton onPress={onBackPress} />
-          <AppLogo style={styles.logoImage} />
-          <TouchableOpacity style={styles.iconButton}>
-            <HelpCircle color={themePalette.hex_9ca3af} size={20} />
-          </TouchableOpacity>
-        </View>
-
-        {/* Title Section */}
-        <View style={styles.titleContainer}>
-          <Text style={[styles.mainTitle, { color: colors.text }]}>
+      {/* Header Navigation */}
+      <View style={[styles.header, { marginTop: s(8) }]}>
+        <BackButton onPress={onBackPress} />
+        <View style={styles.headerTitleWrap}>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={[styles.mainTitle, styles.headerTitle, { color: colors.text }]}>
             Your quote is <Text style={styles.italicTitle}>ready</Text>
           </Text>
         </View>
+        <TouchableOpacity style={styles.iconButton}>
+          <HelpCircle color={themePalette.hex_9ca3af} size={20} />
+        </TouchableOpacity>
+      </View>
 
+      <ScrollView contentContainerStyle={styles.scrollContainer} showsVerticalScrollIndicator={false}>
         {/* Quote Info Card */}
         <View style={[styles.quoteCard, { backgroundColor: isLight ? themePalette.hex_ffffff : themePalette.hex_121a2c, borderColor: colors.border }]}>
           <View style={styles.fileIconContainer}>
@@ -251,14 +247,26 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     backgroundColor: themePalette.hex_0b101d,
   },
   scrollContainer: {
-    paddingHorizontal: s(20),
-    paddingVertical: s(10),
+    paddingHorizontal: s(12),
+    paddingBottom: s(10),
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: s(24),
+    paddingHorizontal: s(20),
+    paddingTop: s(10),
+  },
+  headerTitleWrap: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerTitle: {
+    textAlign: 'center',
+    marginBottom: 0,
+    fontSize: font.display,
   },
   iconButton: {
     width: 36,
@@ -269,10 +277,6 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1,
     borderColor: themePalette.hex_26334d,
-  },
-  logoImage: {
-    width: 130,
-    height: 32,
   },
   titleContainer: {
     marginBottom: s(20),

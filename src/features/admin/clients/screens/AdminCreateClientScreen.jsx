@@ -19,6 +19,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppSelector } from '../../../../store/hooks';
 import { s } from '../../../../theme/responsive';
+import { useResolvedThemeMode, useThemeColors } from '../../../../theme/colors';
 import {
   createAdminClient,
   uploadAdminClientItinLetter,
@@ -65,6 +66,10 @@ const ADDRESS_FIELDS = [
 const AdminCreateClientScreen = () => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
+  const colors = useThemeColors();
+  const effectiveMode = useResolvedThemeMode();
+  const isDark = effectiveMode === 'dark';
+  const styles = React.useMemo(() => makeStyles(colors, isDark), [colors, isDark]);
   const token = useAppSelector(state => state.auth.token);
   const [form, setForm] = useState(INITIAL_FORM);
   const [contactType, setContactType] = useState('primary');
@@ -204,7 +209,7 @@ const AdminCreateClientScreen = () => {
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder || label.replace(' *', '')}
-        placeholderTextColor="#94A3B8"
+        placeholderTextColor={colors.subtle}
         style={styles.input}
         keyboardType={keyboardType || 'default'}
         autoCapitalize={autoCapitalize}
@@ -217,7 +222,7 @@ const AdminCreateClientScreen = () => {
 
   return (
     <View style={styles.screen}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F8FAFC" />
+      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
       <View style={[styles.header, { paddingTop: Math.max(insets.top, s(12)) }]}>
         <Pressable
           onPress={() => navigation.goBack()}
@@ -225,7 +230,7 @@ const AdminCreateClientScreen = () => {
           accessibilityRole="button"
           accessibilityLabel="Go back"
           style={styles.backButton}>
-          <Ionicons name="arrow-back" size={21} color="#1E293B" />
+          <Ionicons name="arrow-back" size={21} color={colors.text} />
         </Pressable>
         <Text style={styles.headerTitle}>Add New Client</Text>
         <View style={styles.headerSpacer} />
@@ -331,7 +336,7 @@ const AdminCreateClientScreen = () => {
               <Ionicons
                 name={itinLetter ? 'document-text' : 'cloud-upload-outline'}
                 size={19}
-                color="#2563EB"
+                color={colors.accent}
               />
               <Text style={styles.fileButtonText} numberOfLines={1}>
                 {itinLetter?.name || 'Choose a PDF or image'}
@@ -341,7 +346,7 @@ const AdminCreateClientScreen = () => {
                   onPress={() => setItinLetter(null)}
                   accessibilityRole="button"
                   accessibilityLabel="Remove ITIN letter">
-                  <Ionicons name="close-circle" size={20} color="#64748B" />
+                  <Ionicons name="close-circle" size={20} color={colors.muted} />
                 </Pressable>
               ) : null}
             </Pressable>
@@ -398,7 +403,7 @@ const AdminCreateClientScreen = () => {
 
           {error ? (
             <View style={styles.errorBanner}>
-              <Ionicons name="alert-circle-outline" size={18} color="#B91C1C" />
+              <Ionicons name="alert-circle-outline" size={18} color={colors.danger} />
               <Text style={styles.errorText}>{error}</Text>
             </View>
           ) : null}
@@ -409,11 +414,11 @@ const AdminCreateClientScreen = () => {
             disabled={saving}
             accessibilityRole="button">
             {saving ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
+              <ActivityIndicator size="small" color={colors.buttonText} />
             ) : (
               <>
                 <Text style={styles.submitButtonText}>Create Client</Text>
-                <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
+                <Ionicons name="arrow-forward" size={18} color={colors.buttonText} />
               </>
             )}
           </Pressable>
@@ -426,15 +431,15 @@ const AdminCreateClientScreen = () => {
 
 export default AdminCreateClientScreen;
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F8FAFC' },
+const makeStyles = (colors, isDark) => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
   header: {
     minHeight: s(58),
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: s(16),
     paddingBottom: s(10),
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
     borderBottomColor: '#E2E8F0',
   },
@@ -444,7 +449,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: s(10),
-    backgroundColor: '#F1F5F9',
+    backgroundColor: isDark ? colors.surfaceAlt || colors.surface : colors.surfaceAlt || '#F1F5F9',
   },
   headerTitle: {
     flex: 1,
@@ -460,7 +465,7 @@ const styles = StyleSheet.create({
     marginBottom: s(12),
     padding: s(14),
     borderRadius: s(14),
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: '#E2E8F0',
   },
@@ -471,19 +476,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: s(9),
-    backgroundColor: '#F8FAFC',
+    backgroundColor: isDark ? (colors.surfaceAlt || colors.background) : '#F8FAFC',
     borderWidth: 1,
     borderColor: '#E2E8F0',
   },
-  contactTypeButtonActive: { backgroundColor: '#2563EB', borderColor: '#2563EB' },
-  secondaryButtonActive: { backgroundColor: '#7C3AED', borderColor: '#7C3AED' },
-  contactTypeText: { color: '#475569', fontSize: font.sm, fontWeight: '600' },
-  contactTypeTextActive: { color: '#FFFFFF' },
+  contactTypeButtonActive: { backgroundColor: colors.buttonBackground, borderColor: colors.buttonBackground },
+  secondaryButtonActive: { backgroundColor: colors.buttonBackground, borderColor: colors.buttonBackground },
+  contactTypeText: { color: colors.muted, fontSize: font.sm, fontWeight: '600' },
+  contactTypeTextActive: { color: colors.buttonText },
   section: {
     marginBottom: s(12),
     padding: s(14),
     borderRadius: s(14),
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: '#E2E8F0',
   },
@@ -509,7 +514,7 @@ const styles = StyleSheet.create({
     borderRadius: s(9),
     color: '#0F172A',
     fontSize: font.sm,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
   },
   phoneRow: { flexDirection: 'row', gap: s(10) },
   countryCode: { width: s(82) },
@@ -525,7 +530,7 @@ const styles = StyleSheet.create({
     borderColor: '#BFDBFE',
     backgroundColor: '#EFF6FF',
   },
-  fileButtonText: { flex: 1, color: '#1D4ED8', fontSize: font.xs, fontWeight: '600' },
+  fileButtonText: { flex: 1, color: colors.accent, fontSize: font.xs, fontWeight: '600' },
   optionRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -533,21 +538,21 @@ const styles = StyleSheet.create({
     marginTop: s(16),
   },
   optionCopy: { flex: 1, marginRight: s(12) },
-  helperText: { color: '#64748B', fontSize: font.tiny, marginTop: s(3) },
+  helperText: { color: colors.muted, fontSize: font.tiny, marginTop: s(3) },
   toggle: {
     width: s(46),
     height: s(26),
     justifyContent: 'center',
     padding: s(3),
     borderRadius: s(14),
-    backgroundColor: '#CBD5E1',
+    backgroundColor: isDark ? colors.border : '#CBD5E1',
   },
-  toggleActive: { backgroundColor: '#2563EB' },
+  toggleActive: { backgroundColor: colors.buttonBackground },
   toggleThumb: {
     width: s(20),
     height: s(20),
     borderRadius: s(10),
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
   },
   toggleThumbActive: { alignSelf: 'flex-end' },
   statusButton: {
@@ -556,11 +561,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: s(9),
-    backgroundColor: '#F8FAFC',
+    backgroundColor: isDark ? (colors.surfaceAlt || colors.background) : '#F8FAFC',
     borderWidth: 1,
     borderColor: '#E2E8F0',
   },
-  statusButtonActive: { backgroundColor: '#2563EB', borderColor: '#2563EB' },
+  statusButtonActive: { backgroundColor: colors.buttonBackground, borderColor: colors.buttonBackground },
   errorBanner: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -568,9 +573,9 @@ const styles = StyleSheet.create({
     padding: s(12),
     marginBottom: s(12),
     borderRadius: s(9),
-    backgroundColor: '#FEF2F2',
+    backgroundColor: isDark ? 'rgba(239,68,68,0.12)' : '#FEF2F2',
   },
-  errorText: { flex: 1, color: '#B91C1C', fontSize: font.xs },
+  errorText: { flex: 1, color: colors.danger, fontSize: font.xs },
   submitButton: {
     minHeight: s(48),
     flexDirection: 'row',
@@ -578,10 +583,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: s(9),
     borderRadius: s(10),
-    backgroundColor: '#2563EB',
+    backgroundColor: colors.buttonBackground,
   },
   disabledButton: { opacity: 0.65 },
-  submitButtonText: { color: '#FFFFFF', fontSize: font.sm, fontWeight: '700' },
+  submitButtonText: { color: colors.buttonText, fontSize: font.sm, fontWeight: '700' },
   requiredNote: {
     color: '#64748B',
     fontSize: font.tiny,

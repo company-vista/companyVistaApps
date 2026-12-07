@@ -10,7 +10,7 @@ const services = [
   { key: 'change-requests', title: 'Change Requests', icon: 'document-text-outline' },
   { key: 'services', title: 'Services Requests', icon: 'briefcase-outline' },
   { key: 'itin-apps', title: 'ITIN Apps', icon: 'card-outline' },
-  { key: 'company-claims', title: 'Company Claims', icon: 'shield-checkmark-outline' },
+  { key: 'compliance', title: 'Compliance', icon: 'checkmark-done-circle-outline' },
 ];
 
 const withAlpha = (color, alpha = '80') => {
@@ -31,6 +31,8 @@ const AdminServicesSection = () => {
       navigation.navigate('AdminServiceRequests');
     } else if (key === 'itin-apps') {
       navigation.navigate('AdminItin');
+    } else if (key === 'compliance') {
+      navigation.navigate('AdminCompliance');
     }
   };
 
@@ -78,7 +80,7 @@ const makeStyles = colors => StyleSheet.create({
     backgroundColor: 'transparent',
     marginTop: 16,
     marginBottom: 16,
-    borderWidth: 1,
+    borderWidth: 0.4,
     borderRadius: 12,
     padding: 12,
   },

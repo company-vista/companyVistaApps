@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BackButton from '../../../components/buttons/BackButton';
-import { AppLogo } from '../../../components/AppLogo';
+import ContinueButton from '../../../components/buttons/ContinueButton';
 import { APP_FONT, font } from '../../../theme/typography';
 import { getCountryPrice, getCountryPriceLabel } from '../../../constants/countries';
 import { PURPOSES } from './CompanyPurposeScreen';
@@ -294,8 +294,7 @@ export default function BestMatchesScreen({ navigation, route }) {
       {/* Header */}
       <View style={styles.header}>
         <BackButton onPress={() => { if (navigation.canGoBack()) navigation.goBack(); else navigation.navigate('RegistrationLanding'); }} />
-        <AppLogo style={styles.topLogo} />
-      </View>
+</View>
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
@@ -475,9 +474,7 @@ export default function BestMatchesScreen({ navigation, route }) {
 
       {/* Bottom Action Area */}
       <View style={[styles.bottomContainer, { paddingBottom: s(20) + insets.bottom, backgroundColor: colors.background }]}>
-        <TouchableOpacity style={[styles.actionButton, !isDark && { backgroundColor: themePalette.hex_2563eb }]} activeOpacity={0.8} onPress={handleContinue}>
-          <Text style={[styles.actionButtonText, !isDark && { color: themePalette.hex_ffffff }]}>Continue with {best.name}  →</Text>
-        </TouchableOpacity>
+        <ContinueButton label={`Continue with ${best.name} ?`} onPress={handleContinue} />
 
         <TouchableOpacity style={styles.browseButton} activeOpacity={0.7}>
           <Text style={[styles.browseText, { color: colors.muted }]}>You can still browse all 50 countries</Text>
@@ -489,7 +486,6 @@ export default function BestMatchesScreen({ navigation, route }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  topLogo: { width: 150, height: 38, resizeMode: 'contain', marginTop: s(10) },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: s(8), paddingHorizontal: s(16), paddingVertical: s(12), marginTop: s(24) },
   iconButton: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
   iconText: { fontSize: font.lg, fontWeight: 'bold' },

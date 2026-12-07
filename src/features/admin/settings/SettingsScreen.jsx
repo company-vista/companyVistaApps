@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
   scrollContent: { paddingHorizontal: s(18) },
   menuGroup: {
     paddingVertical: s(9),
-    borderBottomWidth: 1,
+    borderBottomWidth: 0.4,
   },
   themeCard: {
     borderRadius: 12,
@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: s(56),
     borderRadius: 10,
-    borderWidth: 1,
+    borderWidth: 0.4,
     alignItems: 'center',
     justifyContent: 'center',
     gap: s(6),
@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
     paddingVertical: s(6),
   },
   menuRowBorder: {
-    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopWidth: 0.4,
   },
   menuIcon: { width: s(28), marginRight: s(12) },
   menuText: { flex: 1 },

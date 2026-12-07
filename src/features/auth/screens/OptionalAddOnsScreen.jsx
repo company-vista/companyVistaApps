@@ -1,3 +1,4 @@
+import ContinueButton from '../../../components/buttons/ContinueButton';
 import { font } from '../../../theme/typography';
 import React, { useState, useMemo } from 'react';
 import {
@@ -110,7 +111,6 @@ export default function OptionalAddOnsScreen({ navigation, route }) {
       <AuthHeader
         onBack={() => navigation.goBack()}
         style={styles.header}
-        logoStyle={styles.topLogo}
         trailing={<View style={{ width: 38 }} />}
       />
 
@@ -410,10 +410,7 @@ export default function OptionalAddOnsScreen({ navigation, route }) {
       </ScrollView>
 
       <View style={[styles.footerContainer, { paddingBottom: 24 + insets.bottom, paddingTop: 12 }]}>
-        <TouchableOpacity style={[styles.continueButton, !isDark && { backgroundColor: themePalette.hex_2563eb }]} activeOpacity={0.8} onPress={handleContinue}>
-          <Text style={[styles.continueButtonText, !isDark && { color: themePalette.hex_ffffff }]}>Continue</Text>
-          <Ionicons name="arrow-forward" size={18} color={!isDark ? themePalette.hex_ffffff : colors.buttonText} />
-        </TouchableOpacity>
+        <ContinueButton label="Continue ?" onPress={handleContinue} />
         <Text style={styles.footerSubtext}>${addOnsTotal} add-ons · {selectedCount} selected</Text>
       </View>
     </SafeAreaView>
@@ -423,7 +420,6 @@ export default function OptionalAddOnsScreen({ navigation, route }) {
 const makeStyles = (colors, isDark) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   header: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 34, marginBottom: 16, paddingHorizontal: s(16) },
-  topLogo: { width: 150, height: 38, resizeMode: 'contain', marginTop: 10 },
   scrollContent: { paddingHorizontal: s(16), paddingBottom: 20 },
   titleContainer: { marginVertical: 15 },
   mainTitle: { fontSize: s(24), fontWeight: '700', color: colors.text, marginBottom: s(8) },

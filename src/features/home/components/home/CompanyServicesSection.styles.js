@@ -19,7 +19,7 @@ const styles = makeThemeStyles(() => StyleSheet.create({
         minHeight: s(92),
         alignItems: 'center',
         justifyContent: 'center',
-        borderWidth: 1,
+        borderWidth: 0.4,
         borderColor: themePalette.hex_d8b4fe,
         borderRadius: s(12),
         backgroundColor: themePalette.hex_ffffff,
