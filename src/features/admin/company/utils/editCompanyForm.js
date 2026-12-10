@@ -43,11 +43,26 @@ export const STEP_TITLES = [
 const asObject = value =>
   value && typeof value === 'object' && !Array.isArray(value) ? value : {};
 
+const getClientId = value => {
+  if (typeof value === 'string') return value;
+  const client = asObject(value);
+  return client._id || client.id || '';
+};
+
+const getClientLabel = (client, shareholder) =>
+  [client.firstName, client.lastName].filter(Boolean).join(' ') ||
+  client.companyName ||
+  client.email ||
+  [shareholder.firstName, shareholder.lastName].filter(Boolean).join(' ') ||
+  shareholder.email ||
+  '';
+
 export const normalizeShareholder = (shareholder = {}, index = 0) => {
   const client = asObject(shareholder.clientId);
   return {
     id: shareholder._id || client._id || `existing-${index}`,
-    dbId: shareholder._id || client?._id || null,
+    clientId: getClientId(shareholder.clientId),
+    clientLabel: getClientLabel(client, shareholder),
     firstName: client.firstName || shareholder.firstName || '',
     lastName: client.lastName || shareholder.lastName || '',
     email: client.email || shareholder.email || '',
@@ -61,7 +76,8 @@ export const normalizeShareholder = (shareholder = {}, index = 0) => {
 
 export const createEmptyShareholder = () => ({
   id: createShareholderId(),
-  dbId: null,
+  clientId: '',
+  clientLabel: '',
   firstName: '',
   lastName: '',
   email: '',
@@ -135,6 +151,7 @@ export const buildUpdatePayload = (form, company) => {
     )
       .filter(
         shareholder =>
+          shareholder.clientId ||
           shareholder.firstName.trim() ||
           shareholder.lastName.trim() ||
           shareholder.email.trim(),
@@ -143,6 +160,7 @@ export const buildUpdatePayload = (form, company) => {
         const firstName = shareholder.firstName.trim();
         const lastName = shareholder.lastName.trim();
         const next = {
+          clientId: shareholder.clientId,
           firstName,
           lastName,
           name: [firstName, lastName].filter(Boolean).join(' '),
@@ -150,9 +168,6 @@ export const buildUpdatePayload = (form, company) => {
           sharePercentage: Number(shareholder.sharePercentage) || 0,
           designation: shareholder.designation,
         };
-        if (shareholder.dbId) {
-          next._id = shareholder.dbId;
-        }
         return next;
       }),
   };

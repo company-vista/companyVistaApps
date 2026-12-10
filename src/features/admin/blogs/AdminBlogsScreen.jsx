@@ -49,10 +49,12 @@ const AdminBlogsScreen = () => {
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [editingPost, setEditingPost] = useState(null);
   const [loadingEditSlug, setLoadingEditSlug] = useState('');
+  const [loadError, setLoadError] = useState('');
 
   const loadPosts = useCallback(async (isRefresh = false) => {
     if (isRefresh) setRefreshing(true);
     else setLoading(true);
+    setLoadError('');
     try {
       const result = await fetchAdminBlogPosts(token);
       setPosts(
@@ -70,7 +72,9 @@ const AdminBlogsScreen = () => {
         }),
       );
     } catch (error) {
-      Alert.alert('Unable to load blogs', error.message);
+      const message = error?.message || 'Unable to load blogs.';
+      setLoadError(message);
+      setPosts([]);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -277,14 +281,24 @@ const AdminBlogsScreen = () => {
           ListEmptyComponent={
             <View style={styles.emptyState}>
               <View style={[styles.emptyIcon, { backgroundColor: colors.sheet }]}>
-                <Ionicons name="document-text-outline" size={30} color={colors.muted} />
+                <Ionicons
+                  name={loadError ? 'alert-circle-outline' : 'document-text-outline'}
+                  size={30}
+                  color={loadError ? colors.danger : colors.muted}
+                />
               </View>
-              <Text style={styles.emptyTitle}>No blog posts yet</Text>
-              <Text style={styles.emptyDescription}>
-                Create a post to get started.
+              <Text style={styles.emptyTitle}>
+                {loadError ? 'Could not load blog posts' : 'No blog posts yet'}
               </Text>
-              <TouchableOpacity onPress={openCreateForm} style={styles.emptyButton}>
-                <Text style={styles.emptyButtonText}>Create blog post</Text>
+              <Text style={styles.emptyDescription}>
+                {loadError || 'Create a post to get started.'}
+              </Text>
+              <TouchableOpacity
+                onPress={loadError ? () => loadPosts() : openCreateForm}
+                style={styles.emptyButton}>
+                <Text style={styles.emptyButtonText}>
+                  {loadError ? 'Retry' : 'Create blog post'}
+                </Text>
               </TouchableOpacity>
             </View>
           }

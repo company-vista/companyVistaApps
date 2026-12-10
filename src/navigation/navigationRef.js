@@ -33,6 +33,27 @@ export const navigateToNotification = data => {
 
   waitForNavigation(() => {
     const role = getCurrentRole();
+    if (payload.type === 'WHATSAPP_MESSAGE') {
+      if (role === 'admin') {
+        const conversationId =
+          payload.conversationId ||
+          payload.clientId ||
+          (payload.phone ? `phone:${payload.phone.replace(/[^\d]/g, '')}` : '');
+        if (!conversationId) return;
+        navigationRef.navigate('Admin', {
+          screen: 'AdminMessageScreen',
+          params: {
+            conversation: {
+              id: conversationId,
+              clientId: payload.clientId || null,
+              clientName: payload.clientName || '',
+              clientPhone: payload.phone || '',
+            },
+          },
+        });
+      }
+      return;
+    }
     const payloadWantsAdmin = payload.target === 'admin' || payload.isAdmin === 'true';
     const isAdminTarget = role === 'admin' ? true : role === 'client' ? false : payloadWantsAdmin;
     const screen = isAdminTarget ? 'AdminNotifications' : 'Notifications';

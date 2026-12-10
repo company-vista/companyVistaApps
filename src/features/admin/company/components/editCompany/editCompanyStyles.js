@@ -117,6 +117,18 @@ export const makeEditCompanyStyles = colors => {
       color: editColors.textMuted,
       marginTop: 5,
     },
+    clientSearchIndicator: {
+      marginBottom: 12,
+    },
+    clientNoResults: {
+      marginBottom: 12,
+    },
+    clientSearchResults: {
+      marginTop: -8,
+    },
+    clientResult: {
+      backgroundColor: colors.inputBackground,
+    },
     helperError: {
       color: editColors.danger,
     },

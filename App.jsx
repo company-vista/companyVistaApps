@@ -122,7 +122,7 @@ function AppContent() {
           backgroundColor={colors.background}
         />
         {showSplash || isRestoring ? (
-          <SplashScreen />
+          <SplashScreen colors={colors} isDarkMode={isDarkMode} />
         ) : (
           <PushNotificationsProvider>
             <AdminNotificationsProvider>
@@ -138,7 +138,7 @@ function AppContent() {
   );
 }
 
-function SplashScreen() {
+function SplashScreen({ colors, isDarkMode }) {
   const spinValue = useRef(new Animated.Value(0)).current;
   const pulseValue = useRef(new Animated.Value(0)).current;
   const logoRise = useRef(new Animated.Value(0)).current;
@@ -212,8 +212,11 @@ function SplashScreen() {
   });
 
   return (
-    <View style={[styles.splashScreen, { backgroundColor: '#f5d576d3' }]}>
-      <StatusBar barStyle="dark-content" backgroundColor="#f5d576d3" />
+    <View style={[styles.splashScreen, { backgroundColor: colors.background }]}>
+      <StatusBar
+        barStyle={isDarkMode ? 'light-content' : 'dark-content'}
+        backgroundColor={colors.background}
+      />
 
       <View style={styles.splashContent}>
         <Animated.View

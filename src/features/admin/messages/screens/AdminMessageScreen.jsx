@@ -1,11 +1,14 @@
 import { font } from '../../../../theme/typography';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Animated, FlatList, Image, Keyboard, Linking, Modal, Platform, Pressable, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, Animated, FlatList, Image, Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import RNFetchBlob from 'react-native-blob-util';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { pick, types } from '@react-native-documents/picker';
 import { launchCamera } from 'react-native-image-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import { io } from 'socket.io-client';
+import { SOCKET_URL } from '../../../../config/api';
 import { useAppSelector } from '../../../../store/hooks';
 import { useThemeColors } from '../../../../theme/colors';
 import {
@@ -39,10 +42,27 @@ const MIME_TYPES_BY_EXTENSION = {
 
 const MIN_INPUT_HEIGHT = 44;
 
+const formatFileSize = size => {
+  const bytes = Number(size);
+  if (!Number.isFinite(bytes) || bytes < 0) return '';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+};
+
 const getAttachmentMimeType = file => {
   if (file.type) return file.type;
   const extension = file.name?.split('.').pop()?.toLowerCase();
   return MIME_TYPES_BY_EXTENSION[extension] || 'application/octet-stream';
+};
+
+const supportsAttachmentCaption = file =>
+  !String(file?.type || '').toLowerCase().startsWith('audio/');
+
+const getAttachmentExtension = item => {
+  const fileName =
+    item.fileName || item.filename || item.originalName || item.mediaName || '';
+  return fileName.match(/\.([a-z0-9]+)$/i)?.[1]?.toLowerCase() || '';
 };
 
 const MessageImage = ({ item, conversationId, token }) => {
@@ -150,14 +170,22 @@ const AdminMessageScreen = () => {
   const [message, setMessage] = useState('');
   const [inputHeight, setInputHeight] = useState(MIN_INPUT_HEIGHT);
   const [attachmentSheetVisible, setAttachmentSheetVisible] = useState(false);
+  const [pendingAttachment, setPendingAttachment] = useState(null);
+  const [attachmentCaption, setAttachmentCaption] = useState('');
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [openingMediaId, setOpeningMediaId] = useState(null);
   const keyboardOffset = useRef(new Animated.Value(0)).current;
   const threadListRef = useRef(null);
   const shouldScrollToLatest = useRef(true);
+  const conversationIdRef = useRef(conversationId);
+
+  useEffect(() => {
+    conversationIdRef.current = conversationId;
+  }, [conversationId]);
 
   const renderFormattedMessage = text => {
     const parts = String(text).split(/(\*[^*\n]+\*|_[^_\n]+_)/g);
@@ -202,18 +230,144 @@ const AdminMessageScreen = () => {
     };
   }, [conversationId, token, refreshKey]);
 
-  const openMedia = async url => {
+  useEffect(() => {
+    if (!token || !conversationId) return undefined;
+
+    const socket = io(SOCKET_URL, {
+      auth: callback => callback({ token }),
+      transports: ['websocket'],
+    });
+
+    const handleNewMessage = payload => {
+      const currentId = String(conversationIdRef.current || '');
+      const matchesClient =
+        payload?.clientId && String(payload.clientId) === currentId;
+      const matchesPhone =
+        currentId.startsWith('phone:') &&
+        payload?.phone &&
+        currentId.slice('phone:'.length) === String(payload.phone).replace(/[^\d]/g, '');
+      if (!matchesClient && !matchesPhone) return;
+
+      if (payload?.statusUpdate && payload?.messageId) {
+        setMessages(prev =>
+          prev.map(item =>
+            String(item._id || item.id) === String(payload.messageId)
+              ? { ...item, status: payload.statusUpdate }
+              : item,
+          ),
+        );
+        return;
+      }
+
+      const incoming = payload?.message;
+      if (!incoming) return;
+      setMessages(prev => {
+        const exists = prev.some(item => {
+          const sameWaId =
+            incoming.whatsappMessageId &&
+            item.whatsappMessageId &&
+            String(item.whatsappMessageId) === String(incoming.whatsappMessageId);
+          const sameId =
+            (incoming._id && String(item._id || item.id) === String(incoming._id)) ||
+            (incoming.id && String(item._id || item.id) === String(incoming.id));
+          return sameWaId || sameId;
+        });
+        if (exists) return prev;
+        shouldScrollToLatest.current = true;
+        return [
+          ...prev,
+          {
+            _id: incoming._id || incoming.id || `ws-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            ...incoming,
+          },
+        ];
+      });
+    };
+
+    socket.on('message:new', handleNewMessage);
+    return () => {
+      socket.off('message:new', handleNewMessage);
+      socket.disconnect();
+    };
+  }, [token, conversationId]);
+
+  const openMedia = async item => {
+    const messageId = item._id || item.id;
+    const mediaUrl = item.remoteMediaUrl || item.mediaUrl;
+    const localUri =
+      typeof mediaUrl === 'string' && /^(file|content):\/\//i.test(mediaUrl);
+    if (localUri && !messageId) {
+      try {
+        await Linking.openURL(mediaUrl);
+      } catch (openError) {
+        Alert.alert('Unable to open attachment', getAdminMessagesError(openError));
+      }
+      return;
+    }
+    if (!conversationId || !messageId) {
+      Alert.alert('Unable to open attachment', 'This attachment is missing its message reference.');
+      return;
+    }
+
+    setOpeningMediaId(String(messageId));
     try {
-      await Linking.openURL(url);
+      const extension = getAttachmentExtension(item);
+      const downloadUrl = getAdminMessageMediaUrl({
+        id: conversationId,
+        messageId,
+      });
+      const response = await RNFetchBlob.config({
+        fileCache: true,
+        ...(extension ? { appendExt: extension } : {}),
+      }).fetch(
+        'GET',
+        downloadUrl,
+        {
+          Authorization: `Bearer ${token}`,
+          'x-auth-token': token,
+        },
+      );
+      const { status, headers } = response.info();
+      if (status < 200 || status >= 300) {
+        throw new Error(`Unable to download attachment (HTTP ${status}).`);
+      }
+
+      const mimeType =
+        item.mimeType ||
+        item.mimetype ||
+        MIME_TYPES_BY_EXTENSION[extension] ||
+        headers?.['content-type'] ||
+        'application/octet-stream';
+      if (Platform.OS === 'android') {
+        await RNFetchBlob.android.actionViewIntent(
+          response.path(),
+          mimeType,
+        );
+      } else {
+        await RNFetchBlob.ios.openDocument(response.path());
+      }
     } catch (openError) {
       Alert.alert('Unable to open attachment', getAdminMessagesError(openError));
+    } finally {
+      setOpeningMediaId(null);
     }
+  };
+
+  const scrollToLatest = (animated = true) => {
+    requestAnimationFrame(() => {
+      threadListRef.current?.scrollToEnd({ animated });
+    });
   };
 
   const appendMessage = newMessage => {
     shouldScrollToLatest.current = true;
     setMessages(prev => [...prev, newMessage]);
   };
+
+  useEffect(() => {
+    if (!shouldScrollToLatest.current || messages.length === 0) return;
+    scrollToLatest(true);
+  }, [messages.length]);
 
   useEffect(() => {
     const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
@@ -224,7 +378,9 @@ const AdminMessageScreen = () => {
         toValue: event.endCoordinates.height,
         duration: Platform.OS === 'ios' ? event.duration ?? 250 : 200,
         useNativeDriver: false,
-      }).start();
+      }).start(() => {
+        scrollToLatest(true);
+      });
     });
     const hideSubscription = Keyboard.addListener(hideEvent, () => {
       keyboardOffset.stopAnimation();
@@ -243,24 +399,39 @@ const AdminMessageScreen = () => {
 
   const sendMessage = async () => {
     const text = message.trim();
-    if (!text || sending) return;
+    if (!text || !conversationId) return;
 
-    setSending(true);
+    const optimisticId = `temp-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const optimisticMessage = {
+      _id: optimisticId,
+      clientId: conversationId,
+      direction: 'outbound',
+      text,
+      status: 'sending',
+      createdAt: new Date().toISOString(),
+    };
+
+    shouldScrollToLatest.current = true;
+    setMessages(prev => [...prev, optimisticMessage]);
+    setMessage('');
+    setInputHeight(MIN_INPUT_HEIGHT);
+    setError('');
     try {
       const sentMessage = await sendAdminMessage({ id: conversationId, text, token });
-      appendMessage(sentMessage);
-      setMessage('');
-      setError('');
+      setMessages(prev => prev.map(item => (item._id === optimisticId ? sentMessage : item)));
     } catch (sendError) {
       const failedMessage = sendError?.response?.data?.data;
-      if (failedMessage) {
-        appendMessage(failedMessage);
-      }
+      shouldScrollToLatest.current = true;
+      setMessages(prev =>
+        prev.map(item =>
+          item._id === optimisticId
+            ? failedMessage || { ...item, status: 'failed' }
+            : item,
+        ),
+      );
       const errorMessage = getAdminMessagesError(sendError);
       setError(errorMessage);
       Alert.alert('Message not sent', errorMessage);
-    } finally {
-      setSending(false);
     }
   };
 
@@ -286,11 +457,14 @@ const AdminMessageScreen = () => {
       });
       const selectedFile = selectedFiles?.[0];
       if (!selectedFile?.uri) return;
-      await sendMediaFile({
+      const file = {
         uri: selectedFile.uri,
         name: selectedFile.name,
         type: getAttachmentMimeType(selectedFile),
-      });
+        size: selectedFile.size,
+      };
+      setPendingAttachment(file);
+      setAttachmentCaption(supportsAttachmentCaption(file) ? message : '');
     } catch (sendError) {
       if (
         sendError?.code === 'DOCUMENT_PICKER_CANCELED' ||
@@ -308,34 +482,58 @@ const AdminMessageScreen = () => {
     }
   };
 
-  const sendMediaFile = async file => {
+  const sendMediaFile = async (file, caption = '') => {
     if (sending || !conversationId) return;
     setSending(true);
     try {
       const sentMessage = await sendAdminMediaMessage({
         id: conversationId,
         file,
-        caption: message,
+        caption,
         token,
       });
       appendMessage({
         ...sentMessage,
+        mediaSize: file.size,
         mediaUrl: file.uri,
         remoteMediaUrl: sentMessage.mediaUrl,
       });
-      setMessage('');
       setError('');
+      return true;
     } catch (sendError) {
       const failedMessage = sendError?.response?.data?.data;
       if (failedMessage) {
-        appendMessage(failedMessage);
+        appendMessage({ ...failedMessage, mediaSize: file.size });
       }
       const errorMessage = getAdminMessagesError(sendError);
       setError(errorMessage);
       Alert.alert('Attachment not sent', errorMessage);
+      return false;
     } finally {
       setSending(false);
     }
+  };
+
+  const sendPendingAttachment = async () => {
+    if (!pendingAttachment || sending || !conversationId) return;
+    const sent = await sendMediaFile(pendingAttachment, attachmentCaption);
+    if (!sent) return;
+
+    if (supportsAttachmentCaption(pendingAttachment)) {
+      setMessage('');
+      setInputHeight(MIN_INPUT_HEIGHT);
+    }
+    setPendingAttachment(null);
+    setAttachmentCaption('');
+  };
+
+  const closeAttachmentPreview = () => {
+    if (sending) return;
+    if (pendingAttachment && supportsAttachmentCaption(pendingAttachment)) {
+      setMessage(attachmentCaption);
+    }
+    setPendingAttachment(null);
+    setAttachmentCaption('');
   };
 
   const captureAndSendPhoto = async () => {
@@ -352,18 +550,49 @@ const AdminMessageScreen = () => {
       }
       const photo = result.assets?.[0];
       if (!photo?.uri) return;
-      await sendMediaFile({
+      const file = {
         uri: photo.uri,
         name: photo.fileName || `message-photo-${Date.now()}.jpg`,
         type: photo.type || 'image/jpeg',
-      });
+        size: photo.fileSize,
+      };
+      setPendingAttachment(file);
+      setAttachmentCaption(message);
     } catch (cameraError) {
       Alert.alert('Camera unavailable', getAdminMessagesError(cameraError));
     }
   };
 
+  const getTickState = item => {
+    if (item.status === 'failed') return { icon: 'alert-circle-outline', color: colors.danger, label: 'failed to send' };
+    const status = String(item.status || '').toLowerCase();
+    if (status === 'sending') return { icon: 'time-outline', color: colors.muted, label: 'sending' };
+    if (item.readAt || item.seenAt || item.isRead || status === 'read' || status === 'seen') {
+      return { icon: 'checkmark-done', color: colors.palette.hex_3b82f6 };
+    }
+    if (item.deliveredAt || item.isDelivered || status === 'delivered') {
+      return { icon: 'checkmark-done', color: colors.muted };
+    }
+    return { icon: 'checkmark', color: colors.muted };
+  };
+
   const renderItem = ({ item }) => {
     const isAdmin = item.direction === 'outbound';
+    const mediaLabel = item.mediaType
+      ? item.mediaType.charAt(0).toUpperCase() + item.mediaType.slice(1)
+      : 'File';
+    const mediaIcon =
+      item.mediaType === 'video'
+        ? 'videocam-outline'
+        : item.mediaType === 'audio'
+          ? 'musical-notes-outline'
+          : 'document-text-outline';
+    const isOpening = openingMediaId === String(item._id || item.id);
+    const attachmentSize =
+      item.mediaType === 'document'
+        ? formatFileSize(item.mediaSize ?? item.fileSize ?? item.size)
+        : '';
+    const tick = isAdmin ? getTickState(item) : null;
     return (
       <View style={[styles.msgRow, isAdmin ? styles.msgRowRight : styles.msgRowLeft]}>
         <View style={[styles.bubble, isAdmin ? styles.bubbleAdmin : styles.bubbleUser]}>
@@ -374,11 +603,29 @@ const AdminMessageScreen = () => {
               token={token}
             />
           ) : null}
-          {item.mediaType && item.mediaType !== 'image' && item.mediaUrl ? (
-            <TouchableOpacity onPress={() => openMedia(item.mediaUrl)}>
-              <Text style={styles.mediaLink}>
-                {item.mediaType.charAt(0).toUpperCase() + item.mediaType.slice(1)}
-              </Text>
+          {item.mediaType &&
+          item.mediaType !== 'image' &&
+          (item.mediaUrl || item.remoteMediaUrl) ? (
+            <TouchableOpacity
+              onPress={() => openMedia(item)}
+              style={[styles.attachmentCard, isOpening && styles.attachmentCardDisabled]}
+              disabled={isOpening}
+              accessibilityRole="button"
+              accessibilityLabel={`Open ${item.mediaName || mediaLabel}`}>
+              <View style={styles.attachmentIcon}>
+                <Ionicons name={mediaIcon} size={21} color={colors.accent} />
+              </View>
+              <View style={styles.attachmentInfo}>
+                <Text style={styles.attachmentName} numberOfLines={1}>
+                  {item.mediaName || `${mediaLabel} attachment`}
+                </Text>
+                <Text style={styles.attachmentHint} numberOfLines={1}>
+                  {isOpening
+                    ? 'Opening...'
+                    : `${mediaLabel}${attachmentSize ? ` · ${attachmentSize}` : ''} · Tap to open`}
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={17} color={colors.subtle} />
             </TouchableOpacity>
           ) : null}
           {getMessageText(item) ? (
@@ -386,10 +633,13 @@ const AdminMessageScreen = () => {
               {renderFormattedMessage(getMessageText(item))}
             </Text>
           ) : null}
-          <Text style={[styles.msgTime, isAdmin ? styles.msgTimeAdmin : styles.msgTimeUser]}>
-            {formatTime(item.createdAt)}
-            {isAdmin && item.status === 'failed' ? ' · failed to send' : ''}
-          </Text>
+          <View style={styles.msgMeta}>
+            <Text style={[styles.msgTime, isAdmin ? styles.msgTimeAdmin : styles.msgTimeUser]}>
+              {formatTime(item.createdAt)}
+              {tick?.label ? ` · ${tick.label}` : ''}
+            </Text>
+            {tick ? <Ionicons name={tick.icon} size={14} color={tick.color} style={styles.msgTick} /> : null}
+          </View>
         </View>
       </View>
     );
@@ -433,9 +683,7 @@ const AdminMessageScreen = () => {
             contentContainerStyle={styles.chatList}
             keyboardShouldPersistTaps="handled"
             onContentSizeChange={() => {
-              if (!shouldScrollToLatest.current || !threadListRef.current) return;
-              threadListRef.current.scrollToEnd({ animated: false });
-              shouldScrollToLatest.current = false;
+              scrollToLatest(false);
             }}
             ListEmptyComponent={<Text style={styles.emptyText}>No messages yet.</Text>}
           />
@@ -492,10 +740,10 @@ const AdminMessageScreen = () => {
               <TouchableOpacity
                 style={[
                   styles.sendBtn,
-                  sending && styles.sendBtnDisabled,
+                  (!conversationId || !message.trim()) && styles.sendBtnDisabled,
                 ]}
                 onPress={sendMessage}
-                disabled={sending || !conversationId}
+                disabled={!conversationId || !message.trim()}
                 accessibilityRole="button"
                 accessibilityLabel="Send message">
                 <Ionicons name="send" size={20} color={colors.buttonText} />
@@ -566,6 +814,120 @@ const AdminMessageScreen = () => {
             </View>
           </View>
         </View>
+      </Modal>
+      <Modal
+        visible={Boolean(pendingAttachment)}
+        transparent
+        animationType="slide"
+        onRequestClose={closeAttachmentPreview}>
+        <KeyboardAvoidingView
+          style={styles.attachmentPreviewModal}
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+          <Pressable
+            style={[styles.attachmentBackdrop, { backgroundColor: colors.backdrop }]}
+            onPress={closeAttachmentPreview}
+            accessibilityRole="button"
+            accessibilityLabel="Close attachment preview"
+          />
+          {pendingAttachment ? (
+            <View
+              style={[
+                styles.attachmentPreviewSheet,
+                {
+                  paddingBottom: Math.max(insets.bottom, 16),
+                  backgroundColor: colors.surface,
+                  borderColor: colors.border,
+                },
+              ]}>
+              <View style={styles.attachmentPreviewHeader}>
+                <Text style={styles.attachmentPreviewTitle}>Send attachment</Text>
+                <TouchableOpacity
+                  onPress={closeAttachmentPreview}
+                  disabled={sending}
+                  accessibilityRole="button"
+                  accessibilityLabel="Close attachment preview">
+                  <Ionicons name="close" size={24} color={colors.muted} />
+                </TouchableOpacity>
+              </View>
+              <View style={[styles.attachmentPreviewFile, { backgroundColor: colors.inputBackground, borderColor: colors.border }]}>
+                {String(pendingAttachment.type || '').startsWith('image/') ? (
+                  <Image
+                    source={{ uri: pendingAttachment.uri }}
+                    style={styles.attachmentPreviewImage}
+                    resizeMode="cover"
+                  />
+                ) : (
+                  <View style={[styles.attachmentPreviewFileIcon, { backgroundColor: colors.accentSoft }]}>
+                    <Ionicons
+                      name={String(pendingAttachment.type || '').startsWith('audio/') ? 'musical-notes-outline' : 'document-text-outline'}
+                      size={28}
+                      color={colors.accent}
+                    />
+                  </View>
+                )}
+                <View style={styles.attachmentPreviewFileInfo}>
+                  <Text style={styles.attachmentPreviewFileName} numberOfLines={2}>
+                    {pendingAttachment.name || 'Attachment'}
+                  </Text>
+                  {pendingAttachment.size != null ? (
+                    <Text style={styles.attachmentPreviewFileSize}>
+                      {formatFileSize(pendingAttachment.size)}
+                    </Text>
+                  ) : null}
+                </View>
+              </View>
+              {supportsAttachmentCaption(pendingAttachment) ? (
+                <TextInput
+                  style={[
+                    styles.attachmentCaptionInput,
+                    {
+                      backgroundColor: colors.inputBackground,
+                      borderColor: colors.inputBorder,
+                      color: colors.inputText,
+                    },
+                  ]}
+                  placeholder="Add a caption..."
+                  placeholderTextColor={colors.inputPlaceholder}
+                  value={attachmentCaption}
+                  onChangeText={setAttachmentCaption}
+                  multiline
+                  maxLength={1000}
+                  editable={!sending}
+                  textAlignVertical="top"
+                  accessibilityLabel="Attachment caption"
+                />
+              ) : (
+                <Text style={styles.attachmentAudioNote}>
+                  WhatsApp audio files do not support captions.
+                </Text>
+              )}
+              <View style={styles.attachmentPreviewActions}>
+                <TouchableOpacity
+                  style={[styles.attachmentCancelButton, { borderColor: colors.border }]}
+                  onPress={closeAttachmentPreview}
+                  disabled={sending}
+                  accessibilityRole="button">
+                  <Text style={styles.attachmentCancelText}>Cancel</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.attachmentSendButton, { backgroundColor: colors.buttonBackground }, sending && styles.sendBtnDisabled]}
+                  onPress={sendPendingAttachment}
+                  disabled={sending || !conversationId}
+                  accessibilityRole="button"
+                  accessibilityLabel="Send attachment">
+                  {sending ? (
+                    <ActivityIndicator size="small" color={colors.buttonText} />
+                  ) : (
+                    <>
+                      <Ionicons name="send" size={17} color={colors.buttonText} />
+                      <Text style={[styles.attachmentSendText, { color: colors.buttonText }]}>Send</Text>
+                    </>
+                  )}
+                </TouchableOpacity>
+              </View>
+            </View>
+          ) : null}
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );
@@ -656,7 +1018,7 @@ const makeStyles = colors => StyleSheet.create({
   },
   chatList: {
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingVertical: 10,
     flexGrow: 1,
   },
   msgRow: {
@@ -671,9 +1033,9 @@ const makeStyles = colors => StyleSheet.create({
   },
   bubble: {
     maxWidth: '75%',
-    borderRadius: 12,
+    borderRadius: 24,
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: 6,
   },
   bubbleUser: {
     backgroundColor: colors.surface,
@@ -689,7 +1051,7 @@ const makeStyles = colors => StyleSheet.create({
   },
   messageImage: {
     width: 200,
-    height: 160,
+    height: 140,
     borderRadius: 8,
     marginBottom: 4,
     backgroundColor: colors.surfaceAlt,
@@ -726,10 +1088,42 @@ const makeStyles = colors => StyleSheet.create({
     top: 48,
     right: 20,
   },
-  mediaLink: {
-    color: colors.accent,
-    textDecorationLine: 'underline',
+  attachmentCard: {
+    maxWidth: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 8,
     marginBottom: 4,
+    borderRadius: 9,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  attachmentCardDisabled: {
+    opacity: 0.65,
+  },
+  attachmentIcon: {
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 8,
+    backgroundColor: colors.accentSoft,
+  },
+  attachmentInfo: {
+    flex: 1,
+    minWidth: 0,
+    marginHorizontal: 8,
+  },
+  attachmentName: {
+    color: colors.text,
+    fontSize: font.xs,
+    fontWeight: '700',
+  },
+  attachmentHint: {
+    color: colors.muted,
+    fontSize: font.tiny,
+    marginTop: 2,
   },
   msgText: {
     fontSize: font.bodySmall,
@@ -741,10 +1135,18 @@ const makeStyles = colors => StyleSheet.create({
   msgTextAdmin: {
     color: colors.text,
   },
-  msgTime: {
-    fontSize: font.caption,
+  msgMeta: {
     marginTop: 4,
     alignSelf: 'flex-end',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  msgTime: {
+    fontSize: font.caption,
+  },
+  msgTick: {
+    marginLeft: 2,
   },
   msgTimeUser: {
     color: colors.subtle,
@@ -771,7 +1173,7 @@ const makeStyles = colors => StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.inputBorder,
     paddingHorizontal: 14,
-    paddingVertical: 14,
+    paddingVertical: 12,
     fontSize: font.lg,
     color: colors.inputText,
   },
@@ -829,6 +1231,111 @@ const makeStyles = colors => StyleSheet.create({
     borderTopRightRadius: 20,
     borderWidth: 1,
     borderColor: colors.border,
+  },
+  attachmentPreviewModal: {
+    flex: 1,
+    justifyContent: 'flex-end',
+  },
+  attachmentPreviewSheet: {
+    paddingTop: 18,
+    paddingHorizontal: 20,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    borderWidth: 1,
+  },
+  attachmentPreviewHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 16,
+  },
+  attachmentPreviewTitle: {
+    color: colors.text,
+    fontSize: font.md,
+    fontWeight: '600',
+  },
+  attachmentPreviewFile: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderRadius: 14,
+    padding: 10,
+    marginBottom: 14,
+  },
+  attachmentPreviewImage: {
+    width: 68,
+    height: 68,
+    borderRadius: 10,
+    marginRight: 12,
+  },
+  attachmentPreviewFileIcon: {
+    width: 68,
+    height: 68,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+  },
+  attachmentPreviewFileInfo: {
+    flex: 1,
+  },
+  attachmentPreviewFileName: {
+    color: colors.text,
+    fontSize: font.bodySmall,
+    fontWeight: '600',
+  },
+  attachmentPreviewFileSize: {
+    marginTop: 4,
+    color: colors.muted,
+    fontSize: font.caption,
+  },
+  attachmentCaptionInput: {
+    minHeight: 76,
+    maxHeight: 130,
+    borderRadius: 14,
+    borderWidth: 1,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: font.bodySmall,
+  },
+  attachmentAudioNote: {
+    color: colors.muted,
+    fontSize: font.caption,
+    paddingVertical: 12,
+  },
+  attachmentPreviewActions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: 10,
+    marginTop: 16,
+  },
+  attachmentCancelButton: {
+    minWidth: 90,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderRadius: 24,
+    paddingHorizontal: 18,
+  },
+  attachmentCancelText: {
+    color: colors.text,
+    fontSize: font.bodySmall,
+    fontWeight: '600',
+  },
+  attachmentSendButton: {
+    minWidth: 110,
+    height: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    borderRadius: 24,
+    paddingHorizontal: 18,
+  },
+  attachmentSendText: {
+    fontSize: font.bodySmall,
+    fontWeight: '600',
   },
   sheetHandle: {
     alignSelf: 'center',

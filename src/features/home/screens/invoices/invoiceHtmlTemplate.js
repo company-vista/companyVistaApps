@@ -65,6 +65,7 @@ export function buildInvoiceHtml(p) {
   .header { background: ${themePalette.hex_1e1b4b}; color: white; padding: 25px; display: flex; justify-content: space-between; align-items: center; border-bottom: 5px solid ${themePalette.hex_eab308}; }
   .logo { font-size: 22px; font-weight: bold; letter-spacing: 0.5px; }
   .logo span { color: ${themePalette.hex_eab308}; font-weight: 300; }
+  .logo-image { display: block; width: 250px; max-height: 50px; object-fit: contain; object-position: left center; }
   .status-badge { background: ${themePalette.hex_ef4444}; color: white; font-size: 11px; font-weight: bold; padding: 4px 14px; border-radius: 4px; text-transform: uppercase; margin-top: 5px; display: inline-block; }
   .status-paid { background: ${themePalette.hex_22c55e}; }
   .status-partial { background: ${themePalette.hex_d97706}; }
@@ -88,8 +89,12 @@ export function buildInvoiceHtml(p) {
   <div style="border: 1px solid ${themePalette.hex_e2e8f0}; max-width: 850px; margin: 0 auto; overflow: hidden;">
     <div class="header">
       <div>
-        <div class="logo">🌐 company<span>vista</span></div>
-        <div style="font-size: 9px; color: ${themePalette.hex_94a3b8}; letter-spacing: 2px; margin-top: 3px; padding-left: 20px;">BY KOSHIKA</div>
+        <div class="logo">
+          ${p.companyLogo
+            ? `<img class="logo-image" src="${p.companyLogo}" alt="Company Vista"/>`
+            : '🌐 company<span>vista</span>'}
+        </div>
+        ${p.companyLogo ? '' : `<div style="font-size: 9px; color: ${themePalette.hex_94a3b8}; letter-spacing: 2px; margin-top: 3px; padding-left: 20px;">BY KOSHIKA</div>`}
       </div>
       <div style="text-align: right;">
         <h1 style="font-size: 26px; font-weight: 900; letter-spacing: 1px;">INVOICE</h1>

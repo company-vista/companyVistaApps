@@ -19,23 +19,23 @@ import { s } from '../../../../theme/responsive';
 import { searchAdminWorkspace } from '../api/adminSearchApi';
 
 const SHORTCUTS = [
-  { key: 'create-invoice', label: 'Create Invoice', icon: 'add-circle-outline', screen: 'AdminCreateInvoice' },
-  { key: 'clients', label: 'Clients', icon: 'people-outline', screen: 'AdminClients' },
   { key: 'add-expenses', label: 'Add Expenses', icon: 'wallet-outline', screen: 'AdminAddExpense' },
   { key: 'blogs', label: 'Blogs', icon: 'newspaper-outline', screen: 'AdminBlogs' },
-  { key: 'vista-leads', label: 'Vista Leads', icon: 'briefcase-outline', screen: 'CompanyVistaLeads' },
+  { key: 'change-requests', label: 'Change Requests', icon: 'document-text-outline', screen: 'AdminChangeRequests' },
+  { key: 'clients', label: 'Clients', icon: 'people-outline', screen: 'AdminClients' },
+  { key: 'compliance', label: 'Compliance', icon: 'shield-checkmark-outline', screen: 'AdminCompliance' },
+  { key: 'create-invoice', label: 'Create Invoice', icon: 'add-circle-outline', screen: 'AdminCreateInvoice' },
+  { key: 'crm', label: 'CRM', icon: 'people-circle-outline', screen: 'AdminCRM' },
+  // { key: 'estimates', label: 'Estimates', icon: 'receipt-outline', screen: 'AdminInvoices', params: { invoiceKind: 'estimate' } },
+  { key: 'documents', label: 'Documents', icon: 'folder-open-outline', screen: 'AdminDocuments' },
   { key: 'invoices', label: 'Invoices', icon: 'document-text-outline', screen: 'AdminInvoices', params: { invoiceKind: 'all' } },
   {key : 'itin-apps', label: 'ITIN Apps', icon: 'card-outline', screen: 'AdminItin'},
-  { key: 'estimates', label: 'Estimates', icon: 'receipt-outline', screen: 'AdminInvoices', params: { invoiceKind: 'estimate' } },
-  { key: 'payment-records', label: 'Payment Records', icon: 'card-outline', screen: 'AdminTransactions' },
-  { key: 'documents', label: 'Documents', icon: 'folder-open-outline', screen: 'AdminDocuments' },
-  { key: 'compliance', label: 'Compliance', icon: 'shield-checkmark-outline', screen: 'AdminCompliance' },
-  { key: 'crm', label: 'CRM', icon: 'people-circle-outline', screen: 'AdminCRM' },
-  { key: 'change-requests', label: 'Change Requests', icon: 'document-text-outline', screen: 'AdminChangeRequests' },
   { key: 'notifications', label: 'Notifications', icon: 'notifications-outline', screen: 'AdminNotifications' },
-  { key: 'reminders', label: 'Reminders', icon: 'alarm-outline', screen: 'AdminReminders' },
+  { key: 'payment-records', label: 'Payment Records', icon: 'card-outline', screen: 'AdminTransactions' },
   { key: 'recent-activity', label: 'Recent Activity', icon: 'time-outline', screen: 'AdminRecentActivity' },
+  { key: 'reminders', label: 'Reminders', icon: 'alarm-outline', screen: 'AdminReminders' },
   { key: 'services', label: 'Services & Requests', icon: 'briefcase-outline', screen: 'AdminServiceRequests' },
+  { key: 'vista-leads', label: 'Vista Leads', icon: 'briefcase-outline', screen: 'CompanyVistaLeads' },
 ];
 
 const getCompanyName = item =>

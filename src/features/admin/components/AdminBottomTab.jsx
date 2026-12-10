@@ -100,14 +100,14 @@ export default AdminBottomTab;
 
 const styles = StyleSheet.create({
   bottomNav: {
-    borderTopWidth: 1,
+    borderTopWidth: 2,
   },
   navInner: {
     flexDirection: 'row',
     justifyContent: 'space-around',
     alignItems: 'center',
     paddingTop: 9,
-    paddingBottom: 8,
+    paddingBottom: 16,
   },
   navItem: {
     alignItems: 'center',

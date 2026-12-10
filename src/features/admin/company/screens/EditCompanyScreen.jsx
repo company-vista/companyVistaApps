@@ -173,6 +173,21 @@ const EditCompanyScreen = () => {
       setStep(0);
       return;
     }
+    const hasUnlinkedShareholder = form.shareholders.some(shareholder => {
+      const hasDetails = [
+        shareholder.firstName,
+        shareholder.lastName,
+        shareholder.email,
+      ].some(value => String(value || '').trim());
+      return hasDetails && !shareholder.clientId;
+    });
+    if (hasUnlinkedShareholder) {
+      Alert.alert(
+        'Client required',
+        'Select an existing client for each shareholder before saving.',
+      );
+      return;
+    }
     if (!companyId) {
       Alert.alert('Missing company', 'Company id is not available.');
       return;
@@ -293,6 +308,7 @@ const EditCompanyScreen = () => {
             {step === 2 ? (
               <ShareholdersStep
                 shareholders={form.shareholders}
+                token={token}
                 onAdd={addShareholder}
                 onRemove={removeShareholder}
                 onUpdate={updateShareholder}

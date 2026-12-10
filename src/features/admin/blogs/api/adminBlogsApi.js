@@ -29,9 +29,19 @@ const request = async (config, token) => {
   }
 };
 
+const toBlogList = body => {
+  if (Array.isArray(body?.data)) return body.data;
+  if (Array.isArray(body?.posts)) return body.posts;
+  if (Array.isArray(body?.blogs)) return body.blogs;
+  if (Array.isArray(body?.data?.posts)) return body.data.posts;
+  if (Array.isArray(body?.data?.blogs)) return body.data.blogs;
+  if (Array.isArray(body)) return body;
+  return null;
+};
+
 export async function fetchAdminBlogPosts(token) {
   const response = await request({ method: 'get', url: BLOGS_URL }, token);
-  const posts = response.data?.data;
+  const posts = toBlogList(response.data);
   if (!Array.isArray(posts)) {
     throw new Error('Invalid blog posts response from the server.');
   }

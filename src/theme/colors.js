@@ -571,8 +571,8 @@ const sharedPalette = {
 };
 
 const lightTokenKit = {
-  background: '#f5d576d3',
-  cardBackground: '#FFFDF7',
+  background: '#F5F3EE',
+  cardBackground: '#FCFBF9',
   surface: '#FFF8E8',
   primary: '#06b5d4',
   primaryTextOnSurface: '#0F6B8C',
@@ -583,8 +583,8 @@ const lightTokenKit = {
   muted: '#636666',
   textOnPrimary: '#fff',
   textOnAccent: '#ffffff',
-  border: '#D4A338',
-  inputBorder: '#D4A338',
+  border: '#E6E2D8',
+  inputBorder: '#D4A337',
   focusRing: '#06b5d4',
 };
 
@@ -592,16 +592,17 @@ export const appThemes = {
     light: {
         mode: 'light',
         ...lightTokenKit,
+        surface: lightTokenKit.cardBackground,
 
         // Backgrounds
         backgroundGradient: [lightTokenKit.background, lightTokenKit.surface],
         authBackground: lightTokenKit.background,
 
         // Surfaces & Cards
-        surfaceAlt: lightTokenKit.surface,
-        cardHighlight: lightTokenKit.surface,
-        cardElevated: lightTokenKit.surface,
-        sheet: lightTokenKit.surface,
+        surfaceAlt: lightTokenKit.cardBackground,
+        cardHighlight: lightTokenKit.cardBackground,
+        cardElevated: lightTokenKit.cardBackground,
+        sheet: lightTokenKit.cardBackground,
 
         // Text Hierarchy
         textOnDark: lightTokenKit.textOnAccent,
@@ -609,7 +610,7 @@ export const appThemes = {
 
         // Borders & Inputs
         inputBorder: lightTokenKit.inputBorder,
-        inputBackground: lightTokenKit.surface,
+        inputBackground: lightTokenKit.cardBackground,
         inputText: lightTokenKit.text,
         inputPlaceholder: lightTokenKit.muted,
 
@@ -631,15 +632,15 @@ export const appThemes = {
         backdrop: 'rgba(15, 23, 42, 0.4)',
 
         // Element palette
-        companyCard: lightTokenKit.surface,
+        companyCard: lightTokenKit.cardBackground,
         companyCardBorder: lightTokenKit.border,
         companyCardInput: lightTokenKit.surface,
         companyCardInputBorder: lightTokenKit.inputBorder,
-        paymentPendingCard: lightTokenKit.surface,
+        paymentPendingCard: lightTokenKit.cardBackground,
         paymentPendingBorder: lightTokenKit.border,
-        alertBackground: lightTokenKit.surface,
+        alertBackground: lightTokenKit.cardBackground,
         alertBorder: lightTokenKit.border,
-        complianceCard: lightTokenKit.surface,
+        complianceCard: lightTokenKit.cardBackground,
         complianceCardBorder: lightTokenKit.border,
         payNowButton: lightTokenKit.primary,
         payNowButtonText: lightTokenKit.textOnPrimary,

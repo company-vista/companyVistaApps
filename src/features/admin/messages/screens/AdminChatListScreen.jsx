@@ -1,8 +1,10 @@
 import { font } from '../../../../theme/typography';
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Modal, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import { io } from 'socket.io-client';
+import { SOCKET_URL } from '../../../../config/api';
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks';
 import { setAdminUnreadMessageCount } from '../../../../store/slices/adminMessagesSlice';
 import { useThemeColors, useResolvedThemeMode } from '../../../../theme/colors';
@@ -24,14 +26,22 @@ const getConversationName = conversation =>
   conversation.clientName || conversation.clientPhone || 'Unknown';
 
 const getLastMessageText = lastMessage => {
-  if (lastMessage?.text) return lastMessage.text;
   const mediaLabels = {
     image: 'Photo',
     document: 'Document',
     video: 'Video',
     audio: 'Audio',
   };
-  return mediaLabels[lastMessage?.mediaType] || 'No messages yet.';
+  const mediaLabel = mediaLabels[lastMessage?.mediaType];
+  if (!mediaLabel) return lastMessage?.text || 'No messages yet.';
+
+  const mediaName = String(lastMessage.mediaName || '').trim();
+  const attachmentText = mediaName
+    ? `${mediaLabel}: ${mediaName}`
+    : mediaLabel;
+  return lastMessage.text
+    ? `${attachmentText} · ${lastMessage.text}`
+    : attachmentText;
 };
 
 const AdminChatListScreen = () => {
@@ -73,6 +83,70 @@ const AdminChatListScreen = () => {
     }, [loadConversations]),
   );
 
+  useEffect(() => {
+    if (!token) return undefined;
+
+    const socket = io(SOCKET_URL, {
+      auth: callback => callback({ token }),
+      transports: ['websocket'],
+    });
+
+    const handleNewMessage = payload => {
+      const incoming = payload?.message;
+      if (!incoming) {
+        loadConversations().catch(() => {});
+        return;
+      }
+
+      const incomingPhone = payload?.phone ? String(payload.phone).replace(/[^\d]/g, '') : '';
+      const incomingClientId = payload?.clientId ? String(payload.clientId) : null;
+
+      setConversations(prev => {
+        const index = prev.findIndex(item => {
+          const itemId = String(item.id || item.clientId || '');
+          if (incomingClientId && itemId === incomingClientId) return true;
+          if (incomingPhone && itemId === `phone:${incomingPhone}`) return true;
+          return false;
+        });
+
+        if (index === -1) {
+          loadConversations().catch(() => {});
+          return prev;
+        }
+
+        const existing = prev[index];
+        const updated = {
+          ...existing,
+          lastMessage: {
+            text: incoming.text || '',
+            mediaType: incoming.mediaType || null,
+            mediaName: incoming.mediaName || '',
+            direction: incoming.direction || 'inbound',
+            status: incoming.status || existing.lastMessage?.status,
+            createdAt: incoming.createdAt || new Date().toISOString(),
+          },
+          unreadCount:
+            incoming.direction === 'inbound'
+              ? (Number(existing.unreadCount) || 0) + 1
+              : existing.unreadCount,
+        };
+        const next = [updated, ...prev.filter((_, i) => i !== index)];
+        dispatch(
+          setAdminUnreadMessageCount(
+            next.reduce((total, conversation) => total + (Number(conversation.unreadCount) || 0), 0),
+          ),
+        );
+        return next;
+      });
+    };
+
+    socket.on('message:new', handleNewMessage);
+    return () => {
+      socket.off('message:new', handleNewMessage);
+      socket.disconnect();
+    };
+  }, [token, loadConversations, dispatch]);
+
   const normalizedSearchQuery = searchQuery.trim().toLowerCase();
   const filteredConversations = normalizedSearchQuery
     ? conversations.filter(conversation => {
@@ -106,10 +180,24 @@ const AdminChatListScreen = () => {
             <Text style={styles.time}>{formatTime(item.lastMessage?.createdAt)}</Text>
           </View>
           <View style={styles.previewRow}>
-            <Text style={styles.lastMsg} numberOfLines={1}>
-              {item.lastMessage?.direction === 'outbound' ? 'You: ' : ''}
-              {getLastMessageText(item.lastMessage)}
-            </Text>
+            <View
+              style={[
+                styles.previewContent,
+                item.lastMessage?.mediaType === 'document' && styles.documentPreview,
+              ]}>
+              {item.lastMessage?.mediaType ? (
+                <Ionicons
+                  name="attach-outline"
+                  size={14}
+                  color={colors.muted}
+                  style={styles.previewAttachmentIcon}
+                />
+              ) : null}
+              <Text style={styles.lastMsg} numberOfLines={1}>
+                {item.lastMessage?.direction === 'outbound' ? 'You: ' : ''}
+                {getLastMessageText(item.lastMessage)}
+              </Text>
+            </View>
             {item.unreadCount > 0 ? (
               <View style={[styles.unreadBadge, { backgroundColor: isDark ? colors.primary : colors.palette.hex_1e3a8a }]}>
                 <Text style={styles.unreadText}>{item.unreadCount}</Text>
@@ -329,6 +417,21 @@ const makeStyles = colors => StyleSheet.create({
   previewRow: {
     flexDirection: 'row',
     alignItems: 'center',
+  },
+  previewContent: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  documentPreview: {
+    paddingHorizontal: 6,
+    paddingVertical: 3,
+    borderRadius: 6,
+    backgroundColor: colors.surface,
+  },
+  previewAttachmentIcon: {
+    marginRight: 4,
   },
   row: {
     flexDirection: 'row',

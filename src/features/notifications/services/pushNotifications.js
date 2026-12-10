@@ -40,6 +40,7 @@ export async function displayPushNotification(remoteMessage) {
         data,
         android: {
             channelId: COMPANY_NOTIFICATION_CHANNEL_ID,
+            smallIcon: 'ic_notification',
             importance: AndroidImportance.HIGH,
             category: AndroidCategory.MESSAGE,
             sound: 'default',

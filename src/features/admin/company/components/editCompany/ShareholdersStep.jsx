@@ -1,7 +1,8 @@
-import React, { useMemo } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useThemeColors } from '../../../../../theme/colors';
+import { searchClientsForShareholder } from '../../api/companyApi';
 import {
   DESIGNATION_OPTIONS,
   getShareholderName,
@@ -12,6 +13,12 @@ import FormSelect from './FormSelect';
 import SectionCard from './SectionCard';
 import { makeEditCompanyStyles } from './editCompanyStyles';
 
+const getClientLabel = client =>
+  [client.firstName, client.lastName].filter(Boolean).join(' ') ||
+  client.companyName ||
+  client.email ||
+  'Unnamed Client';
+
 const getInitials = shareholder => {
   const initials = [shareholder.firstName, shareholder.lastName]
     .map(part => (part || '').trim().charAt(0))
@@ -21,7 +28,156 @@ const getInitials = shareholder => {
   return initials || (shareholder.email || '?').trim().charAt(0).toUpperCase();
 };
 
-const ShareholdersStep = ({ shareholders, onAdd, onRemove, onUpdate }) => {
+const ShareholderClientPicker = ({
+  shareholder,
+  token,
+  onUpdate,
+  editColors,
+  sharedStyles,
+}) => {
+  const [query, setQuery] = useState(shareholder.clientLabel || '');
+  const [results, setResults] = useState([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const [searchError, setSearchError] = useState('');
+  const [hasSearched, setHasSearched] = useState(false);
+
+  useEffect(() => {
+    const searchTerm = query.trim();
+    if (shareholder.clientId || searchTerm.length < 2) {
+      setResults([]);
+      setIsSearching(false);
+      setHasSearched(false);
+      return undefined;
+    }
+
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      setIsSearching(true);
+      setSearchError('');
+      try {
+        const clients = await searchClientsForShareholder({
+          token,
+          query: searchTerm,
+        });
+        if (!cancelled) {
+          setResults(Array.isArray(clients) ? clients.slice(0, 8) : []);
+          setHasSearched(true);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setResults([]);
+          setSearchError(error?.message || 'Unable to search clients.');
+          setHasSearched(true);
+        }
+      } finally {
+        if (!cancelled) setIsSearching(false);
+      }
+    }, 350);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [query, shareholder.clientId, token]);
+
+  const handleSelectClient = client => {
+    const clientId = client._id || client.id;
+    if (!clientId) {
+      setSearchError('This client does not have a valid ID.');
+      return;
+    }
+    const label = getClientLabel(client);
+    onUpdate('clientId', clientId);
+    onUpdate('clientLabel', label);
+    onUpdate('firstName', client.firstName || client.companyName || label);
+    onUpdate('lastName', client.lastName || '');
+    onUpdate('email', client.email || '');
+    setQuery(label);
+    setResults([]);
+    setSearchError('');
+  };
+
+  return (
+    <View>
+      <FormField
+        label="Linked client"
+        required
+        value={query}
+        onChangeText={value => {
+          setQuery(value);
+          setSearchError('');
+          setHasSearched(false);
+          if (shareholder.clientId) {
+            onUpdate('clientId', '');
+            onUpdate('clientLabel', '');
+          }
+        }}
+        placeholder="Search clients by name or email"
+        autoCapitalize="none"
+        helper={
+          shareholder.clientId
+            ? 'Linked to this client account.'
+            : 'Select an existing client from the search results.'
+        }
+      />
+      {isSearching ? (
+        <ActivityIndicator
+          size="small"
+          color={editColors.primary}
+          style={sharedStyles.clientSearchIndicator}
+        />
+      ) : null}
+      {searchError ? (
+        <Text style={[sharedStyles.helper, sharedStyles.helperError]}>
+          {searchError}
+        </Text>
+      ) : null}
+      {hasSearched && !isSearching && !searchError && results.length === 0 ? (
+        <Text style={[sharedStyles.helper, sharedStyles.clientNoResults]}>
+          No matching clients found.
+        </Text>
+      ) : null}
+      {results.length > 0 ? (
+        <View
+          style={[sharedStyles.field, sharedStyles.clientSearchResults]}>
+          {results.map(client => {
+            const label = getClientLabel(client);
+            return (
+              <TouchableOpacity
+                key={client._id || client.id || label}
+                style={[
+                  sharedStyles.modalOption,
+                  sharedStyles.clientResult,
+                ]}
+                onPress={() => handleSelectClient(client)}
+                accessibilityRole="button">
+                <View style={sharedStyles.sectionTextWrap}>
+                  <Text style={sharedStyles.modalOptionText}>{label}</Text>
+                  {client.email ? (
+                    <Text style={sharedStyles.helper}>{client.email}</Text>
+                  ) : null}
+                </View>
+                <Ionicons
+                  name="add-circle-outline"
+                  size={20}
+                  color={editColors.primary}
+                />
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      ) : null}
+    </View>
+  );
+};
+
+const ShareholdersStep = ({
+  shareholders,
+  token,
+  onAdd,
+  onRemove,
+  onUpdate,
+}) => {
   const colors = useThemeColors();
   const { editColors, sharedStyles, screenStyles } = useMemo(
     () => makeEditCompanyStyles(colors),
@@ -108,6 +264,15 @@ const ShareholdersStep = ({ shareholders, onAdd, onRemove, onUpdate }) => {
               </TouchableOpacity>
             </View>
 
+            <ShareholderClientPicker
+              shareholder={shareholder}
+              token={token}
+              onUpdate={(field, value) =>
+                onUpdate(shareholder.id, field, value)
+              }
+              editColors={editColors}
+              sharedStyles={sharedStyles}
+            />
             <View style={sharedStyles.fieldRow}>
               <View style={sharedStyles.fieldHalf}>
                 <FormField

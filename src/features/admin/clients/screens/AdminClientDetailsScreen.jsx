@@ -20,6 +20,7 @@ import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/nativ
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { setAuthSession } from '../../../../store/slices/authSlice';
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks';
+import { useResolvedThemeMode, useThemeColors } from '../../../../theme/colors';
 import { s } from '../../../../theme/responsive';
 import {
   fetchAdminClient,
@@ -44,6 +45,8 @@ const AdminClientDetailsScreen = () => {
   const route = useRoute();
   const dispatch = useAppDispatch();
   const insets = useSafeAreaInsets();
+  const colors = useThemeColors();
+  const isDark = useResolvedThemeMode() === 'dark';
   const token = useAppSelector(state => state.auth.token);
   const adminUser = useAppSelector(state => state.auth.user);
   const hasCompletedPayment = useAppSelector(
@@ -373,8 +376,11 @@ const AdminClientDetailsScreen = () => {
   );
 
   return (
-    <View style={styles.screen}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F8FAFC" />
+    <View style={[styles.screen, { backgroundColor: colors.background }]}>
+      <StatusBar
+        barStyle={isDark ? 'light-content' : 'dark-content'}
+        backgroundColor={colors.background}
+      />
       <View style={[styles.header, { paddingTop: Math.max(insets.top, s(12)) }]}>
         <Pressable
           onPress={() => navigation.goBack()}

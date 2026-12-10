@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   Modal,
   Platform,
   ScrollView,
@@ -21,6 +22,7 @@ import Toast from 'react-native-toast-message';
 import { useAppSelector } from '../../../../store/hooks';
 import { useThemeColors } from '../../../../theme/colors';
 import { font } from '../../../../theme/typography';
+import logoR from '../../../../assets/images/logoR.png';
 import {
   computeTotalsINR,
   computeTotalsUSD,
@@ -70,6 +72,11 @@ const MOBILE_INVOICE_STYLES = `
     body { padding: 10px !important; }
     body > div { width: 100% !important; max-width: none !important; }
     .header { padding: 18px 14px !important; }
+    .header > div:first-child { flex: 1 1 0; min-width: 0; }
+    .header > div:last-child { flex: 0 1 auto; max-width: 48%; min-width: 0; }
+    .logo-image { width: 100%; max-width: 250px; }
+    .header h1 { font-size: 20px !important; }
+    .header > div:last-child > div { overflow-wrap: anywhere; }
     .details-grid { flex-direction: column; gap: 14px; padding: 16px !important; }
     .column { width: 100% !important; }
     .summary-box { flex-direction: column; }
@@ -121,6 +128,8 @@ const MOBILE_INVOICE_STYLES = `
     .footer { padding: 16px 12px; }
   }
 `;
+
+const companyLogoUri = Image.resolveAssetSource(logoR).uri;
 
 const AdminInvoiceDetailScreen = () => {
   const navigation = useNavigation();
@@ -244,6 +253,7 @@ const AdminInvoiceDetailScreen = () => {
       invoiceNumber: escapeHtml(invoice.invoiceNumber || '—'),
       isPaid,
       isPartial: status === 'partial',
+      companyLogo: escapeHtml(companyLogoUri),
       companyName: escapeHtml(issuerName),
       fromAddress: escapeHtml(issuerAddress),
       companyEmail: escapeHtml(issuerEmail),
