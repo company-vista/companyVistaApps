@@ -29,9 +29,9 @@ function HomeHeroSection({ isLoadingCompanies = false, onCompanySwitcherPress, o
   const heroCompanyEin = selectedCompany?.ein ?? 'Not available';
   const heroCompanyFormationDate = selectedCompany?.formationDate ?? 'Not available';
   const heroCompanyState = selectedCompany?.state ?? 'Not available';
-  const heroCompanyStatus = selectedCompany?.status ?? (isLoadingCompanies ? 'Loading' : 'Not available');
+
   const heroCompanyDate = selectedCompany?.date ?? 'Not available';
-  const isActive = String(heroCompanyStatus).trim().toLowerCase() === 'active';
+
   const cardStyle = {
     backgroundColor: isLight ? colors.cardHighlight : themePalette.hex_121e2d,
     borderWidth: 0.4,
@@ -52,11 +52,6 @@ function HomeHeroSection({ isLoadingCompanies = false, onCompanySwitcherPress, o
     borderColor: isLight ? themePalette.hex_e2e8f0 : themePalette.rgba_255_255_255_0_12,
     backgroundColor: isLight ? colors.background : themePalette.rgba_255_255_255_0_07,
   };
-  const heroStatusNumberStyle = {
-    color: isActive
-      ? (isLight ? themePalette.hex_047857 : themePalette.hex_34d399)
-      : (isLight ? themePalette.hex_dc2626 : themePalette.hex_f09595),
-  };
   return (<View style={[styles.hero, cardStyle]}>
     <View style={styles.heroLocationRow}>
       <FontAwesome name="map-marker" size={13} color={isLight ? colors.accent : themePalette.hex_85b7eb} />
@@ -65,7 +60,8 @@ function HomeHeroSection({ isLoadingCompanies = false, onCompanySwitcherPress, o
       <Text style={[styles.heroAdded, heroMetaStyle]}>Created: {heroCompanyDate}</Text>
     </View>
     <View style={[styles.heroCompanySwitcher, heroCompanySwitcherStyle]}>
-      <Pressable onPress={hasCompany ? handleCompanyPress : (onAddToCompanyPress ?? onCompanySwitcherPress)} style={{ flex: 1, justifyContent: 'center' }}>
+      <Pressable onPress={hasCompany ? handleCompanyPress : (onAddToCompanyPress ?? onCompanySwitcherPress)} style={styles.heroCompanyNamePressable}>
+        <FontAwesome name="building-o" size={16} color={isLight ? colors.accent : themePalette.hex_85b7eb} />
         <Text numberOfLines={1} style={[styles.heroCompany, heroCompanyStyle]}>
           {hasCompany ? capitalizeCompanyName(heroCompanyName) : heroCompanyName}
         </Text>
@@ -139,10 +135,18 @@ const styles = makeThemeStyles(() => StyleSheet.create({
     fontWeight: '500',
   },
   heroCompany: {
+    flex: 1,
     color: themePalette.hex_ffffff,
     fontSize: font.heading,
     fontWeight: '400',
     lineHeight: 20,
+  },
+  heroCompanyNamePressable: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: s(8),
+    justifyContent: 'center',
   },
   heroCompanySwitcher: {
     width: '100%',

@@ -110,14 +110,14 @@ export default StyleSheet.create({
     },
     renewButton: {
         paddingHorizontal: s(12),
-        paddingVertical: s(6),
+        paddingVertical: s(9),
         borderRadius: s(8),
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
     },
     renewButtonText: {
-        fontSize: font.small,
+        fontSize: font.sm,
         fontWeight: '700',
     },
     bottomRow: {

@@ -586,6 +586,7 @@ const lightTokenKit = {
   border: '#E6E2D8',
   inputBorder: '#D4A337',
   focusRing: '#06b5d4',
+  buttonBackground: '#06b5d4',
 };
 
 export const appThemes = {

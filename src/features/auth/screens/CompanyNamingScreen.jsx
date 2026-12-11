@@ -196,10 +196,17 @@ const CompanyNamingScreen = ({ navigation, route }) => {
           label="Continue ?"
           disabled={!companyName.trim() || (entityOptions.length > 0 && !selectedEntity)}
           onPress={() => {
-            if (route.params?.companyId) {
-              dispatch(updateCompanyBasic({ companyId: route.params.companyId, companyName: companyName.trim(), ...(selectedEntity ? { jurisdictionStructureId: selectedEntity, entityTypeId: selectedEntity } : {}) })).catch(() => { });
-            }
-            navigation.navigate('ReviewAndConfirm', { ...route.params, companyName, entityType: selectedEntity });
+            const nextParams = {
+              ...route.params,
+              companyName: companyName.trim(),
+              entityType: selectedEntity,
+              selectedEntity,
+              selectedEnding,
+            };
+            navigation.navigate(
+              route.params?.skipStructureScreen ? 'WhatsIncluded' : 'StructureSelection',
+              nextParams,
+            );
           }}
         />
       </View>

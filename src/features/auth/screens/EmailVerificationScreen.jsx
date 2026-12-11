@@ -18,6 +18,8 @@ import Toast from 'react-native-toast-message';
 import { API_BASE_URL } from '../../../config/api';
 import { handleResendVerificationApi } from '../api/signupApi';
 import { verifyAdminEmailToken } from '../api/forgotPasswordApi';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import AuthHeader from '../../../components/AuthHeader';
 import { s } from '../../../theme/responsive';
 import { useThemeColors, themePalette } from '../../../theme/colors';
 import { APP_FONT, font } from '../../../theme/typography';
@@ -25,6 +27,7 @@ import { APP_FONT, font } from '../../../theme/typography';
 const VerifyEmailScreen = (props) => {
   const { navigation, route } = props;
   const colors = useThemeColors();
+  const insets = useSafeAreaInsets();
   const isDark = colors.mode === 'dark';
   const email = props.email || route?.params?.email || 'rajesh@meridianglobal.com';
   const signupToken = props.signupToken || route?.params?.signupToken;
@@ -170,8 +173,18 @@ const VerifyEmailScreen = (props) => {
     setCountdown(27);
   };
 
+  const handleBack = () => {
+    if (onBackPress) {
+      onBackPress();
+    } else if (navigation?.canGoBack?.()) {
+      navigation.goBack();
+    } else {
+      navigation?.navigate?.('Login');
+    }
+  };
+
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+    <View style={[styles.container, { paddingTop: insets.top, backgroundColor: colors.background }]}>
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
 
       <KeyboardAvoidingView
@@ -180,13 +193,17 @@ const VerifyEmailScreen = (props) => {
         style={styles.keyboardView}>
         <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
 
-          <View style={styles.logoSection}>
-</View>
+          <AuthHeader
+            onBack={handleBack}
+            style={styles.headerRow}
+            trailing={(
+              <Text numberOfLines={1} style={[styles.headerTitle, { color: colors.text }]}>
+                Verify your <Text style={[styles.italicTitle, { color: isDark ? themePalette.hex_d4af37 : colors.primary }]}>email</Text>
+              </Text>
+            )}
+          />
 
           <View style={styles.textSection}>
-            <Text style={[styles.title, { color: colors.text }]}>
-              Verify your <Text style={[styles.italicTitle, { color: isDark ? themePalette.hex_d4af37 : colors.primary }]}>email</Text>
-            </Text>
             <Text style={[styles.description, { color: colors.muted }]}>
               Welcome aboard! Enter the code we sent to confirm your account and start your registration.
             </Text>
@@ -240,7 +257,7 @@ const VerifyEmailScreen = (props) => {
 
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 };
 
@@ -316,10 +333,10 @@ function AdminEmailVerification({ navigation, token, colors, isDark }) {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   keyboardView: { flex: 1 },
-  scrollContent: { flexGrow: 1, paddingHorizontal: s(20), paddingTop: s(10), paddingBottom: s(30), justifyContent: 'center' },
-  logoSection: { alignItems: 'center', marginBottom: s(8) },
+  scrollContent: { flexGrow: 1, paddingHorizontal: s(20), paddingTop: s(10), paddingBottom: s(30), justifyContent: 'flex-start' },
+  headerRow: { marginTop: s(8), marginBottom: s(12) },
   textSection: { alignItems: 'center', marginTop: s(8), marginBottom: s(0) },
-  title: { fontSize: font.displayLarge, fontWeight: '600', textAlign: 'center' },
+  headerTitle: { flex: 1, fontSize: font.lg, fontWeight: '600' },
   italicTitle: { fontStyle: 'italic', fontWeight: '400' },
   description: { textAlign: 'center', marginTop: s(6), fontSize: font.base, lineHeight: 22 },
   emailChip: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: 12, paddingHorizontal: s(16), paddingVertical: s(10), marginTop: s(12) },

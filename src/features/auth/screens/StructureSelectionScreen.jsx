@@ -16,16 +16,15 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import AuthHeader from '../../../components/AuthHeader';
 import { s } from '../../../theme/responsive';
 import { STRUCTURE_PRICE_MAP } from '../../../utils/priceCalculator';
-import { getStateData, getEntityTypes, getEntityMeta, getEntityByStructureId } from '../../../utils/jurisdictionData';
+import { getStateData, getEntityTypes, getEntityMeta } from '../../../utils/jurisdictionData';
 import { getCountryData, getCountryEntities } from '../../../constants/countries';
 import { useThemeColors, themePalette, makeThemeStyles } from '../../../theme/colors';
 
 const StructureSelectionScreen = ({ navigation, route }) => {
   const p = route.params || {};
-  const advisorFlow = !!p.advisorFlow;
   const effectiveState = p.bestState || p.selectedState || 'Delaware';
   const effectiveCountry = p.bestCountry || p.selectedCountry || 'US';
-  const { companyName = '', selectedEntity = '', selectedEnding = '' } = p;
+  const { selectedEntity = '', selectedEnding = '' } = p;
   const selectedState = effectiveState;
   const selectedCountry = effectiveCountry;
   const isUS = selectedCountry === 'US';
@@ -130,6 +129,16 @@ const StructureSelectionScreen = ({ navigation, route }) => {
     if (!isUS) return countryPrice > 0 ? `$${countryPrice} package` : 'Custom quote';
     return stateFee > 0 ? `$${sp} structure + $${stateFee} state fee` : `$${sp} package`;
   };
+  const handleContinue = () => {
+    const selectedOption = allStructures.find((structure) => structure.id === selectedStructure);
+    navigation.navigate('WhatsIncluded', {
+      ...p,
+      selectedStructure,
+      selectedStructurePrice: isUS ? getStructurePrice(selectedStructure) : 0,
+      selectedEnding: selectedOption?.ending || selectedEnding,
+      selectedEntity: selectedOption?.entityKey || selectedEntity,
+    });
+  };
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
@@ -218,7 +227,7 @@ const StructureSelectionScreen = ({ navigation, route }) => {
       </ScrollView>
 
       <View style={[styles.bottomBar, { paddingBottom: s(12) + insets.bottom, backgroundColor: colors.background, borderTopColor: isDark ? themePalette.rgba_255_255_255_0_05 : colors.border }]}>
-        <ContinueButton label="Continue ?" onPress={handleContinue} disabled={!selectedStructure || savingStructure} loading={savingStructure} />
+        <ContinueButton label="Continue ?" onPress={handleContinue} disabled={!selectedStructure} />
       </View>
     </SafeAreaView>
   );

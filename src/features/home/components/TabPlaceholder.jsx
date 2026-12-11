@@ -66,7 +66,7 @@ function getComplianceStatus(apiStatus, dueDate, isFiling = false) {
 function formatStatusLabel(value) {
     const status = normalizeText(value);
     if (!status) {
-        return 'N/A';
+        return 'Not available';
     }
     if (status === 'expiring soon') return 'Expiring Soon';
     if (status === 'client managed') return 'Client Managed';
@@ -217,7 +217,7 @@ function TabPlaceholder({ icon = 'exclamation-circle', title = 'Address Complian
                 status: getComplianceStatus(data.status, data.dueDate, true),
                 date: formatDate(data.dueDate),
                 details: [
-                    { label: 'Applicable Year', value: data.applicableYear || 'N/A', icon: 'calendar' },
+                    { label: 'Applicable Year', value: data.applicableYear || 'Not available', icon: 'calendar' },
                     { label: 'Due Date', value: formatDate(data.dueDate), icon: 'calendar' },
                     { label: 'Last Filed', value: formatDate(data.lastDate), icon: 'history' },
                     { label: 'Status', value: formatStatusLabel(data.status), icon: 'check-circle' },
@@ -243,14 +243,14 @@ function TabPlaceholder({ icon = 'exclamation-circle', title = 'Address Complian
         date: formatDate(addressData.dueDate || residentData.dueDate),
         icon: 'building',
         details: [
-            { label: 'Applicable Year', value: addressData.dueDate || residentData.dueDate ? String(new Date(addressData.dueDate || residentData.dueDate).getFullYear() - 1) : 'N/A', icon: 'calendar' },
-            { label: 'Info', value: residentData.name || 'N/A', icon: 'user' },
-            { label: 'Email', value: residentData.email || 'N/A', icon: 'envelope' },
-            { label: 'Phone', value: residentData.phone || 'N/A', icon: 'phone' },
-            { label: 'Street Address', value: addressData.address || 'N/A', icon: 'map-marker' },
-            { label: 'State', value: addressData.state || 'N/A', icon: 'map' },
-            { label: 'Postal Code', value: addressData.postalCode || 'N/A', icon: 'map-pin' },
-            { label: 'Country', value: addressData.country || 'N/A', icon: 'globe' },
+            { label: 'Applicable Year', value: addressData.dueDate || residentData.dueDate ? String(new Date(addressData.dueDate || residentData.dueDate).getFullYear() - 1) : 'Not available', icon: 'calendar' },
+            { label: 'Info', value: residentData.name || 'Not available', icon: 'user' },
+            { label: 'Email', value: residentData.email || 'Not available', icon: 'envelope' },
+            { label: 'Phone', value: residentData.phone || 'Not available', icon: 'phone' },
+            { label: 'Street Address', value: addressData.address || 'Not available', icon: 'map-marker' },
+            { label: 'State', value: addressData.state || 'Not available', icon: 'map' },
+            { label: 'Postal Code', value: addressData.postalCode || 'Not available', icon: 'map-pin' },
+            { label: 'Country', value: addressData.country || 'Not available', icon: 'globe' },
             { label: 'Due Date', value: formatDate(addressData.dueDate || residentData.dueDate), icon: 'calendar' },
             { label: 'Last Filed', value: formatDate(addressData.lastDate || residentData.lastDate), icon: 'history' },
         ],
@@ -272,7 +272,7 @@ function TabPlaceholder({ icon = 'exclamation-circle', title = 'Address Complian
         date: formatDate(federalTaxFilingData.dueDate),
         icon: 'exclamation-circle',
         details: [
-            { label: 'Applicable Year', value: federalTaxFilingData.applicableYear || federalTaxFilingData.taxYear || 'N/A', icon: 'calendar' },
+            { label: 'Applicable Year', value: federalTaxFilingData.applicableYear || federalTaxFilingData.taxYear || 'Not available', icon: 'calendar' },
             { label: 'Due Date', value: formatDate(federalTaxFilingData.dueDate), icon: 'calendar' },
             { label: 'Last Filed', value: formatDate(federalTaxFilingData.lastDate), icon: 'history' },
         ],
@@ -292,7 +292,7 @@ function TabPlaceholder({ icon = 'exclamation-circle', title = 'Address Complian
         date: formatDate(annualFilingData.dueDate),
         icon: 'check-circle',
         details: [
-            { label: 'Applicable Year', value: annualFilingData.applicableYear || annualFilingData.fiscalYear || 'N/A', icon: 'calendar' },
+            { label: 'Applicable Year', value: annualFilingData.applicableYear || annualFilingData.fiscalYear || 'Not available', icon: 'calendar' },
             { label: 'Due Date', value: formatDate(annualFilingData.dueDate), icon: 'calendar' },
             { label: 'Last Filed', value: formatDate(annualFilingData.lastDate), icon: 'history' },
         ],
@@ -352,7 +352,7 @@ function TabPlaceholder({ icon = 'exclamation-circle', title = 'Address Complian
                         </View>
 
                         <View style={styles.headerTextBlock}>
-                            {year && year !== 'N/A'
+                            {year && year !== 'Not available'
                                 ? <Text style={[styles.dateText, { color: colors.muted }]} numberOfLines={1}>Year: {year}</Text>
                                 : null}
                             <Text style={[styles.sectionTitle, { color: colors.text }]} numberOfLines={1}>

@@ -22,6 +22,7 @@ import AuthHeader from '../../../components/AuthHeader';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { signupUser, setPendingOrderData } from '../../../store/slices/authSlice';
 import { fetchClientProfile } from '../../profile/api/clientProfileDetailsApi';
+import RecaptchaTokenModal from '../components/RecaptchaTokenModal';
 import { s } from '../../../theme/responsive';
 import { getCountryData } from '../../../constants/countries';
 import { useThemeColors, themePalette, makeThemeStyles } from '../../../theme/colors';
@@ -103,6 +104,34 @@ const FounderDetailsScreen = ({ navigation, route }) => {
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
   const isDark = colors.mode === 'dark';
+  const [recaptchaRequest, setRecaptchaRequest] = useState(null);
+  const recaptchaRequestId = useRef(0);
+  const recaptchaPromise = useRef(null);
+
+  const finishRecaptchaRequest = (token, error) => {
+    const pending = recaptchaPromise.current;
+    if (!pending) return;
+    clearTimeout(pending.timeout);
+    recaptchaPromise.current = null;
+    setRecaptchaRequest(null);
+    if (error) pending.reject(error);
+    else pending.resolve(token);
+  };
+
+  const requestRecaptchaToken = (action) => new Promise((resolve, reject) => {
+    if (recaptchaPromise.current) {
+      reject(new Error('A security check is already in progress.'));
+      return;
+    }
+    const id = ++recaptchaRequestId.current;
+    const timeout = setTimeout(() => {
+      if (recaptchaPromise.current?.id === id) {
+        finishRecaptchaRequest(null, new Error('Security check timed out. Please try again.'));
+      }
+    }, 20000);
+    recaptchaPromise.current = { id, resolve, reject, timeout };
+    setRecaptchaRequest({ id, action });
+  });
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(30)).current;
@@ -221,6 +250,9 @@ const FounderDetailsScreen = ({ navigation, route }) => {
     }
     setVerifyingEmail(true);
     try {
+      const recaptchaToken = isAuthenticated
+        ? undefined
+        : await requestRecaptchaToken('company_signup');
       // New company signup: POST /api/company-signup -> createCompanySignup (replaces old POST /api/signup/step1)
       // Creates Client (pending) + Company (pending) + Quote (awaiting_quote if quoted pricing)
       // Portal payload exact — backend computeOrderTotal ke liye raw data, frontend calculate nahi karega
@@ -285,6 +317,7 @@ const FounderDetailsScreen = ({ navigation, route }) => {
         // Signup response ka token yahan use NAHI hota (wo naya client ke liye
         // hota hai, hum to logged-in client hain).
         authToken: sessionToken || undefined,
+        recaptchaToken,
       };
       // ── Already logged in (Add Company flow) ────────────────────────────
       // Backend save yahan NAHI hota — ReviewAndConfirm ke "Your Order" /
@@ -562,7 +595,7 @@ const FounderDetailsScreen = ({ navigation, route }) => {
 
         <ContinueButton
           label={emailVerified ? 'Register Company' : 'Submit ?'}
-          onPress={handleRegister}
+          onPress={handleRegisterCompany}
           disabled={!(fullName.trim() && isEmailValid && phone.trim() && countryCode && countryOfResidence && isChecked) || verifyingEmail}
           loading={verifyingEmail}
         />
@@ -653,6 +686,11 @@ const FounderDetailsScreen = ({ navigation, route }) => {
           </View>
         </View>
       </Modal>
+      <RecaptchaTokenModal
+        request={recaptchaRequest}
+        onToken={(token) => finishRecaptchaRequest(token)}
+        onError={(message) => finishRecaptchaRequest(null, new Error(message))}
+      />
     </SafeAreaView>
   );
 };

@@ -69,7 +69,7 @@ function getCookieToken(cookieHeader) {
     const tokenMatch = cookieHeader.match(/(?:^|;\s*)clientToken=([^;]+)/);
     return tokenMatch?.[1] ? decodeURIComponent(tokenMatch[1]) : '';
 }
-export async function handleSignupApi({ firstName, lastName, fullName, email, phone, phoneNumber, countryCode, countryIso, countryOfResidence, residence, dateOfBirth, companyName, rawCompanyName, selectedEnding, selectedStructure, selectedState, selectedCountry, bestState, bestStatePrice, bestStatePriceNote, bestStateTimeframe, advisorFlow, selectedJurisdiction, purpose, customerLocation, priorities, dayOneNeeds, physicalPresence, usStatePriority, selectedStructurePrice, selectedAddOns, addOnsTotal, runningTotal, address, registrationCountry, expectedRevenue, businessDescription, residentialAddress, addressLine1, authToken, ...rest }) {
+export async function handleSignupApi({ firstName, lastName, fullName, email, phone, phoneNumber, countryCode, countryIso, countryOfResidence, residence, dateOfBirth, companyName, rawCompanyName, selectedEnding, selectedStructure, selectedState, selectedCountry, bestState, bestStatePrice, bestStatePriceNote, bestStateTimeframe, advisorFlow, selectedJurisdiction, purpose, customerLocation, priorities, dayOneNeeds, physicalPresence, usStatePriority, selectedStructurePrice, selectedAddOns, addOnsTotal, runningTotal, address, registrationCountry, expectedRevenue, businessDescription, residentialAddress, addressLine1, authToken, recaptchaToken, ...rest }) {
     const errors = {};
     const trimmedFirstName = (firstName || '').trim();
     const trimmedLastName = (lastName || '').trim();
@@ -164,11 +164,16 @@ export async function handleSignupApi({ firstName, lastName, fullName, email, ph
             address: isAddressObject ? address : { addressLine1: residentialAddress || addressLine1 || addrString || residenceVal, country: residenceVal },
             expectedRevenue: expectedRevenue || rest.expectedRevenue || '',
             businessDescription: (businessDescription || rest.businessDescription || '').trim(),
+            recaptchaToken,
             ...rest,
         };
         // authToken sirf Authorization header ke liye hai, body me nahi bhejna.
         delete fullPayload.authToken;
-        console.log('=== COMPANY SIGNUP API CALL (createCompanySignup) ===', JSON.stringify(fullPayload, null, 2));
+        console.log('=== COMPANY SIGNUP API CALL (createCompanySignup) ===', {
+            hasEmail: Boolean(trimmedEmail),
+            hasRecaptchaToken: Boolean(recaptchaToken),
+            hasAuthToken: Boolean(authToken),
+        });
         // ── Session token zaroori hai ────────────────────────────────────────
         // Add-Company flow me user pehle se login hai. Backend ka
         // protectClient Bearer token padhta hai; token na bhejne par
