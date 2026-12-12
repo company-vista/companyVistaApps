@@ -1,5 +1,5 @@
 import { font } from '../../../theme/typography';
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useRef, useMemo } from 'react';
 import {
   StyleSheet,
   Text,
@@ -21,7 +21,7 @@ import { savePaymentConfirmApi, createCheckoutApi, finalizeCheckoutApi, cancelCh
 import StripeCheckoutModal from '../../../components/StripeCheckoutModal';
 import { getStructurePrice } from '../../../utils/priceCalculator';
 import { s } from '../../../theme/responsive';
-import { themePalette, makeThemeStyles } from '../../../theme/colors';
+import { useThemeColors, themePalette } from '../../../theme/colors';
 
 export default function CompletePaymentScreen({ navigation, route }) {
   const {
@@ -53,6 +53,9 @@ export default function CompletePaymentScreen({ navigation, route }) {
   const token = useAppSelector(s => s.auth.token);
   const pendingOrder = useAppSelector(s => s.auth.pendingOrderData);
   const dispatch = useAppDispatch();
+  const colors = useThemeColors();
+  const isDark = colors.mode === 'dark';
+  const styles = useMemo(() => makeStyles(colors, isDark), [colors, isDark]);
 
   // Structure price ka single source: src/utils/priceCalculator.js
   // STRUCTURE_PRICE_MAP. Pehle yahan apna alag inline map tha jisme S-Corp
@@ -269,7 +272,7 @@ export default function CompletePaymentScreen({ navigation, route }) {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor={themePalette.hex_080e18} />
+      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} backgroundColor={colors.background} />
 
       <AuthHeader
         onBack={() => { handleCancelPayment(); navigation.goBack(); }}
@@ -355,11 +358,11 @@ export default function CompletePaymentScreen({ navigation, route }) {
           <>
             <View style={{ backgroundColor: themePalette.rgba_16_185_129_0_08, borderWidth: 1, borderColor: themePalette.rgba_16_185_129_0_2, borderRadius: 12, padding: 12, marginBottom: 12 }}>
               <Text style={{ color: themePalette.hex_10b981, fontSize: font.sm, fontWeight: '700' }}>Stripe checkout opened</Text>
-              <Text style={{ color: themePalette.hex_94a3b8, fontSize: font.small, marginTop: 4 }}>Session: {pendingSession.sessionId.slice(0,20)}... · Complete payment then verify</Text>
+              <Text style={{ color: colors.muted, fontSize: font.small, marginTop: 4 }}>Session: {pendingSession.sessionId.slice(0,20)}... · Complete payment then verify</Text>
             </View>
             <ContinueButton label={verifying ? 'Verifying...' : 'Verify Payment'} onPress={handleFinalize} disabled={verifying} loading={verifying} style={{ backgroundColor: themePalette.hex_10b981 }} textStyle={{ color: themePalette.hex_fff }} />
             <TouchableOpacity style={{ marginTop: 10, alignItems: 'center' }} onPress={handleCancelPayment}>
-              <Text style={{ color: themePalette.hex_64748b, fontSize: font.small }}>Cancel</Text>
+              <Text style={{ color: colors.muted, fontSize: font.small }}>Cancel</Text>
             </TouchableOpacity>
           </>
         )}
@@ -376,41 +379,41 @@ export default function CompletePaymentScreen({ navigation, route }) {
   );
 }
 
-const styles = makeThemeStyles(() => StyleSheet.create({
-  container: { flex: 1, backgroundColor: themePalette.hex_080e18 },
+const makeStyles = (colors, isDark) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.background },
   header: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: s(34), marginBottom: s(16), paddingHorizontal: s(16) },
   scrollContent: { paddingHorizontal: s(16), paddingBottom: s(20) },
   titleContainer: { marginVertical: s(10) },
-  mainTitle: { fontSize: font.displayXL, fontWeight: '700', color: themePalette.hex_ffffff, marginBottom: s(4) },
-  italicTitle: { fontStyle: 'italic', fontWeight: '400', color: themePalette.hex_d4af37 },
-  subtitle: { color: themePalette.hex_8e9bae, fontSize: font.bodySmall },
-  summaryCard: { backgroundColor: themePalette.hex_0c1622, borderRadius: 16, borderWidth: 1, borderColor: themePalette.rgba_212_175_55_0_3, padding: s(16), marginVertical: s(12) },
+  mainTitle: { fontSize: font.displayXL, fontWeight: '700', color: colors.text, marginBottom: s(4) },
+  italicTitle: { fontStyle: 'italic', fontWeight: '400', color: isDark ? themePalette.hex_d4af37 : colors.primaryTextOnSurface },
+  subtitle: { color: colors.muted, fontSize: font.bodySmall },
+  summaryCard: { backgroundColor: colors.surface, borderRadius: 16, borderWidth: 1, borderColor: isDark ? themePalette.rgba_212_175_55_0_3 : colors.border, padding: s(16), marginVertical: s(12) },
   summaryRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: s(10) },
-  summaryTitle: { color: themePalette.hex_8e9bae, fontSize: font.base },
-  summaryPrice: { color: themePalette.hex_ffffff, fontSize: font.base, fontWeight: '700' },
-  summaryDivider: { height: 1, backgroundColor: themePalette.rgba_255_255_255_0_08, marginVertical: s(10) },
+  summaryTitle: { color: colors.muted, fontSize: font.base },
+  summaryPrice: { color: colors.text, fontSize: font.base, fontWeight: '700' },
+  summaryDivider: { height: 1, backgroundColor: isDark ? themePalette.rgba_255_255_255_0_08 : colors.border, marginVertical: s(10) },
   totalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: s(2) },
-  totalLabel: { color: themePalette.hex_8e9bae, fontSize: font.small, fontWeight: '700', letterSpacing: 1 },
-  totalAmount: { color: themePalette.hex_d4af37, fontSize: font.displayXL, fontWeight: '700' },
+  totalLabel: { color: colors.muted, fontSize: font.small, fontWeight: '700', letterSpacing: 1 },
+  totalAmount: { color: isDark ? themePalette.hex_d4af37 : colors.primaryTextOnSurface, fontSize: font.displayXL, fontWeight: '700' },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', marginTop: s(10), marginBottom: s(12) },
-  sectionTitle: { color: themePalette.hex_6c7a8e, fontSize: font.small, fontWeight: '700', letterSpacing: 1, marginRight: s(10) },
-  sectionLine: { flex: 1, height: 1, backgroundColor: themePalette.rgba_255_255_255_0_08 },
-  paymentCard: { backgroundColor: themePalette.hex_0c1622, borderRadius: 14, borderWidth: 1, borderColor: themePalette.rgba_255_255_255_0_08, padding: s(14), marginBottom: s(10), flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  selectedPaymentCard: { borderColor: themePalette.hex_d4af37, backgroundColor: themePalette.hex_0e1a29 },
+  sectionTitle: { color: colors.subtle, fontSize: font.small, fontWeight: '700', letterSpacing: 1, marginRight: s(10) },
+  sectionLine: { flex: 1, height: 1, backgroundColor: isDark ? themePalette.rgba_255_255_255_0_08 : colors.border },
+  paymentCard: { backgroundColor: colors.surface, borderRadius: 14, borderWidth: 1, borderColor: isDark ? themePalette.rgba_255_255_255_0_08 : colors.border, padding: s(14), marginBottom: s(10), flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  selectedPaymentCard: { borderColor: isDark ? themePalette.hex_d4af37 : colors.inputBorder, backgroundColor: isDark ? themePalette.hex_0e1a29 : colors.surface },
   paymentLeft: { flexDirection: 'row', alignItems: 'center' },
-  cardLogoBox: { width: 38, height: 38, borderRadius: 8, backgroundColor: themePalette.rgba_255_255_255_0_05, justifyContent: 'center', alignItems: 'center' },
+  cardLogoBox: { width: 38, height: 38, borderRadius: 8, backgroundColor: isDark ? themePalette.rgba_255_255_255_0_05 : colors.surfaceAlt, justifyContent: 'center', alignItems: 'center' },
   paymentTextGroup: { marginLeft: s(12) },
-  paymentTitle: { color: themePalette.hex_ffffff, fontSize: font.base, fontWeight: '700' },
-  paymentSubtext: { color: themePalette.hex_6c7a8e, fontSize: font.small, marginTop: s(2) },
+  paymentTitle: { color: colors.text, fontSize: font.base, fontWeight: '700' },
+  paymentSubtext: { color: colors.muted, fontSize: font.small, marginTop: s(2) },
   radioOuter: { width: 20, height: 20, borderRadius: 10, borderWidth: 1, borderColor: themePalette.hex_4a5768, justifyContent: 'center', alignItems: 'center' },
   radioOuterSelected: { backgroundColor: themePalette.hex_d4af37, borderColor: themePalette.hex_d4af37 },
   shieldIcon: { marginRight: s(8) },
   securityBanner: { backgroundColor: themePalette.rgba_0_230_118_0_05, borderRadius: 10, borderWidth: 1, borderColor: themePalette.rgba_0_230_118_0_15, padding: s(10), flexDirection: 'row', alignItems: 'center', marginTop: s(4) },
-  securityText: { color: themePalette.hex_8e9bae, fontSize: font.small, flex: 1 },
-  footerContainer: { paddingHorizontal: s(16), paddingTop: s(10), paddingBottom: s(16), backgroundColor: themePalette.hex_080e18 },
+  securityText: { color: colors.muted, fontSize: font.small, flex: 1 },
+  footerContainer: { paddingHorizontal: s(16), paddingTop: s(10), paddingBottom: s(16), backgroundColor: colors.background },
   payButton: { backgroundColor: themePalette.hex_d4af37, height: 52, borderRadius: 26, flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },
-  cancelBtn: { marginTop: 10, height: 48, borderRadius: 24, borderWidth: 1, borderColor: themePalette.rgba_255_255_255_0_12, justifyContent: 'center', alignItems: 'center' },
-  cancelBtnText: { color: themePalette.hex_8e9bae, fontSize: font.base, fontWeight: '600' },
+  cancelBtn: { marginTop: 10, height: 48, borderRadius: 24, borderWidth: 1, borderColor: isDark ? themePalette.rgba_255_255_255_0_12 : colors.border, justifyContent: 'center', alignItems: 'center' },
+  cancelBtnText: { color: colors.muted, fontSize: font.base, fontWeight: '600' },
   lockIcon: { marginRight: s(8) },
   payButtonText: { color: themePalette.hex_0a111d, fontSize: font.lg, fontWeight: '700' },
-}));
+});

@@ -13,7 +13,7 @@ import {
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import Toast from 'react-native-toast-message';
 import { s } from '../../../theme/responsive';
-import { loginVerifyOtp } from '../../../store/slices/authSlice';
+import { loginVerifyOtp, setPendingAddCompany, setPendingOrderData } from '../../../store/slices/authSlice';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { useThemeColors, themePalette, makeThemeStyles } from '../../../theme/colors';
 
@@ -65,7 +65,17 @@ const VerifyNumberScreen = ({ navigation, route }) => {
     setErrorMsg('');
     const result = await dispatch(loginVerifyOtp({ countryCode, phone: apiPhone, otp: code }));
     if (loginVerifyOtp.fulfilled.match(result)) {
-      Toast.show({ type: 'success', text1: 'Verified', text2: 'Login successful' });
+      const pendingCompanyFlow = route?.params?.pendingCompanyFlow;
+      if (pendingCompanyFlow) {
+        dispatch(setPendingOrderData({
+          ...pendingCompanyFlow,
+          resumeAfterExistingAccountLogin: true,
+        }));
+        dispatch(setPendingAddCompany(true));
+        Toast.show({ type: 'success', text1: 'Verified', text2: 'Resuming your company setup.' });
+      } else {
+        Toast.show({ type: 'success', text1: 'Verified', text2: 'Login successful' });
+      }
       return;
     }
     const message = result.payload?.message || result.payload?.errors?.otp || 'Invalid or expired code';
@@ -193,7 +203,7 @@ const VerifyNumberScreen = ({ navigation, route }) => {
           <Text style={[styles.changePhoneText, { color: colors.muted }]}>Change phone number</Text>
         </TouchableOpacity>
 
-        <ContinueButton label={isLoading ? 'Verifying...' : isLocked ? `Locked (${lockSecondsLeft}s)` : 'Verify & Continue ?'} onPress={handleVerify} disabled={isLocked || isLoading} loading={isLoading} />
+        <ContinueButton label={isLoading ? 'Verifying...' : isLocked ? `Locked (${remainingSec}s)` : 'Verify & Continue ?'} onPress={handleVerify} disabled={isLocked || isLoading} loading={isLoading} />
       </View>
     </SafeAreaView>
   );

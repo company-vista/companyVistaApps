@@ -14,8 +14,12 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import Feather from 'react-native-vector-icons/Feather';
 import { s } from '../../../theme/responsive';
 import { themePalette, makeThemeStyles } from '../../../theme/colors';
+import { useAppDispatch, useAppSelector } from '../../../store/hooks';
+import { setPendingCloseAddCompany } from '../../../store/slices/authSlice';
 
 export default function DetailsReceivedScreen({ navigation, route }) {
+  const dispatch = useAppDispatch();
+  const isAuthenticated = useAppSelector(state => state.auth.isAuthenticated);
   const {
     companyName = 'Meridian Global Ventures',
     selectedEnding = 'LLC',
@@ -35,6 +39,13 @@ export default function DetailsReceivedScreen({ navigation, route }) {
   const founderEmail = email || 'rajesh@meridianglobal.com';
   const residence = countryOfResidence || 'India';
   const displayLocation = selectedState || 'Germany';
+  const handleGoToDashboard = () => {
+    if (isAuthenticated) {
+      dispatch(setPendingCloseAddCompany(true));
+      return;
+    }
+    navigation.reset({ index: 0, routes: [{ name: 'Login' }] });
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -156,7 +167,7 @@ export default function DetailsReceivedScreen({ navigation, route }) {
       </ScrollView>
 
       <View style={styles.footerContainer}>
-        <ContinueButton label="Go to Dashboard ?" onPress={() => navigation.reset({ index: 0, routes: [{ name: 'Login' }] })} />
+        <ContinueButton label="Go to Dashboard ?" onPress={handleGoToDashboard} />
 
         <TouchableOpacity style={styles.speakButton} activeOpacity={0.8} onPress={() => {}}>
           <Feather name="headphones" size={18} color={themePalette.hex_ffffff} style={styles.speakIcon} />

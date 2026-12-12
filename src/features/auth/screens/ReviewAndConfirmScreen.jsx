@@ -413,20 +413,22 @@ export default function ReviewAndConfirmScreen({ navigation, route }) {
       const full = route.params?.fullName || '';
       const tkn = resolvedToken;
       const cId = resolvedClientId;
+      // Clear any prior login/signup resume signal before setAuthSession can
+      // switch RootStack to MainStack and mount Home.
+      dispatch(setPendingAddCompany(false));
+      dispatch(setPendingOpenOrderDetails(true));
+      if (route?.params?.isAddCompanyFlow === true) {
+        dispatch(setPendingCloseAddCompany(true));
+      }
       if (tkn) {
         dispatch(setAuthSession({ user: { _id: cId || undefined, id: cId || undefined, email: emailForSession, name: full || emailForSession || 'User', firstName: full.split(' ')[0] || '', lastName: full.split(' ').slice(1).join(' ') || '', isEmailVerified: true, hasCompletedOnboarding: true }, token: tkn }));
       } else {
         dispatch(setAuthSession({ user: { _id: cId || 'demo-id', id: cId || 'demo-id', email: emailForSession || 'user@demo.com', name: full || 'User', firstName: full.split(' ')[0] || 'User', lastName: full.split(' ').slice(1).join(' ') || '', isEmailVerified: true, hasCompletedOnboarding: true }, token: 'demo-token-' + Date.now() }));
       }
-      dispatch(setPendingOpenOrderDetails(true));
       // Quoted (Your Order) confirm par wizard DONE hai — AddCompany/RegistrationLanding
       // dobara auto-open mat karo (SetNewPassword ne pendingAddCompany true kiya tha)
-      dispatch(setPendingAddCompany(false));
       // Add Company (modal) me ho to modal band karo — HomeScreen pendingOpenOrderDetails
       // dekhega aur OrderDetailsScreen (Your Order) auto-khulega. Status/VerifyIdentity wala hi pattern.
-      if (route?.params?.isAddCompanyFlow === true) {
-        dispatch(setPendingCloseAddCompany(true));
-      }
       Toast.show({ type: 'info', text1: 'Quote requested', text2: 'Track status in Your Order' });
       return;
     }

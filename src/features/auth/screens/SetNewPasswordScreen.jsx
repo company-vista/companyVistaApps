@@ -36,6 +36,7 @@ export default function SetNewPasswordScreen(props) {
   }, []);
   const clientId = props.clientId || route?.params?.clientId || pendingOrder?.clientId;
   const token = props.token || route?.params?.token || pendingOrder?.token;
+  const isCompanySignup = route?.params?.from === 'FounderDetails';
   const companyIdFromStore = pendingOrder?.companyId || route?.params?.companyId || route?.params?.company_id || '';
   const onPasswordSet = props.onPasswordSet || route?.params?.onPasswordSet;
   const onBackPress = props.onBackPress || route?.params?.onBackPress;
@@ -74,13 +75,13 @@ export default function SetNewPasswordScreen(props) {
       Toast.show({ type: 'error', text1: 'Passwords do not match' });
       return;
     }
-    if (!clientId || !token) {
+    if (!clientId || (!token && !isCompanySignup)) {
       Toast.show({ type: 'error', text1: 'Invalid session', text2: 'Please verify email again' });
       return;
     }
     setLoading(true);
     try {
-      const respData = await setPasswordApi({ clientId, password: newPassword.trim(), token });
+      const respData = await setPasswordApi({ clientId, password: newPassword.trim(), token, companySignup: isCompanySignup });
       console.log('=== SET-PASSWORD RESPONSE RAW ===', JSON.stringify(respData, null, 2));
       if (respData?.success === false) throw new Error(respData?.message || 'Set password failed');
       Toast.show({ type: 'success', text1: 'Account registered', text2: 'Please continue' });

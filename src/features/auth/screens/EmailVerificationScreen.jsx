@@ -16,7 +16,7 @@ import {
 import axios from 'axios';
 import Toast from 'react-native-toast-message';
 import { API_BASE_URL } from '../../../config/api';
-import { handleResendVerificationApi } from '../api/signupApi';
+import { handleResendVerificationApi, verifyCompanySignupOtp } from '../api/signupApi';
 import { verifyAdminEmailToken } from '../api/forgotPasswordApi';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AuthHeader from '../../../components/AuthHeader';
@@ -86,20 +86,25 @@ const VerifyEmailScreen = (props) => {
     setVerifying(true);
     try {
       let response;
-      try {
-        response = await axios.get(`${API_BASE_URL}/api/verify-email/${otpString}`);
-      } catch (getErr) {
-        if (signupToken) {
-          try { await axios.get(`${API_BASE_URL}/api/verify-email/${signupToken}`); } catch(e) {}
+      const isCompanySignup = route?.params?.from === 'FounderDetails' && !!signupClientId;
+      if (isCompanySignup) {
+        response = { data: await verifyCompanySignupOtp({ clientId: signupClientId, otp: otpString }) };
+      } else {
+        try {
+          response = await axios.get(`${API_BASE_URL}/api/verify-email/${otpString}`);
+        } catch (getErr) {
+          if (signupToken) {
+            try { await axios.get(`${API_BASE_URL}/api/verify-email/${signupToken}`); } catch(e) {}
+          }
+          response = await axios.post(`${API_BASE_URL}/api/client/auth/otpverify-email`, {
+            email,
+            otp: otpString,
+          });
         }
-        response = await axios.post(`${API_BASE_URL}/api/client/auth/otpverify-email`, {
-          email,
-          otp: otpString,
-        });
       }
       const token = response.data?.token;
-      const clientId = response.data?.clientId || response.data?.client_id || '';
-      if (token) {
+      const clientId = response.data?.clientId || response.data?.client_id || signupClientId || '';
+      if (isCompanySignup ? response.data?.success === true : !!token) {
         Toast.show({ type: 'success', text1: 'Verified', text2: 'Email verified successfully! Set your password.' });
         onOtpVerified?.({ token, clientId });
         if (!onOtpVerified) {
@@ -162,7 +167,7 @@ const VerifyEmailScreen = (props) => {
     if (onResend) {
       onResend();
     } else {
-      const res = await handleResendVerificationApi(email);
+      const res = await handleResendVerificationApi(email, signupClientId);
       if (res.isSuccess) {
         Toast.show({ type: 'success', text1: 'Email sent', text2: res.message });
       } else {

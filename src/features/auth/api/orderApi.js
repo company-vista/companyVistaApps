@@ -66,14 +66,17 @@ export async function fetchReviewApi({ companyId, token }) {
   }
 }
 
-export async function setPasswordApi({ clientId, password, token }) {
+export async function setPasswordApi({ clientId, password, token, companySignup = false }) {
   const headers = token ? { Authorization: `Bearer ${token}` } : {};
+  const companySignupSetPasswordRoute = `${API_BASE_URL}/api/company-signup/set-password`;
   const endpoints = [
-    SET_PASSWORD_ROUTE,
-    `${API_BASE_URL}/api/signup/set-password`,
-    `${API_BASE_URL}/api/auth/set-password`,
-    `${API_BASE_URL}/api/client/set-password`,
-    `${API_BASE_URL}/api/company-signup/set-password`,
+    ...(companySignup ? [companySignupSetPasswordRoute] : [
+      SET_PASSWORD_ROUTE,
+      `${API_BASE_URL}/api/signup/set-password`,
+      `${API_BASE_URL}/api/auth/set-password`,
+      `${API_BASE_URL}/api/client/set-password`,
+      companySignupSetPasswordRoute,
+    ]),
   ];
   let lastErr = null;
   for (const url of endpoints) {

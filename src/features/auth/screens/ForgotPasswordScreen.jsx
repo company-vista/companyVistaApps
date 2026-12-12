@@ -171,7 +171,11 @@ export default function ForgotPasswordScreen() {
 
             <View style={styles.bottomLinkContainer}>
               <Text style={[styles.bottomText, { color: colors.muted }]}>Remembered it? </Text>
-              <TouchableOpacity onPress={() => navigation.navigate('Login', { accountType })}>
+              <TouchableOpacity onPress={() => navigation.navigate('Login', {
+                accountType,
+                email,
+                pendingCompanyFlow: route.params?.pendingCompanyFlow,
+              })}>
                 <Text style={[styles.linkText, { color: isDark ? themePalette.hex_d4af37 : colors.primary }]}>Back to log in</Text>
               </TouchableOpacity>
             </View>

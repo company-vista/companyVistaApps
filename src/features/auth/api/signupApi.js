@@ -4,7 +4,10 @@ import { API_BASE_URL } from '../../../config/api';
 // New company signup - POST /api/company-signup -> createCompanySignup
 // Replaces old step1 (POST /api/signup/step1)
 const SIGNUP_STEP1_ROUTE = `${API_BASE_URL}/api/company-signup`;
+const CHECK_COMPANY_SIGNUP_EMAIL_ROUTE = `${API_BASE_URL}/api/company-signup/check-email`;
 const RESEND_VERIFICATION_ROUTE = `${API_BASE_URL}/api/signup/resend-verification`;
+const COMPANY_SIGNUP_VERIFY_OTP_ROUTE = `${API_BASE_URL}/api/company-signup/verify-email`;
+const COMPANY_SIGNUP_RESEND_OTP_ROUTE = `${API_BASE_URL}/api/company-signup/resend-otp`;
 const API_REQUEST_TIMEOUT_MS = 10000;
 function isValidEmail(value) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
@@ -226,11 +229,13 @@ export async function handleSignupApi({ firstName, lastName, fullName, email, ph
         // bug signal hai (token nahi gaya / backend nahi patch hua). Saaf
         // message do warna user ko lagta hai signup hi nahi ho raha.
         const isConflict = status === 409;
-        Toast.show({
-            type: 'error',
-            text1: isConflict && authToken ? 'Could not create company' : 'Signup failed',
-            text2: isConflict && authToken ? 'This account already has access. Please try again.' : message,
-        });
+        if (!isConflict) {
+            Toast.show({
+                type: 'error',
+                text1: 'Signup failed',
+                text2: message,
+            });
+        }
         return {
             errors: { email: message },
             isSuccess: false,
@@ -239,17 +244,43 @@ export async function handleSignupApi({ firstName, lastName, fullName, email, ph
             lastName: trimmedLastName,
             token: '',
             clientId: '',
+            accountExists: isConflict && !authToken,
             requestMayHaveCreatedCompany: !status || status >= 500,
         };
     }
 }
-export async function handleResendVerificationApi(email) {
+export async function checkCompanySignupEmail(email) {
+    const trimmedEmail = String(email || '').trim().toLowerCase();
+    if (!isValidEmail(trimmedEmail)) {
+        throw new Error('Enter a valid email address.');
+    }
+    const response = await axios.post(CHECK_COMPANY_SIGNUP_EMAIL_ROUTE, {
+        email: trimmedEmail,
+    }, { timeout: API_REQUEST_TIMEOUT_MS });
+    if (typeof response.data?.exists !== 'boolean') {
+        throw new Error('The server returned an invalid email check response.');
+    }
+    return { exists: response.data.exists };
+}
+export async function verifyCompanySignupOtp({ clientId, otp }) {
+    if (!clientId || !otp) {
+        throw new Error('Client ID and verification code are required.');
+    }
+    const response = await axios.post(COMPANY_SIGNUP_VERIFY_OTP_ROUTE, {
+        clientId,
+        otp: String(otp),
+    }, { timeout: API_REQUEST_TIMEOUT_MS });
+    return response.data;
+}
+export async function handleResendVerificationApi(email, clientId) {
     const trimmedEmail = email.trim();
     if (!trimmedEmail) {
         return { isSuccess: false, message: 'Email is required.' };
     }
     try {
-        const response = await axios.post(RESEND_VERIFICATION_ROUTE, {
+        const response = await axios.post(clientId ? COMPANY_SIGNUP_RESEND_OTP_ROUTE : RESEND_VERIFICATION_ROUTE, clientId ? {
+            clientId,
+        } : {
             email: trimmedEmail,
         }, { timeout: API_REQUEST_TIMEOUT_MS });
         return {

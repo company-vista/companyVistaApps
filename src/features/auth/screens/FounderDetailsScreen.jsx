@@ -21,6 +21,7 @@ import Toast from 'react-native-toast-message';
 import AuthHeader from '../../../components/AuthHeader';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { signupUser, setPendingOrderData } from '../../../store/slices/authSlice';
+import { checkCompanySignupEmail } from '../api/signupApi';
 import { fetchClientProfile } from '../../profile/api/clientProfileDetailsApi';
 import RecaptchaTokenModal from '../components/RecaptchaTokenModal';
 import { s } from '../../../theme/responsive';
@@ -156,12 +157,35 @@ const FounderDetailsScreen = ({ navigation, route }) => {
   const SKIP_VERIFY_FOR_TESTING = false;
 
   const lastVerifiedEmailRef = useRef('');
+  const verifyingEmailRef = useRef(false);
   const emailRef = useRef(email);
   emailRef.current = email;
   const navigationRef = useRef(navigation);
   navigationRef.current = navigation;
   const emailVerifiedRef = useRef(emailVerified);
   emailVerifiedRef.current = emailVerified;
+
+  const buildPendingCompanyFlow = ({ flowEmail, flowFullName, flowPhone, flowResidence, flowCountryCode, flowCountryIso }) => {
+    const pendingCompanyFlow = {
+      ...(route.params || {}),
+      email: flowEmail,
+      fullName: flowFullName,
+      phone: flowPhone,
+      countryOfResidence: flowResidence,
+      countryCode: flowCountryCode,
+      countryIso: flowCountryIso,
+    };
+    delete pendingCompanyFlow.from;
+    return pendingCompanyFlow;
+  };
+  const openLoginWithCompanyFlow = (flowEmail, pendingCompanyFlow) => {
+    const params = { email: flowEmail, pendingCompanyFlow };
+    if (navigation?.reset) {
+      navigation.reset({ index: 0, routes: [{ name: 'Login', params }] });
+    } else {
+      navigation.navigate('Login', params);
+    }
+  };
 
   // handle return from EmailVerification screen - preserve email even if screen remounted
   useEffect(() => {
@@ -248,8 +272,36 @@ const FounderDetailsScreen = ({ navigation, route }) => {
       Toast.show({ type: 'error', text1: 'Enter full name first' });
       return;
     }
+    if (verifyingEmailRef.current) return;
+    verifyingEmailRef.current = true;
     setVerifyingEmail(true);
     try {
+      if (!isAuthenticated) {
+        let emailCheck;
+        try {
+          emailCheck = await checkCompanySignupEmail(effEmail);
+        } catch (error) {
+          Toast.show({
+            type: 'error',
+            text1: 'Could not check email',
+            text2: error?.response?.data?.message || error?.message || 'Please try again.',
+          });
+          return;
+        }
+        if (emailCheck.exists) {
+          const pendingCompanyFlow = buildPendingCompanyFlow({
+            flowEmail: effEmail,
+            flowFullName: effFullName,
+            flowPhone: effPhone,
+            flowResidence: effResidence,
+            flowCountryCode: effCountryCode,
+            flowCountryIso: effCountryIso,
+          });
+          Toast.show({ type: 'info', text1: 'Account already exists', text2: 'Log in with your password to continue adding this company.' });
+          openLoginWithCompanyFlow(effEmail, pendingCompanyFlow);
+          return;
+        }
+      }
       const recaptchaToken = isAuthenticated
         ? undefined
         : await requestRecaptchaToken('company_signup');
@@ -386,12 +438,26 @@ const FounderDetailsScreen = ({ navigation, route }) => {
           countryCode: effCountryCode,
         });
       } else {
+        if (result.payload?.accountExists) {
+          const pendingCompanyFlow = buildPendingCompanyFlow({
+            flowEmail: effEmail,
+            flowFullName: effFullName,
+            flowPhone: trimmedPhone,
+            flowResidence: residence.trim(),
+            flowCountryCode: countryCodeObj.code,
+            flowCountryIso: effCountryIso,
+          });
+          Toast.show({ type: 'info', text1: 'Account already exists', text2: 'Log in with your password to continue adding this company.' });
+          openLoginWithCompanyFlow(effEmail, pendingCompanyFlow);
+          return;
+        }
         const msg = result.payload?.errors?.email || result.payload?.message || 'Failed to send OTP';
         Toast.show({ type: 'error', text1: 'Failed to send code', text2: msg });
       }
     } catch (e) {
       Toast.show({ type: 'error', text1: 'Failed to send code', text2: e?.message || 'Network error' });
     } finally {
+      verifyingEmailRef.current = false;
       setVerifyingEmail(false);
     }
   };
@@ -613,7 +679,18 @@ const FounderDetailsScreen = ({ navigation, route }) => {
         {!isAuthenticated && (
           <View style={styles.loginRow}>
             <Text style={[styles.loginHint, { color: colors.muted }]}>Already have an account? </Text>
-            <TouchableOpacity activeOpacity={0.7} onPress={() => navigation.navigate('Login')}>
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => openLoginWithCompanyFlow(email.trim(), {
+                  ...(route.params || {}),
+                  email: email.trim(),
+                  fullName: fullName.trim(),
+                  phone: phone.trim(),
+                  countryOfResidence,
+                  countryCode,
+                  countryIso,
+                })}
+            >
               <Text style={styles.loginLink}>Log in</Text>
             </TouchableOpacity>
           </View>

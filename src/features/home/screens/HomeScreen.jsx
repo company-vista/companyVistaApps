@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native';
 import styles from './HomeScreen.styles';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
-import { logoutUser, setPendingAddCompany, setPendingOpenOrderDetails, setPendingOpenRegistrationProgress, setPendingOpenRegistrationTracking, setPendingCloseAddCompany, setRedirectToLogin, clearPendingSignupState } from '../../../store/slices/authSlice';
+import { logoutUser, setPendingAddCompany, setPendingOrderData, setPendingOpenOrderDetails, setPendingOpenRegistrationProgress, setPendingOpenRegistrationTracking, setPendingCloseAddCompany, setRedirectToLogin, clearPendingSignupState } from '../../../store/slices/authSlice';
 import { useThemeColors } from '../../../theme/colors';
 // Import subcomponents
 import { BottomNavBar } from './homeScreenComponent/BottomNavBar';
@@ -142,6 +142,10 @@ export default function HomeScreen() {
     }, [pendingCloseAddCompany, dispatch, navigation]);
     const pendingOrderData = useAppSelector(s => s.auth.pendingOrderData);
     const pendingSignup = useAppSelector(s => s.auth.pendingSignup);
+    const pendingOrderDataRef = useRef(pendingOrderData);
+    pendingOrderDataRef.current = pendingOrderData;
+    const pendingAddCompanyRef = useRef(pendingAddCompany);
+    pendingAddCompanyRef.current = pendingAddCompany;
     useEffect(() => {
         if (pendingOpenRegistrationTracking) {
             const pendingId = pendingOrderData?.companyId || pendingOrderData?.company_id || user?.companies?.[0]?._id || user?.companies?.[0]?.id || null;
@@ -342,7 +346,7 @@ export default function HomeScreen() {
     // chalti hai jab app jaanta hai is user ko company banana hai, is liye
     // loading/unpaid guard wahan rona galat hota — list us waqt load ya
     // payment pending hoti hai. User ke apne tap par guards lagte rahenge.
-    const openAddCompanyFlow = useCallback(({ skipGuards = false } = {}) => {
+    const openAddCompanyFlow = useCallback(({ skipGuards = false, resumeParams } = {}) => {
         if (!skipGuards && addCompanyBlocked) {
             Toast.show({
                 type: 'error',
@@ -353,17 +357,25 @@ export default function HomeScreen() {
         }
         setIsAddCompanyFlowActive(true);
         addCompanyFlowWasOpenRef.current = true;
-        navigation.navigate('AddCompany');
+        if (resumeParams) {
+            navigation.navigate('AddCompany', {
+                screen: 'FounderDetails',
+                params: resumeParams,
+            });
+        }
+        else {
+            navigation.navigate('AddCompany');
+        }
     }, [addCompanyBlocked, addCompanyBlockedReason, navigation]);
     // Auto-open (signup redirect / fresh incomplete registration) ke liye
     // one-shot guard. Bina iske company list har refresh par re-navigate hui
     // to user jab bhi fetch settle hota, uska wizard RegistrationLanding par
     // wapas reset ho jata — bahut aakhri aur confusing behaviour.
     const hasAutoOpenedAddCompanyRef = useRef(false);
-    const autoOpenAddCompanyFlow = useCallback(() => {
+    const autoOpenAddCompanyFlow = useCallback((options) => {
         if (hasAutoOpenedAddCompanyRef.current) return;
         hasAutoOpenedAddCompanyRef.current = true;
-        openAddCompanyFlow({ skipGuards: true });
+        openAddCompanyFlow({ skipGuards: true, ...options });
     }, [openAddCompanyFlow]);
     // Company-list fetch effect ise CALL karta hai, is liye us callback ko
     // ref me rakhna zaroori hai — nahi to openAddCompanyFlow ki identity
@@ -469,10 +481,19 @@ export default function HomeScreen() {
     // Signup flow: after login, open AddCompany directly without showing Home (per requirement)
     useEffect(() => {
         if (pendingAddCompany) {
-            autoOpenAddCompanyFlow();
+            // Consume the one-shot signal before navigating; auth/root transitions
+            // must not see it again and reopen the same company review flow.
             dispatch(setPendingAddCompany(false));
+            let resumeParams;
+            if (pendingOrderData?.resumeAfterExistingAccountLogin) {
+                resumeParams = { ...pendingOrderData };
+                delete resumeParams.resumeAfterExistingAccountLogin;
+                delete resumeParams.from;
+                dispatch(setPendingOrderData(resumeParams));
+            }
+            autoOpenAddCompanyFlow(resumeParams ? { resumeParams } : undefined);
         }
-    }, [pendingAddCompany, dispatch, autoOpenAddCompanyFlow]);
+    }, [pendingAddCompany, pendingOrderData, dispatch, autoOpenAddCompanyFlow]);
     // Back-out block: ek brand-new user jiske paas 0 company hai aur
     // registration complete nahi hui, wizard se back nahi nikal sakta.
     // Ye sirf tab chalta hai jab AddCompany modal ACTUALLY khula hai —
@@ -624,7 +645,15 @@ export default function HomeScreen() {
                 // isCompleteRegistration abhi bhi false bhej sakta hai aur company list
                 // abhi empty dikh sakti hai — dono hone par user payment+KYC poora kar
                 // chuka hota hai phir bhi RegistrationLanding par wapas aa jaata.
-                if (mappedCompanies.length === 0 && user?.isCompleteRegistration === false && !hasCompletedPaymentFlag) {
+                const currentPendingOrder = pendingOrderDataRef.current;
+                const hasPendingCompanyOrder = Boolean(currentPendingOrder?.companyId || currentPendingOrder?.company_id);
+                if (
+                    mappedCompanies.length === 0
+                    && user?.isCompleteRegistration === false
+                    && !hasCompletedPaymentFlag
+                    && !hasPendingCompanyOrder
+                    && !pendingAddCompanyRef.current
+                ) {
                     autoOpenAddCompanyFlowRef.current?.();
                 }
             })

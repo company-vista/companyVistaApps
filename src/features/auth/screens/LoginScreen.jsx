@@ -1,5 +1,5 @@
 import { APP_FONT, font } from '../../../theme/typography';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   StyleSheet,
   Text,
@@ -15,7 +15,7 @@ import {
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import FontAwesome from 'react-native-vector-icons/FontAwesome';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
-import { loginUser, googleLoginUser, loginSendOtp, clearLoginError } from '../../../store/slices/authSlice';
+import { loginUser, googleLoginUser, loginSendOtp, clearLoginError, setPendingAddCompany, setPendingOrderData } from '../../../store/slices/authSlice';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import ContinueButton from '../../../components/buttons/ContinueButton';
 import AuthHeader from '../../../components/AuthHeader';
@@ -47,8 +47,9 @@ const COUNTRIES = [
 
 const LoginScreen = ({ navigation, route }) => {
   const [loginMethod, setLoginMethod] = useState('email');
-  const [accountType, setAccountType] = useState(route?.params?.accountType || 'client');
-  const [email, setEmail] = useState('');
+  const pendingCompanyFlow = route?.params?.pendingCompanyFlow;
+  const [accountType, setAccountType] = useState(pendingCompanyFlow ? 'client' : (route?.params?.accountType || 'client'));
+  const [email, setEmail] = useState(pendingCompanyFlow ? '' : (route?.params?.email || ''));
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -64,6 +65,16 @@ const LoginScreen = ({ navigation, route }) => {
   const inputBorderColor = isDark ? themePalette.rgba_255_255_255_0_25 : themePalette.hex_94a3b8;
   const activeTabColor = isDark ? themePalette.hex_c9a84c : themePalette.hex_ffffff;
 
+  useEffect(() => {
+    if (route?.params?.pendingCompanyFlow) {
+      setAccountType('client');
+      setLoginMethod('email');
+      setEmail('');
+    } else if (route?.params?.accountType) {
+      setAccountType(route.params.accountType);
+    }
+  }, [route?.params?.pendingCompanyFlow, route?.params?.email, route?.params?.accountType]);
+
   async function handleLogin() {
     if (isLoading) return;
 
@@ -75,7 +86,15 @@ const LoginScreen = ({ navigation, route }) => {
       const result = await dispatch(loginUser({ email: email.trim(), password, loginType: accountType, forceAdmin: accountType === 'admin' }));
       if (loginUser.fulfilled.match(result)) {
         const user = result.payload?.user;
-        if (user?.isCompleteRegistration === false) {
+        if (pendingCompanyFlow && accountType === 'client') {
+          dispatch(setPendingOrderData({
+            ...pendingCompanyFlow,
+            email: email.trim(),
+            resumeAfterExistingAccountLogin: true,
+          }));
+          dispatch(setPendingAddCompany(true));
+          Toast.show({ type: 'success', text1: 'Login successful', text2: 'Resuming your company setup.' });
+        } else if (user?.isCompleteRegistration === false) {
           // Silent - no error toast, dashboard is blocked via RootStack
           // User will be taken to complete registration flow
         } else {
@@ -96,6 +115,7 @@ const LoginScreen = ({ navigation, route }) => {
           apiPhone: fullPhone,
           countryCode,
           password,
+          pendingCompanyFlow,
         });
       }
       return;
@@ -123,7 +143,14 @@ const LoginScreen = ({ navigation, route }) => {
       const result = await dispatch(googleLoginUser({ idToken }));
       if (googleLoginUser.fulfilled.match(result)) {
         const user = result.payload?.user;
-        if (user?.isCompleteRegistration === false) {
+        if (pendingCompanyFlow) {
+          dispatch(setPendingOrderData({
+            ...pendingCompanyFlow,
+            resumeAfterExistingAccountLogin: true,
+          }));
+          dispatch(setPendingAddCompany(true));
+          Toast.show({ type: 'success', text1: 'Login successful', text2: 'Resuming your company setup.' });
+        } else if (user?.isCompleteRegistration === false) {
           // Silent - for incomplete users
         } else {
           Toast.show({ type: 'success', text1: 'Login successful' });
@@ -249,7 +276,7 @@ const LoginScreen = ({ navigation, route }) => {
           </TouchableOpacity>
           <TouchableOpacity
             activeOpacity={0.8}
-            onPress={() => navigation.navigate('ForgotPassword', { accountType, email })}
+            onPress={() => navigation.navigate('ForgotPassword', { accountType, email, pendingCompanyFlow })}
           >
             <Text style={styles.forgotText}>Forgot password?</Text>
           </TouchableOpacity>
